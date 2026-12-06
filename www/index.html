@@ -2446,6 +2446,27 @@ async function appUpdate(){if(!navigator.onLine)return toast("Connect to the int
         toast("Updated. Restarting…");setTimeout(()=>location.reload(),700);return}}catch(e){}}
 }
 
+/* Quiz music: the advert's calm loop, made live in the browser (no file), plays only during a quiz */
+const QM={ctx:null,on:false,t:0,bar:0,timer:null,gain:null};
+const qmWanted=()=>KV.get("music","1")==="1";
+function qmStart(){if(QM.on)return;try{QM.ctx=QM.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
+  const c=QM.ctx;c.resume&&c.resume();QM.gain=c.createGain();QM.gain.gain.setValueAtTime(0,c.currentTime);QM.gain.gain.linearRampToValueAtTime(0.16,c.currentTime+2);QM.gain.connect(c.destination);
+  QM.on=true;QM.t=c.currentTime+0.1;QM.bar=0;QM.timer=setInterval(qmTick,250);qmTick()}
+function qmStop(){if(!QM.on)return;QM.on=false;clearInterval(QM.timer);const c=QM.ctx,g=QM.gain;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0,c.currentTime+0.6);setTimeout(()=>g.disconnect(),800)}catch(e){}}
+function qmNote(f,t,dur,vol,type,att,dec){const c=QM.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);
+  if(dec)g.gain.exponentialRampToValueAtTime(0.0001,t+dur);else{g.gain.setValueAtTime(vol,t+dur-0.8);g.gain.linearRampToValueAtTime(0,t+dur)}o.connect(g);g.connect(QM.gain);o.start(t);o.stop(t+dur+0.05)}
+function qmTick(){const c=QM.ctx;if(!QM.on)return;const mid=m=>440*Math.pow(2,(m-69)/12),CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],BAR=4;
+  while(QM.t<c.currentTime+1.5){const ch=CH[QM.bar%4],t=QM.t;
+    for(const m of [...ch,ch[0]-12])qmNote(mid(m),t,BAR+0.5,0.05,"sine",0.8,false);
+    const arp=[ch[0]+12,ch[1]+12,ch[2]+12,ch[1]+12];for(let j=0;j<8;j++)qmNote(mid(arp[j%4]),t+j*0.5,1.2,0.06,"triangle",0.01,true);
+    QM.t+=BAR;QM.bar++}}
+function qmIcon(){return qmWanted()?"♪":"♪̸"}
+setInterval(()=>{const inQuiz=!!document.getElementById("calcB");
+  if(inQuiz&&!document.getElementById("musB")){const cb=document.getElementById("calcB");const b=document.createElement("button");b.id="musB";b.className=cb.className;b.title="Music on or off";b.setAttribute("aria-label","Music on or off");b.textContent=qmIcon();
+    b.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");b.textContent=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")};cb.after(b)}
+  if(inQuiz&&qmWanted()&&!document.hidden)qmStart();else qmStop()},700);
+document.addEventListener("pointerdown",()=>{if(QM.ctx&&QM.ctx.state==="suspended")QM.ctx.resume()},true);
+
 })();</script>
 </body>
 </html>
