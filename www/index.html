@@ -593,7 +593,7 @@ function grade(pct){const g=settings().grading.slice().sort((a,b)=>b.min-a.min);
 function cleanQ(q,topics){
   if(!q||typeof q!=="object")return["Not an object"];
   let type=String(q.type||"").toLowerCase().replace(/[^a-z]/g,"");
-  const alias={multiplechoice:"mcq",objective:"mcq",truefalse:"tf",boolean:"tf",fillintheblank:"fill",blank:"fill",short:"fill",multiselect:"multi",multiple:"multi",matching:"match",ordering:"order",sequence:"order",codeoutput:"code",essay:"written",theory:"written",long:"written",open:"written",writtenanswer:"written",structured:"written"};
+  const alias={diagram:"match",labeldiagram:"match",label:"match",multiplechoice:"mcq",objective:"mcq",truefalse:"tf",boolean:"tf",fillintheblank:"fill",blank:"fill",short:"fill",multiselect:"multi",multiple:"multi",matching:"match",ordering:"order",sequence:"order",codeoutput:"code",essay:"written",theory:"written",long:"written",open:"written",writtenanswer:"written",structured:"written"};
   type=alias[type]||type;
   if(!type)type=Array.isArray(q.pairs)?"match":Array.isArray(q.items)?"order":Array.isArray(q.choices)?(Array.isArray(q.answer)?"multi":"mcq"):typeof q.answer==="boolean"?"tf":"fill";
   if(!TYPES[type])return[`Unknown type "${q.type}"`];
@@ -602,7 +602,7 @@ function cleanQ(q,topics){
   if(q.code&&String(q.code).trim())o.code=String(q.code).replace(/\s+$/,"");
   if(q.hint&&String(q.hint).trim())o.hint=String(q.hint).trim();
   if(q.year&&/^\d{4}$/.test(String(q.year).trim()))o.year=+String(q.year).trim();
-  if(typeof q.image==="string"&&q.image.startsWith("data:image/"))o.image=q.image;
+  if(typeof q.image==="string"&&q.image.startsWith("data:image/"))o.image=q.image;if((q.diagram||/diagram|label/i.test(String(q.type||"")))&&type==="match")o.diagram=true;
   const mk=+q.marks;if(mk>0&&mk<=100)o.marks=mk;
   const letterIdx=(a,ch)=>{if(typeof a==="number")return a;a=String(a).trim();const i=ch.indexOf(a);if(i>=0)return i;if(/^[A-H]$/i.test(a))return a.toUpperCase().charCodeAt(0)-65;const n=parseInt(a);return isNaN(n)?-1:n};
   if(type==="mcq"||type==="multi"){const ch=(q.choices||q.options||[]).map(x=>String(x).trim()).filter(Boolean);if(ch.length<2||ch.length>8)return["Needs 2 to 8 options"];o.choices=ch;
@@ -861,7 +861,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
     return `<button class="ch sq ${chCls(it.answer.includes(ci),on)}" data-mc="${ci}" aria-pressed="${on}" ${dis?"disabled":""}><span class="k">${on?"✓":"ABCDEFGH"[k]}</span><span>${R(it.choices[ci])}</span></button>`}).join("")}</div>
     `;
   else if(it.type==="tf")body=`<div class="choices">${[true,false].map((v,k)=>`<button class="ch ${chCls(v===it.answer,v===it.pick)}" data-tf="${v}" aria-pressed="${it.pick===v}" ${dis?"disabled":""}><span class="k">${lock&&v===it.answer?ic("check"):lock&&v===it.pick?ic("x"):"TF"[k]}</span><span>${v?"True":"False"}</span></button>`).join("")}</div>`;
-  else if(it.type==="match")body=`<div class="note" style="margin:-8px 0 6px">Match each item on the left with one on the right.</div>${it.pairs.map((pr,i)=>`<div class="mrow ${lock?(it.pick[i]===i?"right":"wrong"):""}"><div>${R(pr[0])}</div>
+  else if(it.type==="match")body=`<div class="note" style="margin:-8px 0 6px">${it.diagram?"Name each numbered part of the diagram.":"Match each item on the left with one on the right."}</div>${it.pairs.map((pr,i)=>`<div class="mrow ${lock?(it.pick[i]===i?"right":"wrong"):""}"><div>${R(pr[0])}</div>
     <select data-m="${i}" ${dis?"disabled":""} aria-label="Match for ${esc(pr[0])}"><option value="">Choose…</option>${it.ropts.map(j=>`<option value="${j}" ${it.pick[i]===j?"selected":""}>${esc(texPlain(it.pairs[j][1]))}</option>`).join("")}</select></div>`).join("")}
     `;
   else if(it.type==="order")body=`<div class="note" style="margin:-8px 0 8px">Put these in the correct order using the arrows.</div>${it.pick.map((ix,pos)=>`<div class="ord ${lock?(ix===pos?"right":"wrong"):""}"><span class="n">${pos+1}.</span><span class="x">${R(it.items[ix])}</span>
@@ -1510,7 +1510,7 @@ VIEWS.aCourse=st=>{if(needAdmin())return;const p=findP(st.p),c=findC(p,st.c);if(
    <select id="tyf" aria-label="Type filter"><option value="all">All types</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${st.ty===k?"selected":""}>${l}</option>`).join("")}</select></div>
   <div class="search" style="margin-top:10px">${ICON_SEARCH}<input id="qs" type="search" placeholder="Search question text" value="${esc(st.q||"")}"></div>
   <div class="small mute" style="margin-top:8px">${plural(qs.length,"question")} shown</div>
-  ${shown.length?shown.map(q=>`<div class="qrow"><div class="grow"><div><span class="tag">${TYPES[q.type]}</span><span class="tag">${esc(q.difficulty)}</span><span class="tag">${esc(tName(q.topic))}</span>${q.year?`<span class="tag">${q.year}</span>`:""}${q.image?`<span class="tag">image</span>`:""}${q.hint?`<span class="tag">hint</span>`:""}</div>
+  ${shown.length?shown.map(q=>`<div class="qrow"><div class="grow"><div><span class="tag">${q.diagram?"Label a diagram":TYPES[q.type]}</span><span class="tag">${esc(q.difficulty)}</span><span class="tag">${esc(tName(q.topic))}</span>${q.year?`<span class="tag">${q.year}</span>`:""}${q.image?`<span class="tag">image</span>`:""}${q.hint?`<span class="tag">hint</span>`:""}</div>
    <div style="margin-top:4px">${R(q.q)}</div><div class="small mute">Answer: ${R(answerText(q))}</div></div>
    <div class="stack" style="gap:6px"><button class="btn ghost sm" data-qe="${esc(q.id)}">Edit</button><button class="btn ghost sm" data-qd="${esc(q.id)}">Delete</button></div></div>`).join(""):`<div class="empty">No questions here yet.</div>`}
   ${qs.length>shown.length?`<button class="btn ghost sm mt" id="more">Show all ${qs.length}</button>`:""}`;
@@ -1575,7 +1575,7 @@ VIEWS.aQuestion=st=>{if(needAdmin())return;const p=findP(st.p),c=findC(p,st.c);i
   const v=st.draft||q||{type:"mcq",difficulty:"medium",topic:st.topic||"",q:"",choices:["","","",""],answer:0,accept:[""],explain:""};
   const pairsTxt=(v.pairs||[]).map(x=>x[0]+" = "+x[1]).join("\n"),multiAns=v.type==="multi"?v.answer.map(i=>"ABCDEFGH"[i]).join(","):"";
   $("app").innerHTML=`<div class="box">
-   <div class="two-col"><label>Type<select id="qType">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${v.type===k?"selected":""}>${l}</option>`).join("")}</select></label>
+   <div class="two-col"><label>Type<select id="qType">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${(v.diagram?"diagram":v.type)===k?"selected":""}>${l}</option>`).join("")}<option value="diagram" ${v.diagram?"selected":""}>Label a diagram</option></select></label>
    <label>Difficulty<select id="qDiff">${DIFF.map(d=>`<option ${v.difficulty===d?"selected":""}>${d}</option>`).join("")}</select></label></div>
    <div class="two-col"><label>Topic<select id="qTopic"><option value="">No topic (mixed quiz only)</option>${c.topics.map(t=>`<option value="${esc(t.id)}" ${v.topic===t.id?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>
    <div class="two-col"><label>Past-paper year<input id="qYear" inputmode="numeric" placeholder="e.g. 2022" value="${esc(v.year||"")}"></label><label>Marks<input id="qMarks" type="number" min="1" max="100" inputmode="numeric" value="${esc(v.marks||1)}"></label></div></div>
@@ -1600,13 +1600,13 @@ VIEWS.aQuestion=st=>{if(needAdmin())return;const p=findP(st.p),c=findC(p,st.c);i
   const opts=()=>{const ch=$("qCh").value.split("\n").filter(x=>x.trim()),sel=$("qAns").value;$("qAns").innerHTML=ch.map((x,i)=>`<option value="${i}">${"ABCDEFGH"[i]}: ${esc(x.slice(0,60))}</option>`).join("");
     $("qAns").value=sel!==""&&+sel<ch.length?sel:String(Math.min(typeof v.answer==="number"?v.answer:0,Math.max(ch.length-1,0)))};
   const vis=()=>{const t=$("qType").value;$("wCh").classList.toggle("hide",t!=="mcq"&&t!=="multi");$("wAns1").classList.toggle("hide",t!=="mcq");$("wAnsM").classList.toggle("hide",t!=="multi");
-    $("wTf").classList.toggle("hide",t!=="tf");$("wAcc").classList.toggle("hide",t!=="fill"&&t!=="code");$("wPairs").classList.toggle("hide",t!=="match");$("wItems").classList.toggle("hide",t!=="order");$("wModel").classList.toggle("hide",t!=="written");
+    $("wTf").classList.toggle("hide",t!=="tf");$("wAcc").classList.toggle("hide",t!=="fill"&&t!=="code");$("wPairs").classList.toggle("hide",t!=="match"&&t!=="diagram");$("wItems").classList.toggle("hide",t!=="order");$("wModel").classList.toggle("hide",t!=="written");
     $("accNote").textContent=t==="code"?"Compared line by line, ignoring extra spaces. Add a one-line version (e.g. 0 1 2) to accept that too.":"Not case-sensitive. Add every spelling you will accept."};
   const prev=()=>{const t=$("qText").value;$("qPrev").innerHTML=t.includes("$")?`<div class="card" style="padding:10px 12px">${R(t)}</div>`:""};
   opts();vis();prev();$("qCh").oninput=opts;$("qType").onchange=vis;$("qText").oninput=prev;
   $("qImgF").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await compressImage(f);$("qImgP").src=img;$("qImgP").classList.remove("hide");toast(`Image added (${Math.round(img.length*.75/1024)} KB)`)}catch(x){toast(x.message)}};
   if($("qImgDel"))$("qImgDel").onclick=()=>{img="";$("qImgP").classList.add("hide")};
-  const doSave=again=>{const t=$("qType").value,raw={id:q?.id,type:t,difficulty:$("qDiff").value,topic:$("qTopic").value,q:$("qText").value,code:$("qCode").value,explain:$("qExp").value.trim(),hint:$("qHint").value,year:$("qYear").value,marks:$("qMarks").value,image:img};
+  const doSave=again=>{const t0=$("qType").value,t=t0==="diagram"?"match":t0;if(t0==="diagram"&&!img)return toast("Add the diagram picture first (each part numbered 1, 2, 3…).");const raw={id:q?.id,type:t,diagram:t0==="diagram"||undefined,difficulty:$("qDiff").value,topic:$("qTopic").value,q:$("qText").value,code:$("qCode").value,explain:$("qExp").value.trim(),hint:$("qHint").value,year:$("qYear").value,marks:$("qMarks").value,image:img};
     if(t==="mcq"||t==="multi"){raw.choices=$("qCh").value.split("\n").filter(x=>x.trim());raw.answer=t==="mcq"?+$("qAns").value:$("qAnsM").value}
     else if(t==="tf")raw.answer=$("qTf").value==="true";else if(t==="match")raw.pairs=$("qPairs").value.split("\n").filter(x=>x.trim());else if(t==="order")raw.items=$("qItems").value.split("\n");else if(t==="written")raw.model=$("qModel").value;
     else raw.accept=$("qAcc").value.split("\n").filter(x=>x.trim()).map(x=>t==="fill"?x.trim():x);
