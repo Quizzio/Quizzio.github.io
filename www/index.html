@@ -2421,20 +2421,30 @@ const _vCourse=VIEWS.course;VIEWS.course=st=>{_vCourse(st);const[p,c]=courseById
    <button class="act" data-xf="sheet" data-c="${esc(c.id)}"><span class="ico">${ic("notes")}</span><span>Revision sheet<small>All topic notes, printable</small></span></button>
    <button class="act" data-xf="photo" data-c="${esc(c.id)}"><span class="ico">${ic("file")}</span><span>Photo a question<small>Online: AI solves it</small></span></button>`)};
 const _vProg=VIEWS.progress;VIEWS.progress=st=>{_vProg(st);$("app").insertAdjacentHTML("beforeend",`<button class="btn ghost wide mt" data-xf="report">Print or save my progress report (PDF)</button>`)};
-const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
+const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">Get the newest questions and app version</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
 const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
    <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
    <h3 class="mt2">Student AI server</h3><p class="small mute">Paste your Cloudflare Worker link so every student can make AI questions. Your AI keys stay on Cloudflare, not in the app.</p>
    <label class="field">Server link<input id="bProxy" inputmode="url" placeholder="https://quizzio-ai.yourname.workers.dev" value="${esc(s.aiProxy||"")}"></label><label class="field">App token (optional)<input id="bTok" value="${esc(s.aiToken||"")}"></label><button class="btn" id="bTest" type="button">Test server</button>`);
   const save=()=>{s.contactPhone=$("bPhone").value.trim();s.contactEmail=$("bMail").value.trim();s.aiProxy=$("bProxy").value.trim();s.aiToken=$("bTok").value.trim();persist()};["bPhone","bMail","bProxy","bTok"].forEach(i=>$(i).onchange=save);
   $("bTest").onclick=async()=>{save();if(!s.aiProxy)return toast("Paste the server link first");toast("Testing…");try{const t=await proxyAI([{role:"user",content:"Reply with the word OK"}],false);toast(t?"Server works ✓":"No reply")}catch(e){toast("Server error: "+e.message)}}};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.xf,c=b.dataset.c?courseById(b.dataset.c)[1]:null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.xf,c=b.dataset.c?courseById(b.dataset.c)[1]:null;if(k==="upd")return appUpdate();
   if(k==="mist")startQuiz({name:`${cName(c)} · Mistake notebook`,qs:withKeys(c,mistakes(c)),o:XO});
   else if(k==="plan")startQuiz({name:`${cName(c)} · Today's plan`,qs:withKeys(c,planPool(c)),o:XO});
   else if(k==="sheet")revSheet(c);else if(k==="photo")photoQ(c);else if(k==="report")progressReport();else if(k==="fb")feedbackDlg();
   else if(k==="goal"){openModal(`<h3>Daily goal</h3><label class="field">Questions per day<input id="gN" type="number" min="5" max="300" value="${goalN()}"></label>${mbtns("Save")}`);$("mYes").onclick=()=>{KV.set("dailyGoal",clamp(+$("gN").value||20,5,300));closeModal();render()}}
   else if(k==="exam"){const cur=exams()[c.id]||"";openModal(`<h3>${esc(cName(c))} exam date</h3><label class="field">Date<input id="exD" type="date" value="${cur}" min="${today()}"></label><div class="row end">${cur?`<button class="btn ghost" id="exX">Remove</button>`:""}<button class="btn ghost" data-close>Cancel</button><button class="btn" id="exS">Save</button></div>`);
     $("exS").onclick=()=>{const v=$("exD").value;if(!v)return;const e2=exams();e2[c.id]=v;KV.set("exams",e2);closeModal();render()};if($("exX"))$("exX").onclick=()=>{const e2=exams();delete e2[c.id];KV.set("exams",e2);closeModal();render()}}},true);
+
+/* Update app: works for the home-screen (bookmark) app, the browser and the Android app */
+async function appUpdate(){if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
+  toast("Checking for updates…");try{await checkUpdates(true)}catch(e){}
+  const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;
+  if(web){try{const ok=await fetch("index.html?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok).catch(()=>false);
+      if(ok){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});
+        const ks=await caches.keys();await Promise.all(ks.filter(k=>/^quizzio-/.test(k)).map(k=>caches.delete(k)));
+        toast("Updated. Restarting…");setTimeout(()=>location.reload(),700);return}}catch(e){}}
+}
 
 })();</script>
 </body>
