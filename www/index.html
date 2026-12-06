@@ -2254,9 +2254,17 @@ const AIQ_KEY="aiq";
 const aiqStore=()=>KV.get(AIQ_KEY,{})||{};
 function aiMerge(){const s=aiqStore();for(const{c}of allCourses()){c.questions=c.questions.filter(q=>!q.ai).concat((s[c.id]||[]).map(q=>({...q,ai:true})))}}
 const _importPack=importPack;importPack=async function(...a){const r=await _importPack(...a);try{aiMerge()}catch(e){}return r};
-async function freeAI(prompt,web){
-  const models=web?["searchgpt","openai-search","perplexity-fast","gemini-search"]:["openai"];let lastErr;
-  for(const model of models){try{return await freeAI1(prompt,model)}catch(e){lastErr=e}}throw lastErr}
+const FREE_FALLBACK={chat:["openai","openai-fast","mistral","deepseek","qwen-coder","llama","gemini","openai-large","phi"],web:["searchgpt","openai-search","perplexity-fast","perplexity-reasoning","gemini-search"]};
+async function freeModels(){const c=KV.get("freeModels",null);if(c&&Date.now()-c.t<24*3600e3)return c.m;
+  try{const r=await http("GET","https://text.pollinations.ai/models",{},null,20000);const j=JSON.parse(r.text);const list=(Array.isArray(j)?j:j.models||[]).map(m=>typeof m==="string"?{name:m}:m)
+      .filter(m=>m&&m.name&&!/audio|image|vision-only|tts|midijourney|roblox|unity|evil/i.test(m.name+" "+(m.description||""))&&(m.output_modalities?m.output_modalities.includes("text"):true));
+    if(list.length){const m={chat:list.filter(x=>!x.search).map(x=>({id:x.name,label:x.description||x.name})),web:list.filter(x=>x.search||/search|perplexity/i.test(x.name)).map(x=>({id:x.name,label:x.description||x.name}))};
+      if(!m.web.length)m.web=FREE_FALLBACK.web.map(id=>({id,label:id}));KV.set("freeModels",{t:Date.now(),m});return m}}catch(e){}
+  return{chat:FREE_FALLBACK.chat.map(id=>({id,label:id})),web:FREE_FALLBACK.web.map(id=>({id,label:id}))}}
+async function freeAI(prompt,web,pick){const ms=await freeModels();let order=(web?ms.web:ms.chat).map(x=>x.id);
+  if(pick&&pick!=="auto")order=[pick,...order.filter(x=>x!==pick)];else order=order.slice(0,2).concat(shuffle(order.slice(2)));
+  if(web)order=order.concat(ms.chat.map(x=>x.id).slice(0,2));let lastErr;
+  for(const model of order.slice(0,6)){try{const t=await freeAI1(prompt,model);if(t&&t.length>20){KV.set("lastFreeModel",model);return t}}catch(e){lastErr=e}}throw lastErr||new Error("No free AI model answered")}
 async function freeAI1(prompt,model){
   const body=JSON.stringify({model,temperature:.5,messages:[{role:"system",content:"You write accurate university exam practice questions and reply with JSON only."},{role:"user",content:prompt}]});
   let lastErr;
@@ -2265,17 +2273,19 @@ async function freeAI1(prompt,model){
       let t=r.text;try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content??t}catch(e){}return t}catch(e){lastErr=e}}
   try{const r=await http("GET","https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,3500))+"?json=true&model="+model,{},null,120000);if(r.status===200)return r.text}catch(e){lastErr=e}
   throw lastErr||new Error("AI is not reachable")}
-async function studentAI(prompt,web){try{return await freeAI(prompt,web)}catch(e){if(aiConf().provider)return await callAI(prompt);throw e}}
+async function studentAI(prompt,web,pick){try{return await freeAI(prompt,web,pick)}catch(e){if(aiConf().provider)return await callAI(prompt);throw e}}
 function aiGenDialog(c){
   if(!navigator.onLine)return toast("Connect to the internet to make new questions.");
   const tops=c.topics.filter(t=>c.questions.some(q=>q.topic===t.id&&!q.ai)||t.notes);
   openModal(`<h3>Make new questions with AI</h3><p class="small mute" style="margin:0">New practice questions for ${esc(cName(c))}, written by AI from this course's topics. They're saved on this phone and marked <b>AI</b>. AI can make mistakes; check anything that looks wrong.</p>
    <label class="field">Topic<select id="agT"><option value="">All topics (mixed)</option>${tops.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
    <div class="field">Where from<div class="seg" id="agS"><button type="button" aria-pressed="true" data-s="new">Write new</button><button type="button" aria-pressed="false" data-s="web">From the internet</button></div><div class="note" id="agSN">AI writes fresh questions from this course's topics.</div></div>
+   <label class="field">AI model<select id="agM"><option value="auto">Auto (best available, switches if busy)</option></select></label>
    <label class="field">How many<select id="agN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
    <label class="field">Difficulty<select id="agD"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard (exam level)</option></select></label>
    ${mbtns("Make questions")}`);
-  let src="new";$("agS").onclick=e=>{const b=e.target.closest("button");if(!b)return;src=b.dataset.s;$("agS").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("agSN").textContent=src==="web"?"AI searches the internet for past exam and practice questions on this course and level, rewrites them, checks the answers and names the source.":"AI writes fresh questions from this course's topics."};
+  const fillM=async()=>{const ms=await freeModels();$("agM").innerHTML=`<option value="auto">Auto (best available, switches if busy)</option>`+(src==="web"?ms.web:ms.chat).map(m=>`<option value="${esc(m.id)}">${esc(m.label.length>60?m.label.slice(0,60)+"…":m.label)}</option>`).join("")};
+  let src="new";fillM();$("agS").onclick=e=>{const b=e.target.closest("button");if(!b)return;src=b.dataset.s;$("agS").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fillM();$("agSN").textContent=src==="web"?"AI searches the internet for past exam and practice questions on this course and level, rewrites them, checks the answers and names the source.":"AI writes fresh questions from this course's topics."};
   $("mYes").onclick=async()=>{const tid=$("agT").value,n=+$("agN").value,dif=$("agD").value;const t=c.topics.find(x=>x.id===tid);
     const pool=c.questions.filter(q=>!q.ai&&(!tid||q.topic===tid));const samples=shuffle(pool.slice()).slice(0,6).map(q=>q.q.slice(0,200));
     const topicList=(t?[t]:tops).map(x=>`- ${x.id}: ${x.name}${x.notes?" | notes: "+x.notes.replace(/\s+/g," ").slice(0,600):""}`).join("\n");
@@ -2290,7 +2300,7 @@ ${samples.map(s=>"- "+s).join("\n")}
 Rules: each question has exactly 4 choices and exactly one correct answer; facts must be correct; include a short explanation of why the answer is right.
 Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>","difficulty":"easy|medium|hard","q":"...","choices":["...","...","...","..."],"answer":0,"explain":"..."}]}  ("answer" is the index of the correct choice). Use $...$ for maths.`;
     $("mYes").disabled=true;$("mMsg").className="msg";$("mMsg").textContent=src==="web"?"Searching the internet and checking answers… this can take up to 2 minutes.":"AI is writing your questions… this can take up to a minute.";
-    try{const out=await studentAI(prompt,web);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
+    try{const out=await studentAI(prompt,web,$("agM").value);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
       const seen=new Set(c.questions.map(q=>q.q.trim().toLowerCase()));const good=[];
       for(const raw of r.arr){if(!raw||!raw.q||seen.has(String(raw.q).trim().toLowerCase()))continue;if(!c.topics.some(x=>x.id===raw.topic))raw.topic=tid||(tops[0]?.id||"");
         const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;good.push(q);seen.add(q.q.trim().toLowerCase())}
