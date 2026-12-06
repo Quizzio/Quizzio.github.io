@@ -869,6 +869,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
     `;
   else if(it.type==="written"){const shown=it.shown||lock;
     body=`<label class="field">Your answer<textarea id="wDraft" rows="5" ${dis?"disabled":""}>${esc(it.draft||"")}</textarea></label>
+    ${!lock?`<button class="btn ghost sm" id="aiMark">Mark my answer with AI</button><div id="aiMk"></div>`:""}
     ${shown?`<div class="model"><div class="gl">Model answer</div><div>${R(it.model)}</div></div>
      ${typeof it.pick==="boolean"&&!practice?`<div class="note">You marked yourself <b>${it.pick?"right":"wrong"}</b>. Tap to change.</div>`:""}
      ${lock?"":`<div class="selfm"><button class="btn ${it.pick===true?"":"ghost"} grow" data-self="1">${ic("check")}I got it right</button><button class="btn ${it.pick===false?"":"ghost"} grow" data-self="0">${ic("x")}I got it wrong</button></div>`}`
@@ -888,10 +889,10 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="timer ${S.o.timeMode==="q"?"":"hide"}" id="tBar"><i id="tFill"></i></div>
    <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag">AI</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
     <button class="star" id="star" aria-pressed="${isMarked(it._k)}" aria-label="Star this question">${ic("star")}</button></div>
-   <div class="q">${R(it.q)}</div>${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
+   <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px">📝 ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
    ${lock&&it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:""}
-   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="aiEx">Explain more (AI)</button><button class="btn ghost sm" id="repQ">Report a problem</button></div><div id="aiExOut"></div>`:""}
+   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="aiEx">Explain more (AI)</button><button class="btn ghost sm" id="repQ">Report a problem</button><button class="btn ghost sm" id="noteQ">${qNotes()[it._k]?"Edit my note":"My note"}</button></div><div id="aiExOut"></div>`:""}
    ${expired&&!lock?`<div class="explain no"><span class="ei">${ic("clock")}</span><div><b>Time is up for this question.</b></div></div>`:""}
   </div>
   <details class="sheet" ${S.sheetOpen?"open":""} id="sheet"><summary><span>Question map <span class="mute small">${answeredN} of ${n} answered</span></span>${S.o.strict?`<span class="tag acc">Strict exam</span>`:""}</summary>
@@ -922,6 +923,8 @@ function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)retur
   else if(d.up!=null||d.dn!=null){const a=+(d.up??d.dn),b=d.up!=null?a-1:a+1;[it.pick[a],it.pick[b]]=[it.pick[b],it.pick[a]];it.touched=true;render()}
   else if(t.id==="check"){checkIt();autoAdv(1400)}
   else if(t.id==="aiEx"){S.holdAt=S.i;aiExplain(S.items[S.i])}
+  else if(t.id==="noteQ"){S.holdAt=S.i;noteQ(S.items[S.i])}
+  else if(t.id==="aiMark"){aiMark(S.items[S.i])}
   else if(t.id==="repQ"){S.holdAt=S.i;reportQ(S.items[S.i])}
   else if(t.id==="calcB"){S.holdAt=S.i;calcOpen()}
   else if(t.id==="hintBtn"){it.hintUsed=true;render()}
@@ -1870,7 +1873,7 @@ async function importPack(txt,opts={}){
         for(const pp of papers){const i=(c.papers=c.papers||[]).findIndex(x=>x.id===pp.id);if(i>=0)c.papers[i]=pp;else c.papers.push(pp)}log.push(`${cName(c)}: merged ${plural(qs.length,"question")}`)}
       else{p.courses.push({...fresh,topics,questions:qs,papers});log.push(`${fresh.code||fresh.title}: new course (${plural(qs.length,"question")})`)}
       nq+=qs.length}}
-  if(o.settings&&!opts.keepSettings){const s=settings();for(const k of["school","appName","color","logo","grading","online","updateUrl","summary","adminPin","adminVault"])if(o.settings[k]!=null)s[k]=o.settings[k]}
+  if(o.settings&&!opts.keepSettings){const s=settings();for(const k of["school","appName","color","logo","grading","online","updateUrl","summary","adminPin","adminVault","contactPhone","contactEmail"])if(o.settings[k]!=null)s[k]=o.settings[k]}
   persist();return{msg:(log.length?log.join("\n"):"Nothing new: you already have these versions.")+(bad?`\nSkipped ${bad} invalid questions.`:""),changed:log.length>0,nq}}
 
 /* Built-in content: merged again whenever the app is updated with new content */
@@ -2336,6 +2339,95 @@ function calcOpen(){openModal(`<h3>Calculator</h3><input id="clI" inputmode="tex
     const f=Function("sqrt","sin","cos","tan","log","ln","PI","e",`return (${s.replace(/\be\b/g,"E_")})`.replace(/E_/g,"e"));
     const d=Math.PI/180;return f(Math.sqrt,x=>Math.sin(x*d),x=>Math.cos(x*d),x=>Math.tan(x*d),Math.log10,Math.log,Math.PI,Math.E)};
   $("clI").oninput=()=>{try{const v=ev($("clI").value);$("clO").textContent="= "+(Number.isFinite(v)?+v.toPrecision(10):"…")}catch(e){$("clO").textContent="= …"}};$("clI").focus()}
+
+/* ---- 11-extras.js ---- */
+/* ===== Batch A–C + feedback ===== */
+const XO={mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true};
+/* daily goal counter */
+const _srsU=srsUpdate;srsUpdate=function(k,ok,topic){const d=KV.get("dayCount",{});d[today()]=(d[today()]||0)+1;KV.set("dayCount",d);return _srsU(k,ok,topic)};
+const goalN=()=>+KV.get("dailyGoal",20)||20,doneN=()=>(KV.get("dayCount",{})[today()]||0);
+/* exams */
+const exams=()=>KV.get("exams",{});
+const daysTo=d=>Math.ceil((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+function nextExams(){const e=exams();return Object.entries(e).map(([cid,d])=>{const[p,c]=courseById(cid);return c&&daysTo(d)>=0?{p,c,d,n:daysTo(d)}:null}).filter(Boolean).sort((a,b)=>a.n-b.n)}
+/* mistakes / weak pool */
+function mistakes(c){return c.questions.filter(q=>{const r=U.srs[qkey(c,q)];return r&&r.box===1})}
+function planPool(c){const ws=topicStats(c).filter(x=>x.acc!=null).sort((a,b)=>a.acc-b.acc).slice(0,2).map(x=>x.t.id);
+  const due=new Set(dueKeys(k=>k.startsWith(c.id+":")));const m=c.questions.filter(q=>due.has(qkey(c,q))||ws.includes(q.topic)||U.srs[qkey(c,q)]?.box===1);
+  const fresh=shuffle(c.questions.filter(q=>!U.srs[qkey(c,q)]));return shuffle(m).concat(fresh).slice(0,Math.max(10,Math.min(25,goalN())))}
+/* question notes */
+const qNotes=()=>KV.get("qnotes",{});
+function noteQ(it){const n=qNotes();openModal(`<h3>My note</h3><textarea id="qnT" rows="5" placeholder="Write anything that helps you remember…">${esc(n[it._k]||"")}</textarea>
+  <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="qnS">Save note</button></div>`);
+  $("qnS").onclick=()=>{const v=$("qnT").value.trim();const m=qNotes();if(v)m[it._k]=v;else delete m[it._k];KV.set("qnotes",m);closeModal();toast(v?"Note saved.":"Note removed.");render()}}
+/* AI marking for written answers */
+async function aiMark(it){if(!navigator.onLine)return toast("Connect to the internet for AI marking.");const draft=(it.draft||"").trim();if(!draft)return toast("Type your answer first.");
+  const o=$("aiExOut")||$("aiMk");S.holdAt=S.i;if(o)o.innerHTML=`<div class="explain"><div>AI is marking your answer…</div></div>`;const mx=it.marks||10;
+  const p=`You are a fair university examiner. Mark the student's answer against the model answer. The question is worth ${mx} marks.
+Question: ${it.q}
+Model answer: ${it.model}
+Student's answer: ${draft}
+Return JSON only: {"score": number from 0 to ${mx}, "feedback": "2-4 sentences: what was good, what was missing, how to improve"}`;
+  try{const t=await freeAI(p,false,"auto");const j=JSON.parse(String(t).replace(/^[\s\S]*?(\{)/,"{").replace(/\}[^}]*$/,"}"));const sc=Math.max(0,Math.min(mx,+j.score||0));
+    it.aiScore=sc;it.pick=sc>=mx/2;it.shown=true;if(S.o.mode==="practice"&&!it.locked)lockIt(it);render();
+    const o2=$("aiExOut")||$("aiMk");if(o2)o2.innerHTML=`<div class="explain ${sc>=mx/2?"":"no"}"><div><b>AI mark: ${fmtN(sc)} / ${mx}</b><br>${esc(j.feedback||"")}</div></div>`}
+  catch(e){const o3=$("aiExOut")||$("aiMk");if(o3)o3.innerHTML=`<div class="explain no"><div>Couldn't mark it: ${esc(e.message||"AI busy")}. Mark yourself using the model answer.</div></div>`}}
+const fmtN=v=>Math.round(v*10)/10;
+/* photo a question (vision) */
+function photoQ(c){if(!navigator.onLine)return toast("Connect to the internet to solve a photo.");
+  openModal(`<h3>Photo a question</h3><p class="small mute" style="margin:0">Take a clear photo of one printed or handwritten question. AI reads it and explains the answer.</p>
+  <label class="btn mt" for="phF" style="cursor:pointer;text-align:center">Take or choose a photo</label><input id="phF" type="file" accept="image/*" capture="environment" class="hide"><div id="phO"></div><div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("phO").innerHTML=`<div class="explain"><div>Reading and solving… (up to a minute)</div></div>`;
+    try{const img=await compressImage(f);const body=JSON.stringify({model:"openai",messages:[{role:"user",content:[{type:"text",text:`This is an exam question from the course ${c?cName(c):""}. Read it, give the correct answer, and explain the working step by step in simple words (max 200 words). Use $...$ for maths.`},{type:"image_url",image_url:{url:img}}]}]});
+      let t="";for(const u of["https://text.pollinations.ai/openai","https://gen.pollinations.ai/v1/chat/completions"]){try{const r=await http("POST",u,{"Content-Type":"application/json"},body,120000);if(r.status===200){const j=JSON.parse(r.text);t=j.choices?.[0]?.message?.content||"";if(t)break}}catch(x){}}
+      if(!t)throw new Error("The free AI couldn't read the photo right now. Try again.");
+      $("phO").innerHTML=`<img src="${img}" class="qimg" alt="" style="max-height:160px;margin:8px 0"><div class="explain"><div><b>AI answer</b><br>${R(t)}</div></div>`}
+    catch(x){$("phO").innerHTML=`<div class="explain no"><div>${esc(x.message)}</div></div>`}}}
+/* revision sheet */
+function revSheet(c){const ts=c.topics.filter(t=>t.notes);if(!ts.length)return toast("No notes for this course yet.");
+  openModal(`<h3>${esc(cName(c))} revision sheet</h3><div style="max-height:60vh;overflow:auto">${ts.map(t=>`<h4 style="margin:14px 0 4px">${esc(t.name)}</h4><div class="small" style="white-space:pre-line">${R(t.notes.replace(/^#.*\n/,""))}</div>`).join("")}</div>
+   <div class="row end"><button class="btn ghost" data-close>Close</button><button class="btn" id="rsP">Print / Save PDF</button></div>`);
+  $("rsP").onclick=()=>printHTML(`${cName(c)} revision sheet`,$("modal").querySelector("div[style*=overflow]").innerHTML)}
+function printHTML(title,body){const w=window.open("","_blank");if(!w)return toast("Allow pop-ups to print.");
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Arial,sans-serif;margin:24px;color:#111}h1{font-size:22px}h4{margin:14px 0 4px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left}.mute{color:#666}</style><h1>${esc(title)}</h1>${body}<script>setTimeout(()=>print(),400)<\/script>`);w.document.close()}
+/* progress report */
+function progressReport(){const pr=profile();const rows=allCourses().map(({c})=>{const ts=topicStats(c).filter(x=>x.acc!=null);if(!ts.length)return"";const b=courseBest(c);
+    return `<h4>${esc(cName(c))}${b!=null?` — best ${b}% (${grade(b).g})`:""}</h4><table><tr><th>Topic</th><th>Answered</th><th>Accuracy</th></tr>${ts.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${x.n}</td><td>${x.acc}%</td></tr>`).join("")}</table>`}).join("");
+  printHTML(`${appName()} progress report — ${pr?pr.name:""}`,`<p class="mute">${new Date().toLocaleDateString()} · ${U.answered} questions answered · ${U.answered?Math.round(U.right/U.answered*100):0}% correct · streak ${streakNow()} days</p>${rows||"<p>No practice yet.</p>"}`)}
+/* feedback */
+function feedbackDlg(){const s=settings();openModal(`<h3>Send feedback</h3><p class="small mute" style="margin:0">Tell us what you like, what's broken, or what to add.</p>
+  <div class="field">How do you rate ${esc(appName())}?<div class="seg" id="fbR">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="false">${"★".repeat(n)}</button>`).join("")}</div></div>
+  <label class="field">Type<select id="fbK"><option>Suggestion</option><option>Problem / bug</option><option>Wrong question or answer</option><option>Praise</option></select></label>
+  <label class="field">Message<textarea id="fbM" rows="4"></textarea></label>
+  <div class="row end"><button class="btn ghost" data-close>Cancel</button>${s.contactEmail?`<button class="btn ghost" id="fbE">Email</button>`:""}<button class="btn" id="fbW">Send on WhatsApp</button></div>`);
+  let rate=0;$("fbR").onclick=e=>{const b=e.target.closest("button");if(!b)return;rate=+b.dataset.r;$("fbR").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===rate))};
+  const txt=()=>{const pr=profile();return `${appName()} feedback\nRating: ${rate?rate+"/5":"-"}\nType: ${$("fbK").value}\nFrom: ${pr?pr.name:""}${pr&&pr.program?" ("+(findP(pr.program)?.name||"")+", L"+pr.level+")":""}\nApp version: ${APP_VERSION}\n\n${$("fbM").value.trim()}`};
+  const ok=()=>{if(!$("fbM").value.trim()&&!rate){$("mMsg")?($("mMsg").textContent="Write a message or pick a rating."):toast("Write a message first.");return false}const l=KV.get("fbSent",[]);l.push({d:today(),r:rate});KV.set("fbSent",l);return true};
+  $("fbW").onclick=()=>{if(!ok())return;const n=String(s.contactPhone||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(txt()),"_blank");closeModal();toast("Thanks for your feedback!")};
+  if($("fbE"))$("fbE").onclick=()=>{if(!ok())return;location.href=`mailto:${s.contactEmail}?subject=${encodeURIComponent(appName()+" feedback")}&body=${encodeURIComponent(txt())}`;closeModal();toast("Thanks for your feedback!")}}
+/* ---- inject UI into existing screens ---- */
+const _vHome=VIEWS.home;VIEWS.home=st=>{_vHome(st);if((st.q||"").trim())return;const ex=nextExams(),g=goalN(),d=doneN();
+  const card=`<div class="box mt" style="padding:14px 16px"><div class="row" style="justify-content:space-between;align-items:center"><b>Today's goal</b><button class="btn ghost sm" data-xf="goal">${d}/${g} questions</button></div>
+   <div style="height:8px;border-radius:6px;background:var(--surface2);overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:${Math.min(100,d/g*100)}%;background:var(--ok,#16794f)"></i></div>
+   ${ex.length?ex.slice(0,3).map(x=>`<button class="item" data-xf="plan" data-c="${esc(x.c.id)}" style="margin-top:6px"><span class="main"><b>${esc(x.c.code||x.c.title)} exam ${x.n===0?"is today":x.n===1?"is tomorrow":"in "+x.n+" days"}</b><span class="meta">Tap for today's study plan: weak topics + due reviews</span></span></button>`).join(""):`<p class="small mute" style="margin:4px 0 0">Set your exam dates on each course page to get a countdown and a daily study plan.</p>`}</div>`;
+  const app=$("app"),h=app.querySelector(".hero");if(h)h.insertAdjacentHTML("afterend",card);else app.insertAdjacentHTML("afterbegin",card)};
+const _vCourse=VIEWS.course;VIEWS.course=st=>{_vCourse(st);const[p,c]=courseById(st.c);if(!c)return;const a=$("app").querySelector(".actions");if(!a)return;const m=mistakes(c).length,e=exams()[c.id];
+  a.insertAdjacentHTML("beforeend",`<button class="act" data-xf="mist" data-c="${esc(c.id)}" ${m?"":"disabled"}><span class="ico">${ic("x")}</span><span>Mistake notebook<small>${m?plural(m,"question")+" to fix":"No mistakes yet"}</small></span></button>
+   <button class="act" data-xf="exam" data-c="${esc(c.id)}"><span class="ico">${ic("cal")}</span><span>Exam date<small>${e?(daysTo(e)>=0?daysTo(e)+" days left":"Passed"):"Set for countdown"}</small></span></button>
+   <button class="act" data-xf="sheet" data-c="${esc(c.id)}"><span class="ico">${ic("notes")}</span><span>Revision sheet<small>All topic notes, printable</small></span></button>
+   <button class="act" data-xf="photo" data-c="${esc(c.id)}"><span class="ico">${ic("file")}</span><span>Photo a question<small>Online: AI solves it</small></span></button>`)};
+const _vProg=VIEWS.progress;VIEWS.progress=st=>{_vProg(st);$("app").insertAdjacentHTML("beforeend",`<button class="btn ghost wide mt" data-xf="report">Print or save my progress report (PDF)</button>`)};
+const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
+const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
+   <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>`);
+  const save=()=>{s.contactPhone=$("bPhone").value.trim();s.contactEmail=$("bMail").value.trim();persist()};$("bPhone").onchange=save;$("bMail").onchange=save};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.xf,c=b.dataset.c?courseById(b.dataset.c)[1]:null;
+  if(k==="mist")startQuiz({name:`${cName(c)} · Mistake notebook`,qs:withKeys(c,mistakes(c)),o:XO});
+  else if(k==="plan")startQuiz({name:`${cName(c)} · Today's plan`,qs:withKeys(c,planPool(c)),o:XO});
+  else if(k==="sheet")revSheet(c);else if(k==="photo")photoQ(c);else if(k==="report")progressReport();else if(k==="fb")feedbackDlg();
+  else if(k==="goal"){openModal(`<h3>Daily goal</h3><label class="field">Questions per day<input id="gN" type="number" min="5" max="300" value="${goalN()}"></label>${mbtns("Save")}`);$("mYes").onclick=()=>{KV.set("dailyGoal",clamp(+$("gN").value||20,5,300));closeModal();render()}}
+  else if(k==="exam"){const cur=exams()[c.id]||"";openModal(`<h3>${esc(cName(c))} exam date</h3><label class="field">Date<input id="exD" type="date" value="${cur}" min="${today()}"></label><div class="row end">${cur?`<button class="btn ghost" id="exX">Remove</button>`:""}<button class="btn ghost" data-close>Cancel</button><button class="btn" id="exS">Save</button></div>`);
+    $("exS").onclick=()=>{const v=$("exD").value;if(!v)return;const e2=exams();e2[c.id]=v;KV.set("exams",e2);closeModal();render()};if($("exX"))$("exX").onclick=()=>{const e2=exams();delete e2[c.id];KV.set("exams",e2);closeModal();render()}}},true);
 
 })();</script>
 </body>
