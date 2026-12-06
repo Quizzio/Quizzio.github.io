@@ -891,14 +891,14 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="q">${R(it.q)}</div>${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
    ${lock&&it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:""}
-   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div>`:""}
+   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="aiEx">Explain more (AI)</button><button class="btn ghost sm" id="repQ">Report a problem</button></div><div id="aiExOut"></div>`:""}
    ${expired&&!lock?`<div class="explain no"><span class="ei">${ic("clock")}</span><div><b>Time is up for this question.</b></div></div>`:""}
   </div>
   <details class="sheet" ${S.sheetOpen?"open":""} id="sheet"><summary><span>Question map <span class="mute small">${answeredN} of ${n} answered</span></span>${S.o.strict?`<span class="tag acc">Strict exam</span>`:""}</summary>
    ${(S.sections||[{name:"",start:0,end:n}]).map(sc=>`${sc.name?`<div class="gl">${esc(sc.name)}</div>`:""}<div class="grid">${S.items.slice(sc.start,sc.end).map((x,j)=>{const k=sc.start+j;let c=answered(x)?"ans":"";if(practice&&x.locked)c=correct(x)?"ok":"no";
     return `<button class="cell ${c} ${k===S.i?"cur":""} ${x.flag?"flag":""}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join("")}</div>`).join("")}
    <button class="btn acc wide" id="submit" style="margin-bottom:12px">Submit paper</button></details>
-  <div class="qbar"><div class="in"><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}</button>
+  <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator">=</button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}</button>
    <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}</button>${primary}</div></div>`;
   $("sheet").ontoggle=()=>{S.sheetOpen=$("sheet").open};
   const wd=$("wDraft");if(wd&&!dis)wd.oninput=()=>{it.draft=wd.value};
@@ -909,7 +909,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
 function markCell(){const it=S.items[S.i],c=$("app").querySelector(`.cell[data-k="${S.i}"]`);if(c&&S.o.mode!=="practice")c.classList.toggle("ans",answered(it))}
 function lockIt(it){it.locked=true;const ok=correct(it);feedback(ok);if(ok)setTimeout(()=>burst($("app").querySelector(".ch.right,.ans.right,.explain")),30);if(!it.srsDone){srsUpdate(it._k,ok,it.topic);it.srsDone=true;saveUser()}}
 function checkIt(){const it=S.items[S.i];if(!answered(it)&&it.type!=="order"){toast(it.type==="match"?"Match at least one item first.":"Answer first.");return}if(it.type==="order")it.touched=true;lockIt(it);render()}
-function autoAdv(delay){if(!PREFS.autoNext||!S||S.done)return;const at=S.i;if(at>=S.items.length-1)return;setTimeout(()=>{if(S&&!S.done&&S.i===at&&cur()?.v==="quiz"){S.i++;render()}},delay)}
+function autoAdv(delay){if(!PREFS.autoNext||!S||S.done)return;const at=S.i;if(at>=S.items.length-1)return;setTimeout(()=>{if(S&&!S.done&&S.i===at&&S.holdAt!==at&&cur()?.v==="quiz"){S.i++;render()}},delay)}
 function choose(v){const it=S.items[S.i];if(it.locked||(S.o.timeMode==="q"&&it.left<=0))return;it.pick=v;if(S.o.mode==="practice")lockIt(it);render();if(["mcq","tf","self"].includes(it.type)||it.type===undefined)autoAdv(S.o.mode==="practice"?1400:450)}
 function nextQ(){if(S.i<S.items.length-1){S.i++;render()}else askSubmit()}
 function askSubmit(){const left=S.items.filter(x=>!answered(x)).length;if(left)confirmBox(`${plural(left,"question")} unanswered. Submit anyway?`,"Submit",finish);else finish()}
@@ -921,6 +921,9 @@ function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)retur
   else if(d.mc!=null){if(it.locked)return;const v=+d.mc,p=it.pick||[];it.pick=p.includes(v)?p.filter(x=>x!==v):[...p,v];render()}
   else if(d.up!=null||d.dn!=null){const a=+(d.up??d.dn),b=d.up!=null?a-1:a+1;[it.pick[a],it.pick[b]]=[it.pick[b],it.pick[a]];it.touched=true;render()}
   else if(t.id==="check"){checkIt();autoAdv(1400)}
+  else if(t.id==="aiEx"){S.holdAt=S.i;aiExplain(S.items[S.i])}
+  else if(t.id==="repQ"){S.holdAt=S.i;reportQ(S.items[S.i])}
+  else if(t.id==="calcB"){S.holdAt=S.i;calcOpen()}
   else if(t.id==="hintBtn"){it.hintUsed=true;render()}
   else if(t.id==="star"){const on=toggleMark(it._k);t.setAttribute("aria-pressed",on);toast(on?"Starred":"Removed from starred")}
   else if(t.id==="next")nextQ();
@@ -2310,6 +2313,29 @@ Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>"
       $("agGo").onclick=()=>{closeModal();startQuiz({name:`${cName(c)} · ${good.some(g=>/Source:/i.test(g.explain||""))?"Questions from the internet":"AI questions"}`,qs:withKeys(c,good.map(g=>c.questions.find(q=>q.id===g.id)).filter(Boolean)),o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true}})}}
     catch(e){$("mYes").disabled=false;$("mMsg").className="msg err";$("mMsg").textContent="Couldn't make questions: "+e.message}}}
 function aiClear(c){const s=aiqStore();const n=(s[c.id]||[]).length;if(!n)return;confirmBox(`Remove the ${plural(n,"AI question")} for ${cName(c)}?`,"Remove",()=>{delete s[c.id];KV.set(AIQ_KEY,s);aiMerge();persist();render()})}
+/* ---- Explain more with AI (online) ---- */
+async function aiExplain(it){const o=$("aiExOut");if(!o)return;if(!navigator.onLine)return toast("Connect to the internet for AI explanations.");
+  S&&(S.autoHold=true);o.innerHTML=`<div class="explain"><div>Asking AI…</div></div>`;
+  const p=`A student answered this exam question. Explain the correct answer step by step in simple words (max 150 words), point out the common mistake, and give one tip to remember it.
+Question: ${it.q}${it.choices?"\nOptions: "+it.choices.map((c,i)=>"ABCDEFGH"[i]+") "+c).join("  "):""}
+Correct answer: ${answerText(it)}
+Student's answer: ${pickText(it)}
+Reply in plain text (you may use $...$ for maths).`;
+  try{const t=await freeAI(p,false,"auto");o.innerHTML=`<div class="explain"><div><b>AI explanation</b><br>${R(t.replace(/^```\w*|```$/g,"").trim())}</div></div>`}catch(e){o.innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(e.message)}</div></div>`}}
+/* ---- Report a wrong question ---- */
+function reportQ(it){const where=(S&&S.name)||"";const txt=`Quizzio question report\nQuiz: ${where}\nQuestion: ${it.q}\nAnswer given in app: ${answerText(it)}\nID: ${it._k||it.id||""}\nProblem: `;
+  openModal(`<h3>Report a problem</h3><label class="field">What's wrong?<textarea id="rpT" rows="3" placeholder="e.g. The correct answer should be B because…"></textarea></label>
+   <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn ghost" id="rpC">Copy</button><button class="btn" id="rpW">Send on WhatsApp</button></div>`);
+  const full=()=>txt+$("rpT").value.trim();
+  $("rpW").onclick=()=>{const n=String(settings().contact||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(full()),"_blank");closeModal()};
+  $("rpC").onclick=()=>{navigator.clipboard?.writeText(full()).then(()=>toast("Copied. Paste it to your course rep or the app admin."),()=>toast("Copy not allowed here."));closeModal()}}
+/* ---- Calculator ---- */
+function calcOpen(){openModal(`<h3>Calculator</h3><input id="clI" inputmode="text" autocomplete="off" placeholder="e.g. 12/(4+2)*sqrt(9)" style="font-size:18px"><div id="clO" class="note" style="font-size:20px;margin:8px 0">= </div>
+  <div class="small mute">Use + − × ÷ ^ ( ), sqrt, sin, cos, tan (degrees), log, ln, pi, e.</div><div class="row end"><button class="btn" data-close>Close</button></div>`);
+  const ev=s=>{s=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\^/g,"**").replace(/π|pi/gi,"PI");if(/[^0-9+\-*/().,\sA-Za-z]/.test(s)||(s.match(/[A-Za-z_]+/g)||[]).some(w=>!["sqrt","sin","cos","tan","log","ln","PI","e"].includes(w)))throw 0;
+    const f=Function("sqrt","sin","cos","tan","log","ln","PI","e",`return (${s.replace(/\be\b/g,"E_")})`.replace(/E_/g,"e"));
+    const d=Math.PI/180;return f(Math.sqrt,x=>Math.sin(x*d),x=>Math.cos(x*d),x=>Math.tan(x*d),Math.log10,Math.log,Math.PI,Math.E)};
+  $("clI").oninput=()=>{try{const v=ev($("clI").value);$("clO").textContent="= "+(Number.isFinite(v)?+v.toPrecision(10):"…")}catch(e){$("clO").textContent="= …"}};$("clI").focus()}
 
 })();</script>
 </body>
