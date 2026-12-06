@@ -1546,8 +1546,8 @@ VIEWS.aCourse=st=>{if(needAdmin())return;const p=findP(st.p),c=findC(p,st.c);if(
     else if(t.id==="more"){st.more=true;render()}}};
 
 /* add questions after preview: used by paste, AI and spreadsheet import */
-function parseQuestionsJSON(raw){raw=String(raw).replace(/^[\s\S]*?(?=[\[{])/,"").replace(/```[\s\S]*$/,"").trim();let o;try{o=JSON.parse(raw)}catch(e){
-    const m=raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);try{o=JSON.parse(m?m[0]:raw)}catch(e2){return{err:"Not valid JSON: "+e.message}}}
+function parseQuestionsJSON(raw){raw=String(raw).replace(/^[\s\S]*?(?=[\[{])/,"").replace(/```[\s\S]*$/,"").trim();let o;const fx=t=>t.replace(/\\(u[0-9a-fA-F]{4}|["\\/]|[\s\S]?)/g,(m,c,i,w)=>/^(u[0-9a-fA-F]{4}|["\\/])$/.test(c)||(/^[bfnrt]$/.test(c)&&!/[a-z]/.test(w[i+2]||""))?m:"\\\\"+c);
+  try{o=JSON.parse(raw)}catch(e){const m=raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/),r=m?m[0]:raw;try{o=JSON.parse(r)}catch(e2){try{o=JSON.parse(fx(r))}catch(e3){return{err:"The AI reply was not in the right format. Please tap Make questions again."}}}}
   const arr=Array.isArray(o)?o:o.questions;if(!Array.isArray(arr)||!arr.length)return{err:"No questions found."};return{arr}}
 function previewAdd(c,raw,defTopic,after){const good=[],errs=[];raw.forEach((q,i)=>{const r=cleanQ({...q,id:undefined},c.topics);if(r[0])errs.push(`#${i+1}: ${r[0]}`);else good.push(r[1])});
   if(!good.length){openModal(`<h3>Nothing to add</h3><p>${errs.slice(0,8).map(esc).join("<br>")}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return}
