@@ -2254,27 +2254,34 @@ const AIQ_KEY="aiq";
 const aiqStore=()=>KV.get(AIQ_KEY,{})||{};
 function aiMerge(){const s=aiqStore();for(const{c}of allCourses()){c.questions=c.questions.filter(q=>!q.ai).concat((s[c.id]||[]).map(q=>({...q,ai:true})))}}
 const _importPack=importPack;importPack=async function(...a){const r=await _importPack(...a);try{aiMerge()}catch(e){}return r};
-async function freeAI(prompt){
-  const body=JSON.stringify({model:"openai",temperature:.5,messages:[{role:"system",content:"You write accurate university exam practice questions and reply with JSON only."},{role:"user",content:prompt}]});
+async function freeAI(prompt,web){
+  const models=web?["searchgpt","openai-search","perplexity-fast","gemini-search"]:["openai"];let lastErr;
+  for(const model of models){try{return await freeAI1(prompt,model)}catch(e){lastErr=e}}throw lastErr}
+async function freeAI1(prompt,model){
+  const body=JSON.stringify({model,temperature:.5,messages:[{role:"system",content:"You write accurate university exam practice questions and reply with JSON only."},{role:"user",content:prompt}]});
   let lastErr;
   for(const url of["https://text.pollinations.ai/openai","https://gen.pollinations.ai/v1/chat/completions"]){
     try{const r=await http("POST",url,{"Content-Type":"application/json"},body,120000);if(r.status!==200)throw new Error("HTTP "+r.status);
       let t=r.text;try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content??t}catch(e){}return t}catch(e){lastErr=e}}
-  try{const r=await http("GET","https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,3500))+"?json=true",{},null,120000);if(r.status===200)return r.text}catch(e){lastErr=e}
+  try{const r=await http("GET","https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,3500))+"?json=true&model="+model,{},null,120000);if(r.status===200)return r.text}catch(e){lastErr=e}
   throw lastErr||new Error("AI is not reachable")}
-async function studentAI(prompt){try{return await freeAI(prompt)}catch(e){if(aiConf().provider)return await callAI(prompt);throw e}}
+async function studentAI(prompt,web){try{return await freeAI(prompt,web)}catch(e){if(aiConf().provider)return await callAI(prompt);throw e}}
 function aiGenDialog(c){
   if(!navigator.onLine)return toast("Connect to the internet to make new questions.");
   const tops=c.topics.filter(t=>c.questions.some(q=>q.topic===t.id&&!q.ai)||t.notes);
   openModal(`<h3>Make new questions with AI</h3><p class="small mute" style="margin:0">New practice questions for ${esc(cName(c))}, written by AI from this course's topics. They're saved on this phone and marked <b>AI</b>. AI can make mistakes; check anything that looks wrong.</p>
    <label class="field">Topic<select id="agT"><option value="">All topics (mixed)</option>${tops.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
+   <div class="field">Where from<div class="seg" id="agS"><button type="button" aria-pressed="true" data-s="new">Write new</button><button type="button" aria-pressed="false" data-s="web">From the internet</button></div><div class="note" id="agSN">AI writes fresh questions from this course's topics.</div></div>
    <label class="field">How many<select id="agN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
    <label class="field">Difficulty<select id="agD"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard (exam level)</option></select></label>
    ${mbtns("Make questions")}`);
+  let src="new";$("agS").onclick=e=>{const b=e.target.closest("button");if(!b)return;src=b.dataset.s;$("agS").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("agSN").textContent=src==="web"?"AI searches the internet for past exam and practice questions on this course and level, rewrites them, checks the answers and names the source.":"AI writes fresh questions from this course's topics."};
   $("mYes").onclick=async()=>{const tid=$("agT").value,n=+$("agN").value,dif=$("agD").value;const t=c.topics.find(x=>x.id===tid);
     const pool=c.questions.filter(q=>!q.ai&&(!tid||q.topic===tid));const samples=shuffle(pool.slice()).slice(0,6).map(q=>q.q.slice(0,200));
     const topicList=(t?[t]:tops).map(x=>`- ${x.id}: ${x.name}${x.notes?" | notes: "+x.notes.replace(/\s+/g," ").slice(0,600):""}`).join("\n");
-    const prompt=`Course: ${cName(c)} (university level ${c.level||""}).
+    const web=src==="web";const prog=(DATA.programs.find(p=>p.courses.includes(c))||{}).name||"";const sch=(typeof settings().school==="string"&&settings().school)||"KNUST, Ghana";
+    const webPart=web?`SEARCH THE INTERNET for real past exam papers, university practice questions, tutorial sheets and textbook-style exercises that match this course${t?` and topic`:""} at university level ${c.level||100}${prog?` in ${prog}`:""} (e.g. ${sch} and similar universities). Base each question on what you find, but REWRITE it in your own words (never copy text). Check every answer yourself. Put the website name or URL you used at the end of each explanation as "Source: ...".\n`:"";
+    const prompt=webPart+`Course: ${cName(c)} (university level ${c.level||""}).
 Write ${n} NEW multiple-choice practice questions${t?` on the topic "${t.name}"`:" spread across these topics"}. Difficulty: ${dif}.
 Topics (id: name | notes):
 ${topicList}
@@ -2282,15 +2289,15 @@ Example questions already in the bank (do NOT repeat them, write different ones)
 ${samples.map(s=>"- "+s).join("\n")}
 Rules: each question has exactly 4 choices and exactly one correct answer; facts must be correct; include a short explanation of why the answer is right.
 Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>","difficulty":"easy|medium|hard","q":"...","choices":["...","...","...","..."],"answer":0,"explain":"..."}]}  ("answer" is the index of the correct choice). Use $...$ for maths.`;
-    $("mYes").disabled=true;$("mMsg").className="msg";$("mMsg").textContent="AI is writing your questions… this can take up to a minute.";
-    try{const out=await studentAI(prompt);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
+    $("mYes").disabled=true;$("mMsg").className="msg";$("mMsg").textContent=src==="web"?"Searching the internet and checking answers… this can take up to 2 minutes.":"AI is writing your questions… this can take up to a minute.";
+    try{const out=await studentAI(prompt,web);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
       const seen=new Set(c.questions.map(q=>q.q.trim().toLowerCase()));const good=[];
       for(const raw of r.arr){if(!raw||!raw.q||seen.has(String(raw.q).trim().toLowerCase()))continue;if(!c.topics.some(x=>x.id===raw.topic))raw.topic=tid||(tops[0]?.id||"");
         const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;good.push(q);seen.add(q.q.trim().toLowerCase())}
       if(!good.length)throw new Error("The AI's answer couldn't be used. Please try again.");
       const s=aiqStore();s[c.id]=(s[c.id]||[]).concat(good.map(({ai,...q})=>q));KV.set(AIQ_KEY,s);aiMerge();persist();
       closeModal();openModal(`<h3>${good.length} new questions ready</h3><p style="margin:0">They're added to ${esc(cName(c))}${t?` › ${esc(t.name)}`:""} and marked <b>AI</b>.</p><div class="row end"><button class="btn ghost" data-close>Later</button><button class="btn" id="agGo">Practise them now</button></div>`);
-      $("agGo").onclick=()=>{closeModal();startQuiz({name:`${cName(c)} · AI questions`,qs:withKeys(c,good.map(g=>c.questions.find(q=>q.id===g.id)).filter(Boolean)),o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true}})}}
+      $("agGo").onclick=()=>{closeModal();startQuiz({name:`${cName(c)} · ${good.some(g=>/Source:/i.test(g.explain||""))?"Questions from the internet":"AI questions"}`,qs:withKeys(c,good.map(g=>c.questions.find(q=>q.id===g.id)).filter(Boolean)),o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true}})}}
     catch(e){$("mYes").disabled=false;$("mMsg").className="msg err";$("mMsg").textContent="Couldn't make questions: "+e.message}}}
 function aiClear(c){const s=aiqStore();const n=(s[c.id]||[]).length;if(!n)return;confirmBox(`Remove the ${plural(n,"AI question")} for ${cName(c)}?`,"Remove",()=>{delete s[c.id];KV.set(AIQ_KEY,s);aiMerge();persist();render()})}
 
