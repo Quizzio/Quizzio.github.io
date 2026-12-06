@@ -33,6 +33,8 @@ fs.mkdirSync(p("android/app/src/main/assets"), { recursive: true });
 fs.writeFileSync(p("android/app/src/main/assets/index.html"), html);
 // the walkthrough video as a separate file (Android WebView plays this most reliably)
 if (fs.existsSync(p("www/tour.mp4"))) fs.copyFileSync(p("www/tour.mp4"), p("android/app/src/main/assets/tour.mp4"));
+// background songs
+for (const dest of ["android/app/src/main/assets/music", "site/music"]) { if (!fs.existsSync(p("www/music"))) break; fs.mkdirSync(p(dest), { recursive: true }); for (const f of fs.readdirSync(p("www/music"))) fs.copyFileSync(p("www/music", f), p(dest, f)); }
 
 // web / iPhone version
 fs.mkdirSync(p("site/icons"), { recursive: true });
