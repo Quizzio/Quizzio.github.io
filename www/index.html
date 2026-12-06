@@ -2437,7 +2437,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!
     $("exS").onclick=()=>{const v=$("exD").value;if(!v)return;const e2=exams();e2[c.id]=v;KV.set("exams",e2);closeModal();render()};if($("exX"))$("exX").onclick=()=>{const e2=exams();delete e2[c.id];KV.set("exams",e2);closeModal();render()}}},true);
 
 /* Update app: works for the home-screen (bookmark) app, the browser and the Android app */
-async function appUpdate(){if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
+async function appUpdate(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   toast("Checking for updates…");try{await checkUpdates(true)}catch(e){}
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;
   if(web){try{const ok=await fetch("index.html?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok).catch(()=>false);
@@ -2473,13 +2473,17 @@ const realVer=v=>v&&!/^__/.test(v);
 function newsList(n){return n.length?`<ul style="margin:8px 0 0;padding-left:20px;line-height:1.5">${n.map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join("")}</ul>`:`<p class="small mute">Improvements and fixes.</p>`}
 function newsDlg(n,title){openModal(`<h3>${esc(title)}</h3>${newsList(n)}<div class="row end"><button class="btn" data-close>Got it</button></div>`)}
 let verAsked=false;
-async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine||!/^https?:$/.test(location.protocol))return;
-  try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    if(!j.v||j.v===APP_VER||sessionStorage.getItem("qzLater")===j.v)return;if(!$("modal").classList.contains("hide"))return;
-    if(document.getElementById("calcB"))return;
-    verAsked=true;openModal(`<h3>A new version of Quizzio is ready</h3><p class="small mute" style="margin:0">Update now to get the newest questions and features.</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
+const webApp=()=>/^https?:$/.test(location.protocol)&&!/appassets|localhost/.test(location.hostname);
+async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)return;
+  try{const url=(webApp()?new URL("version.json",location.href).href:"https://quizzio.github.io/version.json")+"?t="+Date.now();
+    const r=await http("GET",url,{},null,20000);if(r.status!==200)return;const j=JSON.parse(r.text);
+    if(!j.v||j.v===APP_VER||(!webApp()&&KV.get("andVer","")===j.v&&!j.apk))return;try{if(sessionStorage.getItem("qzLater")===j.v)return}catch(e){}
+    if(!$("modal").classList.contains("hide")||document.getElementById("calcB"))return;
+    const apk=!webApp()&&j.apk?new URL(j.apk,"https://quizzio.github.io/").href:"";
+    verAsked=true;openModal(`<h3>A new version of Quizzio is ready</h3><p class="small mute" style="margin:0">${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
       <div class="row end"><button class="btn ghost" id="vLater">Later</button><button class="btn" id="vNow">Update now</button></div>`);
-    $("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};$("vNow").onclick=()=>{closeModal();appUpdate()}}catch(e){}}
+    $("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
+    $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
 setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in this update")}verCheck()},2500);
 setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
