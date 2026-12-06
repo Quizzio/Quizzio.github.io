@@ -22,6 +22,13 @@ if (fs.existsSync(contentFile)) {
   console.log("Baked content/content.json into the app (" + (safe.length / 1024).toFixed(0) + " KB).");
 } else console.log("No content/content.json: the app keeps its current built-in questions.");
 
+// version + "What's new": a new version on every GitHub build, so phones are asked to update
+const VER = process.env.GITHUB_RUN_NUMBER ? "r" + process.env.GITHUB_RUN_NUMBER + "-" + String(process.env.GITHUB_SHA || "").slice(0, 7) : "local-" + Date.now();
+let notes = [];
+try { notes = JSON.parse(fs.readFileSync(p("whatsnew.json"), "utf8").replace(/^\uFEFF/, "")).notes || []; } catch (e) { console.log("No whatsnew.json (optional)."); }
+html = html.replace('"__APPVER__"', JSON.stringify(VER)).replace('"__WHATSNEW__"', JSON.stringify(notes).replace(/<\//g, "<\\/"));
+console.log("App version " + VER + ", " + notes.length + " new-feature notes.");
+
 fs.mkdirSync(p("android/app/src/main/assets"), { recursive: true });
 fs.writeFileSync(p("android/app/src/main/assets/index.html"), html);
 // the walkthrough video as a separate file (Android WebView plays this most reliably)
@@ -39,4 +46,5 @@ fs.writeFileSync(p("site/sw.js"), sw);
 if (content) fs.writeFileSync(p("site/content.json"), content);
 if (fs.existsSync(p("www/tour.mp4"))) fs.copyFileSync(p("www/tour.mp4"), p("site/tour.mp4"));   // the "automatic question updates" link
 fs.writeFileSync(p("site/.nojekyll"), "");
+fs.writeFileSync(p("site/version.json"), JSON.stringify({ v: VER, notes, date: new Date().toISOString() }));
 console.log("Ready: android/ (Android app) and site/ (web + iPhone app).");
