@@ -2483,6 +2483,22 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine||!/^
 setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in this update")}verCheck()},2500);
 setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
+/* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
+const SONGS={adv:["Your Academic Advantage","music/academic-advantage.mp3"],blue:["The Revision Blueprint","music/revision-blueprint.mp3"],off:["Off",""]};
+const BG={el:null,armed:false};
+const bgKey=()=>{const k=KV.get("bgSong","adv");return SONGS[k]?k:"adv"};
+function bgAudio(){const k=bgKey();if(k==="off")return null;if(!BG.el){BG.el=new Audio();BG.el.loop=true;BG.el.volume=0.12;BG.el.preload="none"}
+  const src=SONGS[k][1];if(!BG.el.src.endsWith(src))BG.el.src=src;return BG.el}
+function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed)return false;if(document.getElementById("calcB"))return false;
+  for(const v of document.querySelectorAll("video"))if(!v.paused&&!v.muted)return false;return true}
+function bgSync(){const want=bgShould();if(want){const a=bgAudio();if(a&&a.paused)a.play().catch(()=>{})}else if(BG.el&&!BG.el.paused)BG.el.pause()}
+document.addEventListener("pointerdown",()=>{if(!BG.armed){BG.armed=true;bgSync()}},true);
+document.addEventListener("visibilitychange",bgSync);setInterval(bgSync,800);
+const _vSet2=VIEWS.settings;VIEWS.settings=st=>{_vSet2(st);const anchor=$("app").querySelector('[data-xf="fb"]');if(!anchor)return;const k=bgKey();
+  anchor.insertAdjacentHTML("afterend",`<label class="item" style="display:block"><span class="main"><b>Background song</b><span class="meta">Plays softly while the app is open</span></span>
+   <select id="bgSel" style="margin-top:8px;width:100%">${Object.entries(SONGS).map(([id,[n]])=>`<option value="${id}"${id===k?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`);
+  $("bgSel").onchange=e=>{KV.set("bgSong",e.target.value);if(BG.el){BG.el.pause();BG.el.removeAttribute("src");BG.el=null}BG.armed=true;bgSync();toast(e.target.value==="off"?"Background song off":"Playing "+SONGS[e.target.value][0])}};
+
 })();</script>
 </body>
 </html>

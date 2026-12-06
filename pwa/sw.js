@@ -1,13 +1,22 @@
 // Offline support for the web/iPhone version. VERSION changes on every bake.
 const VERSION = "dev";
 const CACHE = "quizzio-" + VERSION;
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./tour.mp4"];
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./tour.mp4", "./music/academic-advantage.mp3", "./music/revision-blueprint.mp3"];
 // Cache each file on its own so one failure never stops the app working offline.
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f, { cache: "reload" }).then(r => { if (r.ok) return c.put(f, r); }).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
+  const rg = e.request.headers.get("range");
+  if (rg && /\.(mp3|mp4)$/.test(new URL(e.request.url).pathname)) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(async r => {
+      if (!r) return fetch(e.request);
+      const buf = await r.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(rg) || [], a = +m[1] || 0, b = m[2] ? +m[2] : buf.byteLength - 1;
+      return new Response(buf.slice(a, b + 1), { status: 206, headers: { "Content-Type": r.headers.get("Content-Type") || "audio/mpeg", "Content-Range": `bytes ${a}-${b}/${buf.byteLength}`, "Content-Length": String(b - a + 1), "Accept-Ranges": "bytes" } });
+    }));
+    return;
+  }
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("content.json")) return; // updates always come from the network
   // Opening the app: always answer from the saved copy first, so it opens with no data.
