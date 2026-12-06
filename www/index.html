@@ -886,7 +886,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="qmeta"><span>Question ${S.i+1} of ${n}${it._c&&S.multiCourse?", "+esc(it._c):""}</span>${clock}</div></div>
   ${secHead}<div class="card">
    <div class="timer ${S.o.timeMode==="q"?"":"hide"}" id="tBar"><i id="tFill"></i></div>
-   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
+   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag">AI</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
     <button class="star" id="star" aria-pressed="${isMarked(it._k)}" aria-label="Star this question">${ic("star")}</button></div>
    <div class="q">${R(it.q)}</div>${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
@@ -1152,6 +1152,7 @@ VIEWS.course=st=>{const p=findP(st.p),c=findC(p,st.c);if(!c)return back();setTit
    <button class="act" data-go="flash"><span class="ico">${ic("cards")}</span><span>Flashcards<small>Flip and revise</small></span></button>
    <button class="act" data-go="weak" ${weak.length?"":"disabled"}><span class="ico">${ic("target")}</span><span>Weak topics<small>${weak.length?"Practise your lowest":"Take a quiz first"}</small></span></button>
    <button class="act" data-go="starred" ${starred?"":"disabled"}><span class="ico">${ic("star")}</span><span>Starred<small>${plural(starred,"question")}</small></span></button>
+   <button class="act" data-go="ai"><span class="ico">${ic("notes")}</span><span>New AI questions<small>${(()=>{const n=c.questions.filter(q=>q.ai).length;return n?plural(n,"AI question")+" saved":"Online: make more"})()}</small></span></button>
    <button class="act" data-go="review" ${due?"":"disabled"}><span class="ico">${ic("refresh")}</span><span>Review<small>${due?plural(due,"question")+" due":"Nothing due"}</small></span></button>
   </div>
   ${settings().online.enabled?`<button class="item mt" data-go="board"><span class="badge-c" style="background:var(--gold);color:#17181c">${ic("trophy")}</span><span class="main"><b>Leaderboard</b><span class="meta">See how you rank</span></span>${chev}</button>`:""}
@@ -1163,6 +1164,7 @@ VIEWS.course=st=>{const p=findP(st.p),c=findC(p,st.c);if(!c)return back();setTit
     ${t.notes?`<button class="btn ghost sm" style="margin-right:12px;background:var(--bg)" data-notes="${esc(t.id)}">${ic("notes")}Notes</button>`:""}</div>`}).join("")}</div>`:`<div class="empty">This course has no topics yet.</div>`}`;
   $("app").onclick=e=>{const t=e.target.closest("button");if(!t||t.disabled)return;const d=t.dataset,sc={p:p.id,c:c.id};
     if(d.setcr){askCred(c,()=>render());return}
+    if(d.go==="ai"){const n=c.questions.filter(q=>q.ai).length;if(n&&!navigator.onLine){openModal(`<h3>AI questions</h3><p style="margin:0">You have ${plural(n,"AI question")} saved for this course. Connect to the internet to make more.</p><div class="row end"><button class="btn ghost" id="agClr">Remove them</button><button class="btn" data-close>OK</button></div>`);$("agClr").onclick=()=>{closeModal();aiClear(c)}}else aiGenDialog(c);return}
     if(d.go==="flash")startFlash(cName(c),withKeys(c,c.questions));
     else if(d.go==="board")go("board",{c:c.id});
     else if(d.go)go("setup",{scope:{type:d.go,...sc}});
@@ -1462,7 +1464,7 @@ function exportDialog(){const progs=DATA.programs;
   $("mYes").onclick=async()=>{const v=$("xScope").value;let ps;
     if(v==="all")ps=progs;else if(v.startsWith("p:"))ps=[findP(v.slice(2))];else{const[p,c]=courseById(v.slice(2));ps=[{...p,courses:[c]}]}
     for(const p of ps)for(const c of p.courses)if(c.dirty||!c.version){c.version=(c.version||0)+1;c.updated=today();delete c.dirty}persist();
-    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,courses:p.courses.map(c=>{const{dirty,...rest}=c;return rest})}))};
+    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,courses:p.courses.map(c=>{const{dirty,...rest}=c;return{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}})}))};
     if($("xSet").checked)pack.settings=settings();
     let txt=JSON.stringify(pack);if($("xLock").checked){try{txt=await lockText(txt)}catch(e){return $("mMsg").textContent="Could not lock: "+e.message}}
     if(window.__pub){window.__pub=false;const ok=await publishGitHub(txt,$("mMsg"));if(ok){closeModal();openModal(`<h3>Published</h3><p style="margin:0">Your questions are on GitHub. In about 6 minutes every student's app downloads them the next time it is online.</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}return}
@@ -2190,6 +2192,7 @@ function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||
   settings();
   await mergeSeed();
   for(const{c}of allCourses())c.papers=c.papers||[];
+  try{aiMerge()}catch(e){}
   persist();
   PREFS=Object.assign({theme:"",scale:1,contrast:false,sound:true,vibrate:true,autoNext:true,onboarded:false},KV.get("prefs",{}));
   PROFILES=KV.get("profiles",[]);ACTIVE=KV.get("active",null);
@@ -2242,6 +2245,54 @@ function renameMigrate(){try{const OLD=/^(examiner|examinerapp|examiner app|quiz
   if(ch)persist();
   const g=KV.get("gh",null);if(g&&/ExaminerApp|christian-avaworgbe\.github\.io|quizora/i.test(g.repo||"")){g.repo="quizzio/quizzio.github.io";KV.set("gh",g)}
   if(document.title!==appName())document.title=appName();const sn=document.getElementById("splashName");if(sn)sn.textContent=appName()}catch(e){}}
+
+/* ---- 10-studentai.js ---- */
+/* ---- Student AI: make new practice questions for any course while online ----
+   Uses a free, key-free AI service (Pollinations) so students need no account or key.
+   Generated questions are saved only on the student's device, marked "AI", and kept across question-pack updates. */
+const AIQ_KEY="aiq";
+const aiqStore=()=>KV.get(AIQ_KEY,{})||{};
+function aiMerge(){const s=aiqStore();for(const{c}of allCourses()){c.questions=c.questions.filter(q=>!q.ai).concat((s[c.id]||[]).map(q=>({...q,ai:true})))}}
+const _importPack=importPack;importPack=async function(...a){const r=await _importPack(...a);try{aiMerge()}catch(e){}return r};
+async function freeAI(prompt){
+  const body=JSON.stringify({model:"openai",temperature:.5,messages:[{role:"system",content:"You write accurate university exam practice questions and reply with JSON only."},{role:"user",content:prompt}]});
+  let lastErr;
+  for(const url of["https://text.pollinations.ai/openai","https://gen.pollinations.ai/v1/chat/completions"]){
+    try{const r=await http("POST",url,{"Content-Type":"application/json"},body,120000);if(r.status!==200)throw new Error("HTTP "+r.status);
+      let t=r.text;try{const j=JSON.parse(t);t=j.choices?.[0]?.message?.content??t}catch(e){}return t}catch(e){lastErr=e}}
+  try{const r=await http("GET","https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,3500))+"?json=true",{},null,120000);if(r.status===200)return r.text}catch(e){lastErr=e}
+  throw lastErr||new Error("AI is not reachable")}
+async function studentAI(prompt){try{return await freeAI(prompt)}catch(e){if(aiConf().provider)return await callAI(prompt);throw e}}
+function aiGenDialog(c){
+  if(!navigator.onLine)return toast("Connect to the internet to make new questions.");
+  const tops=c.topics.filter(t=>c.questions.some(q=>q.topic===t.id&&!q.ai)||t.notes);
+  openModal(`<h3>Make new questions with AI</h3><p class="small mute" style="margin:0">New practice questions for ${esc(cName(c))}, written by AI from this course's topics. They're saved on this phone and marked <b>AI</b>. AI can make mistakes; check anything that looks wrong.</p>
+   <label class="field">Topic<select id="agT"><option value="">All topics (mixed)</option>${tops.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</select></label>
+   <label class="field">How many<select id="agN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+   <label class="field">Difficulty<select id="agD"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard (exam level)</option></select></label>
+   ${mbtns("Make questions")}`);
+  $("mYes").onclick=async()=>{const tid=$("agT").value,n=+$("agN").value,dif=$("agD").value;const t=c.topics.find(x=>x.id===tid);
+    const pool=c.questions.filter(q=>!q.ai&&(!tid||q.topic===tid));const samples=shuffle(pool.slice()).slice(0,6).map(q=>q.q.slice(0,200));
+    const topicList=(t?[t]:tops).map(x=>`- ${x.id}: ${x.name}${x.notes?" | notes: "+x.notes.replace(/\s+/g," ").slice(0,600):""}`).join("\n");
+    const prompt=`Course: ${cName(c)} (university level ${c.level||""}).
+Write ${n} NEW multiple-choice practice questions${t?` on the topic "${t.name}"`:" spread across these topics"}. Difficulty: ${dif}.
+Topics (id: name | notes):
+${topicList}
+Example questions already in the bank (do NOT repeat them, write different ones):
+${samples.map(s=>"- "+s).join("\n")}
+Rules: each question has exactly 4 choices and exactly one correct answer; facts must be correct; include a short explanation of why the answer is right.
+Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>","difficulty":"easy|medium|hard","q":"...","choices":["...","...","...","..."],"answer":0,"explain":"..."}]}  ("answer" is the index of the correct choice). Use $...$ for maths.`;
+    $("mYes").disabled=true;$("mMsg").className="msg";$("mMsg").textContent="AI is writing your questions… this can take up to a minute.";
+    try{const out=await studentAI(prompt);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
+      const seen=new Set(c.questions.map(q=>q.q.trim().toLowerCase()));const good=[];
+      for(const raw of r.arr){if(!raw||!raw.q||seen.has(String(raw.q).trim().toLowerCase()))continue;if(!c.topics.some(x=>x.id===raw.topic))raw.topic=tid||(tops[0]?.id||"");
+        const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;good.push(q);seen.add(q.q.trim().toLowerCase())}
+      if(!good.length)throw new Error("The AI's answer couldn't be used. Please try again.");
+      const s=aiqStore();s[c.id]=(s[c.id]||[]).concat(good.map(({ai,...q})=>q));KV.set(AIQ_KEY,s);aiMerge();persist();
+      closeModal();openModal(`<h3>${good.length} new questions ready</h3><p style="margin:0">They're added to ${esc(cName(c))}${t?` › ${esc(t.name)}`:""} and marked <b>AI</b>.</p><div class="row end"><button class="btn ghost" data-close>Later</button><button class="btn" id="agGo">Practise them now</button></div>`);
+      $("agGo").onclick=()=>{closeModal();startQuiz({name:`${cName(c)} · AI questions`,qs:withKeys(c,good.map(g=>c.questions.find(q=>q.id===g.id)).filter(Boolean)),o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true}})}}
+    catch(e){$("mYes").disabled=false;$("mMsg").className="msg err";$("mMsg").textContent="Couldn't make questions: "+e.message}}}
+function aiClear(c){const s=aiqStore();const n=(s[c.id]||[]).length;if(!n)return;confirmBox(`Remove the ${plural(n,"AI question")} for ${cName(c)}?`,"Remove",()=>{delete s[c.id];KV.set(AIQ_KEY,s);aiMerge();persist();render()})}
 
 })();</script>
 </body>
