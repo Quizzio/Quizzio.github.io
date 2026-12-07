@@ -330,11 +330,11 @@ table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{text-align:lef
 
 .w-play{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 0;background:none;border:0;color:var(--gold);font:600 15px/1.2 inherit;font-family:inherit;padding:10px 14px;border-radius:999px;cursor:pointer}
 .w-pi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#17181c}.w-pi svg{width:15px;height:15px;margin-left:2px}
-.tour-ov{position:fixed;inset:0;z-index:999;background:rgba(10,10,12,.88);display:grid;place-items:center;padding:16px;animation:tIn .25s ease both}
+.tour-ov{position:fixed;inset:0;z-index:999;background:#000;display:flex;padding:0;animation:tIn .25s ease both}
 .tour-ov.out{animation:tOut .22s ease both}
-.tour-box{width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
-.tour-box video{width:100%;max-height:calc(100vh - 110px);aspect-ratio:390/994;object-fit:contain;background:#000;border-radius:18px;display:block}
-.tour-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-weight:600}.tour-row .btn{width:auto;padding:10px 22px}
+.tour-box{position:relative;width:100%;height:100%;display:flex;flex-direction:column}
+.tour-box video,.tour-box .tf-host{flex:1;min-height:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:0;display:block}
+.tour-row{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-weight:600;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(#000c,#0000);z-index:2}.tour-row .btn{width:auto;padding:10px 22px}
 @keyframes tIn{from{opacity:0}to{opacity:1}}@keyframes tOut{to{opacity:0}}
 
 .model{background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.55;white-space:pre-wrap}
@@ -363,11 +363,8 @@ html{touch-action:manipulation}button,a,.item,.ch,.cell,select,label{-webkit-tap
 .tourcard .tc-main b{display:block;font-size:1rem}.tourcard .tc-main span span{display:block;font-size:.82rem;opacity:.75;margin-top:2px}
 .tourcard .tc-pi{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:23px;background:#ffd23f;color:#17181c;animation:credPulse 1.6s ease-in-out infinite}
 .tourcard .tc-x{border:0;background:none;color:#fff;opacity:.6;padding:0 16px;font-size:1rem;cursor:pointer}
-.tf-host{width:100%;height:100%;position:relative;background:#000}.tour-box .tf-host{width:100%;aspect-ratio:390/994;max-height:calc(100vh - 110px);border-radius:18px;overflow:hidden}.tf-img{display:block;width:100%;height:100%;object-fit:contain}.tf-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff33}.tf-bar i{display:block;height:100%;width:0;background:#ffd23f;transition:width .25s linear}
+.tf-host{width:100%;height:100%;position:relative;background:#000}.tf-img{display:block;width:100%;height:100%;object-fit:contain}.tf-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff33}.tf-bar i{display:block;height:100%;width:0;background:#ffd23f;transition:width .25s linear}
 .tf-tip{position:absolute;top:10px;right:10px;background:#000a;color:#fff;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px}
-.tour-box{width:min(100%,430px,calc((100vh - 96px)*390/994))!important}
-.tour-box video,.tour-box .tf-host{width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:390/994;background:transparent}
-.tour-box .tf-img,.tour-box video{object-fit:cover}
 .w-vid video,.w-vid .tf-img{object-fit:cover}
 .tour-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
@@ -1301,7 +1298,7 @@ function framePlayer(host,{loop=true,bar=false}={}){const T=tourFrames();if(!T.f
   draw();step();return()=>clearTimeout(tm)}
 function playTour(){if(!hasTour())return;KV.set("tourSeen",1);
   const ov=document.createElement("div");ov.className="tour-ov";
-  ov.innerHTML=`<div class="tour-box"><video autoplay playsinline controls></video><div class="tour-row"><span>Quizzio in 1 minute</span><button class="btn gold" id="tourClose">Close</button></div></div>`;
+  ov.innerHTML=`<div class="tour-box"><video autoplay playsinline controls></video><div class="tour-row"><span>Quizzio tour</span><button class="btn gold" id="tourClose">Close</button></div></div>`;
   document.body.appendChild(ov);const v=ov.querySelector("video");v.addEventListener("tourfail",()=>{const h=document.createElement("div");h.className="tf-host";v.replaceWith(h);if(!framePlayer(h,{loop:false,bar:true}))toast("The tour could not play on this device.")});setTourSrc(v);
   const prevBack=window.appBack;
   const close=()=>{v.pause();ov.classList.add("out");setTimeout(()=>ov.remove(),220);window.appBack=prevBack};
@@ -2425,8 +2422,11 @@ const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").queryS
 const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
    <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
    <h3 class="mt2">Student AI server</h3><p class="small mute">Paste your Cloudflare Worker link so every student can make AI questions. Your AI keys stay on Cloudflare, not in the app.</p>
-   <label class="field">Server link<input id="bProxy" inputmode="url" placeholder="https://quizzio-ai.yourname.workers.dev" value="${esc(s.aiProxy||"")}"></label><label class="field">App token (optional)<input id="bTok" value="${esc(s.aiToken||"")}"></label><button class="btn" id="bTest" type="button">Test server</button>`);
+   <label class="field">Server link<input id="bProxy" inputmode="url" placeholder="https://quizzio-ai.yourname.workers.dev" value="${esc(s.aiProxy||"")}"></label><label class="field">App token (optional)<input id="bTok" value="${esc(s.aiToken||"")}"></label><button class="btn" id="bTest" type="button">Test server</button>
+   <h3 class="mt2">App users</h3><p class="small mute">See how many people use Quizzio. Needs the stats password you set on Cloudflare (STATS_KEY). It stays on this device only.</p>
+   <label class="field">Stats password<input id="stKey" type="password" autocomplete="off" value="${esc(KV.get("statsKey",""))}"></label><button class="btn" id="stGo" type="button">Show users</button><div id="stOut"></div>`);
   const save=()=>{s.contactPhone=$("bPhone").value.trim();s.contactEmail=$("bMail").value.trim();s.aiProxy=$("bProxy").value.trim();s.aiToken=$("bTok").value.trim();persist()};["bPhone","bMail","bProxy","bTok"].forEach(i=>$(i).onchange=save);
+  $("stGo").onclick=statsShow;
   $("bTest").onclick=async()=>{save();if(!s.aiProxy)return toast("Paste the server link first");toast("Testing…");try{const t=await proxyAI([{role:"user",content:"Reply with the word OK"}],false);toast(t?"Server works ✓":"No reply")}catch(e){toast("Server error: "+e.message)}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.xf,c=b.dataset.c?courseById(b.dataset.c)[1]:null;if(k==="upd")return appUpdate();if(k==="news")return newsDlg(NEWS,"What's new in Quizzio");
   if(k==="mist")startQuiz({name:`${cName(c)} · Mistake notebook`,qs:withKeys(c,mistakes(c)),o:XO});
@@ -2488,11 +2488,13 @@ setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("see
 setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
-const SONGS={adv:["Your Academic Advantage","music/academic-advantage.mp3"],blue:["The Revision Blueprint","music/revision-blueprint.mp3"],off:["Off",""]};
-const BG={el:null,armed:false};
-const bgKey=()=>{const k=KV.get("bgSong","adv");return SONGS[k]?k:"adv"};
-function bgAudio(){const k=bgKey();if(k==="off")return null;if(!BG.el){BG.el=new Audio();BG.el.loop=true;BG.el.volume=0.12;BG.el.preload="none"}
-  const src=SONGS[k][1];if(!BG.el.src.endsWith(src))BG.el.src=src;return BG.el}
+const SONGS={mix:["Mix (changes by itself)",""],adv:["Your Academic Advantage","music/academic-advantage.mp3"],blue:["The Revision Blueprint","music/revision-blueprint.mp3"],off:["Off",""]};
+const MIX=["adv","blue"];const BG={el:null,armed:false,i:Math.floor(Math.random()*2)};
+const bgKey=()=>{const k=KV.get("bgSong","mix");return SONGS[k]?k:"mix"};
+function bgTrack(){const k=bgKey();return k==="mix"?MIX[BG.i%MIX.length]:k}
+function bgAudio(){const k=bgKey();if(k==="off")return null;if(!BG.el){BG.el=new Audio();BG.el.volume=0.05;BG.el.preload="none";
+    BG.el.addEventListener("ended",()=>{if(bgKey()==="mix"){BG.i++;BG.el.src=SONGS[bgTrack()][1]}BG.el.currentTime=0;bgSync()})}
+  BG.el.loop=false;const src=SONGS[bgTrack()][1];if(!BG.el.src.endsWith(src))BG.el.src=src;return BG.el}
 function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed)return false;if(document.getElementById("calcB"))return false;
   for(const v of document.querySelectorAll("video"))if(!v.paused&&!v.muted)return false;return true}
 function bgSync(){const want=bgShould();if(want){const a=bgAudio();if(a&&a.paused)a.play().catch(()=>{})}else if(BG.el&&!BG.el.paused)BG.el.pause()}
@@ -2501,7 +2503,24 @@ document.addEventListener("visibilitychange",bgSync);setInterval(bgSync,800);
 const _vSet2=VIEWS.settings;VIEWS.settings=st=>{_vSet2(st);const anchor=$("app").querySelector('[data-xf="fb"]');if(!anchor)return;const k=bgKey();
   anchor.insertAdjacentHTML("afterend",`<label class="item" style="display:block"><span class="main"><b>Background song</b><span class="meta">Plays softly while the app is open</span></span>
    <select id="bgSel" style="margin-top:8px;width:100%">${Object.entries(SONGS).map(([id,[n]])=>`<option value="${id}"${id===k?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`);
-  $("bgSel").onchange=e=>{KV.set("bgSong",e.target.value);if(BG.el){BG.el.pause();BG.el.removeAttribute("src");BG.el=null}BG.armed=true;bgSync();toast(e.target.value==="off"?"Background song off":"Playing "+SONGS[e.target.value][0])}};
+  $("bgSel").onchange=e=>{KV.set("bgSong",e.target.value);if(BG.el){BG.el.pause();BG.el.removeAttribute("src");BG.el=null}BG.i=0;BG.armed=true;bgSync();toast(e.target.value==="off"?"Background song off":e.target.value==="mix"?"Songs will change by themselves":"Playing "+SONGS[e.target.value][0])}};
+
+/* Anonymous user count: once a day the app sends a random id (no name, no answers) to your Quizzio server */
+function appUid(){let u=KV.get("uid","");if(!/^[a-z0-9-]{8,40}$/i.test(u)){u=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12));KV.set("uid",u)}return u}
+function appPlat(){if(!webApp())return"android";return /iPhone|iPad|iPod/.test(navigator.userAgent)?"iphone":"web"}
+async function statPing(){const s=settings();if(!s.aiProxy||!navigator.onLine)return;const day=new Date().toISOString().slice(0,10);if(KV.get("pingDay","")===day)return;
+  try{const r=await http("POST",new URL("/ping",s.aiProxy).href,{"Content-Type":"application/json"},JSON.stringify({id:appUid(),p:appPlat(),v:APP_VER}),20000);if(r.status===200)KV.set("pingDay",day)}catch(e){}}
+setTimeout(statPing,4000);window.addEventListener("online",statPing);
+async function statsShow(){const s=settings();if(!s.aiProxy)return toast("Add the Student AI server link first");const key=($("stKey").value||"").trim();if(!key)return toast("Type the stats password");KV.set("statsKey",key);
+  const box=$("stOut");box.innerHTML='<p class="small mute">Loading…</p>';
+  try{const r=await http("GET",new URL("/stats",s.aiProxy).href,{"X-Stats-Key":key},null,20000);const j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
+    const pl=Object.fromEntries((j.plat||[]).map(x=>[x.plat,x.n])),mx=Math.max(1,...(j.days||[]).map(x=>x.n));
+    box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">
+      ${[["All users",j.total],["Used today",j.today],["Last 7 days",j.week],["Last 30 days",j.month],["New this week",j.newWeek]].map(([a,b])=>`<div class="card" style="padding:12px"><div class="small mute">${a}</div><b style="font-size:1.6rem">${b??0}</b></div>`).join("")}</div>
+      <p class="small" style="margin-top:12px">Android: <b>${pl.android||0}</b> · iPhone: <b>${pl.iphone||0}</b> · Browser: <b>${pl.web||0}</b></p>
+      ${(j.days||[]).length?`<p class="small mute" style="margin:10px 0 4px">New users per day (last 14 days)</p>${j.days.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem"><span style="width:44px">${esc(x.d.slice(5))}</span><span style="height:10px;border-radius:5px;background:var(--accent,#e8a900);width:${Math.max(4,90*x.n/mx)}%"></span><span>${x.n}</span></div>`).join("")}`:""}
+      <p class="small mute" style="margin-top:10px">Counts phones that opened Quizzio online. Each phone counts once, however often it is used.</p>`}
+  catch(e){box.innerHTML=`<p class="small" style="color:#e0304b">Couldn't load: ${esc(e.message)}</p>`}}
 
 })();</script>
 </body>
