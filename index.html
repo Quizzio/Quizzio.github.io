@@ -491,6 +491,70 @@ body.dark .xb.xrep,html.dark .xb.xrep{background:#4a1f1f;color:#ffb4ab}
 @media (prefers-reduced-motion:reduce){.gm-opt.bad,.gm-card2.no{animation:none}}
 .gm-grid{grid-auto-rows:118px}.gm-card2{min-height:0;height:118px;font-size:.7rem;line-height:1.2}
 .gm-card2.up .fr,.gm-card2.done .fr{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font-size:.7rem;line-height:1.22}
+/* ===== Tidy layout ===== */
+.lx-h{font-size:.78rem;font-weight:800;color:var(--mute,#8e8e93);margin:20px 4px 8px;letter-spacing:.2px}
+.lx-course{margin-top:12px}
+.lx-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lx-top .act.lx-quiz{margin:0;min-height:74px;border-radius:18px;display:flex;align-items:center;gap:10px;padding:14px}
+.lx-top .act.lx-quiz>svg:last-child{display:none}.lx-top .act.lx-quiz .grow{font-size:1rem;line-height:1.15}.lx-top .act.lx-quiz small{font-size:.72rem}
+.lx-games{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;padding:14px;min-height:74px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#6d3cf0,#2f7cf6 60%,#12b5c9);box-shadow:0 6px 18px #4b5cf035}
+.lx-games b{display:block;font-size:1rem}.lx-games small{display:block;font-size:.72rem;opacity:.9;margin-top:2px}.lx-gi{font-size:26px;line-height:1}
+.lx-grid{display:grid;gap:8px}.lx-g2{grid-template-columns:1fr 1fr}.lx-g3{grid-template-columns:repeat(3,1fr)}
+.lx-grid .act{margin:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:16px;opacity:1!important;text-align:left}
+.lx-grid .act[disabled]{cursor:default}.lx-grid .act[disabled] .ico{opacity:.55}
+.lx-grid .act span:not(.ico){font-weight:700;font-size:.88rem;line-height:1.2}.lx-grid .act small{display:block;font-weight:500;font-size:.72rem;margin-top:2px}
+.lx-g3 .act span:not(.ico){font-size:.82rem}
+.lx-grid .act .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.lx-grid .c-blue .ico{background:#e3f2ff;color:#1d5fa8}.lx-grid .c-green .ico{background:#e6f7ec;color:#16794f}.lx-grid .c-gold .ico{background:#fff3d6;color:#8a6100}
+.lx-grid .act.c-ai{background:#efeaff}.lx-grid .c-ai .ico{background:#fff;color:#5b3fd6}
+@media (prefers-color-scheme:dark){.lx-grid .c-blue .ico{background:#16324d;color:#9ccaff}.lx-grid .c-green .ico{background:#173a26;color:#8fe0a9}.lx-grid .c-gold .ico{background:#3d3214;color:#ffd77a}.lx-grid .act.c-ai{background:#2d2550}.lx-grid .c-ai .ico{background:#3b3166;color:#c9bcff}}
+/* settings */
+.lx-set{margin-top:6px}
+.lx-grp{background:var(--surface,#f2f2f7);border-radius:18px;overflow:hidden}
+.lx-grp>.item,.lx-grp>label,.lx-grp>.field{margin:0!important;border-radius:0!important;background:transparent!important;border:0;border-top:1px solid var(--line,#e5e5ea)!important;box-shadow:none!important;width:100%}
+.lx-grp>:first-child{border-top:0!important}
+.lx-grp>.item{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.lx-grp>label{display:block;padding:12px 14px}
+.lx-grp>.lx-size{padding:12px 14px}
+.lx-grp>label.lx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-direction:row-reverse;font-weight:600}
+.lx-sw input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#ccc;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.lx-sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0003}
+.lx-sw input:checked{background:#34c759}.lx-sw input:checked::after{left:21px}
+.lx-badge{margin-left:auto;flex:none;background:#e8a900;color:#1c1c1e;font-weight:800;font-size:.72rem;border-radius:99px;padding:4px 9px}
+.lx-danger b{color:#c62828}
+.item.lx-prof{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:16px;border-radius:20px;background:linear-gradient(120deg,#1c1c1e,#3a3a3c)!important;color:#fff!important;border:0}
+.item.lx-prof .meta{color:#ffffffbb!important}.item.lx-prof b{color:#fff}
+.lx-av{flex:none;width:44px;height:44px;border-radius:22px;background:#e8a900;color:#1c1c1e;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.lx-top>*{grid-column:auto!important;width:auto!important;margin:0!important}.lx-top .act.lx-quiz .ico{flex:none}
+/* calculator number keys: always readable */
+.calc .ck{color:#1c1c1e}.calc .ck.n{background:#fff;color:#1c1c1e;box-shadow:inset 0 0 0 1px #d1d1d6}
+@media (prefers-color-scheme:dark){.calc .ck{color:#f5f5f7}.calc .ck.n{background:#3a3a3c;color:#fff;box-shadow:none}.calc .cl-mode{background:#2c2c2e;color:#c7c7cc}}
+/* Calculator docked at the bottom so the question stays visible */
+.calc-dock{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:center;pointer-events:none;animation:tIn .18s ease both}
+.calc-dock .calc{pointer-events:auto;width:min(100%,460px);background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:22px 22px 18px 18px;padding:10px 12px 12px;box-shadow:0 -10px 30px #0003;margin:0 6px}
+.calc-dock .cl-top{margin-bottom:6px;gap:8px}.calc-dock .cl-top b{font-size:.95rem}.calc-dock .cl-mode{margin-left:auto}
+.cl-x{border:0;background:var(--surface2,#eee);color:inherit;width:30px;height:30px;border-radius:15px;cursor:pointer}
+.calc-dock .cl-scr{padding:6px 12px;margin-bottom:6px;border-radius:12px}.calc-dock .cl-scr input{font-size:16px}.calc-dock .cl-out{font-size:22px;min-height:28px}
+.calc-dock .cl-keys{gap:5px}.calc-dock .ck{min-height:34px;border-radius:10px;font-size:.9rem}.calc-dock .ck.n{font-size:1rem}
+body.calc-on #app{padding-bottom:calc(520px + env(safe-area-inset-bottom))!important}
+/* Colourful topic rings: each row gets its own colour */
+.list>:nth-child(8n+1){--rc:#e8590c}.list>:nth-child(8n+2){--rc:#1c7ed6}.list>:nth-child(8n+3){--rc:#2f9e44}.list>:nth-child(8n+4){--rc:#ae3ec9}
+.list>:nth-child(8n+5){--rc:#f08c00}.list>:nth-child(8n+6){--rc:#0c8599}.list>:nth-child(8n+7){--rc:#e03131}.list>:nth-child(8n+8){--rc:#5f3dc4}
+.list .ring{border-radius:50%;background:color-mix(in srgb,var(--rc,#16794f) 14%,transparent)}
+.list .ring .tr{stroke:color-mix(in srgb,var(--rc,#16794f) 30%,transparent)}
+.list .ring .v{stroke:var(--rc,var(--green))}
+.list .ring b{color:var(--rc,inherit)}
+@media (prefers-color-scheme:dark){.list>:nth-child(8n+1){--rc:#ff922b}.list>:nth-child(8n+2){--rc:#4dabf7}.list>:nth-child(8n+3){--rc:#51cf66}.list>:nth-child(8n+4){--rc:#da77f2}.list>:nth-child(8n+5){--rc:#fcc419}.list>:nth-child(8n+6){--rc:#3bc9db}.list>:nth-child(8n+7){--rc:#ff6b6b}.list>:nth-child(8n+8){--rc:#9775fa}}
+.list .ring{background:color-mix(in srgb,var(--rc,#16794f) 20%,transparent)}
+.list .ring .tr{stroke:color-mix(in srgb,var(--rc,#16794f) 60%,transparent)}
+.list .ring b{font-size:.85rem}
+.list>.item.static,.list>button.item:has(.ring){box-shadow:inset 4px 0 0 var(--rc,transparent)}
+.gm-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.gm-pk{border:2px solid transparent;border-radius:16px;padding:14px;background:var(--surface2,#f2f2f7);color:inherit;font:inherit;cursor:pointer}
+.gm-pk b{display:block;font-size:1.6rem}.gm-pk small{color:var(--mute,#8e8e93);font-weight:700}
+.gm-pk.on{border-color:#ff7a18;background:#fff1e6}@media (prefers-color-scheme:dark){.gm-pk.on{background:#3d2614}}
+.gm-tgt{height:10px;border-radius:5px;background:var(--surface2,#eee);overflow:hidden;margin:0 0 14px}.gm-tgt i{display:block;height:100%;background:linear-gradient(90deg,#ff7a18,#ffb800);transition:width .3s}
+.gm-sub{max-width:340px;margin:4px auto 0}
 </style>
 </head>
 <body>
@@ -2461,16 +2525,19 @@ function calcOpen(){const K=[["deg","DEG","Switch between degrees and radians"],
   ["log(","log","Log base 10"],["ln(","ln","Natural log"],["π","π","Pi"],["e","e","Euler's number"],["%","%","Percent"],
   ["7","7"],["8","8"],["9","9"],["÷","÷","Divide"],["C","C","Clear all"],["4","4"],["5","5"],["6","6"],["×","×","Multiply"],["Ans","Ans","Last answer"],
   ["1","1"],["2","2"],["3","3"],["−","−","Subtract"],["+","+","Add"],["0","0"],[".",".","Decimal point"],["neg","±","Make negative"],["=","=","Equals"]];
-  openModal(`<div class="calc"><div class="cl-top"><h3 style="margin:0">Calculator</h3><span class="cl-mode" id="clMode">${CALC.deg?"Degrees":"Radians"}</span></div>
+  const old=document.getElementById("calcDock");if(old){old.remove();document.body.classList.remove("calc-on");return}
+  const dock=document.createElement("div");dock.id="calcDock";dock.className="calc-dock";document.body.appendChild(dock);document.body.classList.add("calc-on");
+  const shut=()=>{dock.remove();document.body.classList.remove("calc-on");clearInterval(watch)};const watch=setInterval(()=>{if(!document.getElementById("calcB"))shut()},500);
+  dock.innerHTML=(`<div class="calc"><div class="cl-top"><b>Calculator</b><span class="cl-mode" id="clMode">${CALC.deg?"Degrees":"Radians"}</span><button class="cl-x" id="clX" aria-label="Close calculator">✕</button></div>
     <div class="cl-scr"><input id="clI" autocomplete="off" spellcheck="false" aria-label="Sum to work out" placeholder="0"><div id="clO" class="cl-out" aria-live="polite">&nbsp;</div></div>
     <div class="cl-keys">${K.map(([v,l,t])=>`<button type="button" class="ck${/^[0-9.]$/.test(v)?" n":v==="="?" eq":v==="C"||v==="bk"?" cl":/^[÷×−+^]|\^2/.test(v)?" op":" fn"}" data-k="${esc(v)}" ${t?`title="${esc(t)}" aria-label="${esc(t)}"`:""}>${l}</button>`).join("")}</div>
-    <div class="row end" style="margin-top:12px"><button class="btn ghost" data-close>Close</button></div></div>`);
+    </div>`);$("clX").onclick=shut;
   const I=$("clI"),O=$("clO");let done=false;
   const show=()=>{const t=I.value.trim();if(!t){O.innerHTML="&nbsp;";return}try{O.textContent="= "+calcFmt(calcEval(t))}catch(e){O.textContent="…"}};
   const ins=v=>{const p=I.selectionStart??I.value.length,q=I.selectionEnd??p;if(done&&/^[0-9.(√πe]|^sin|^cos|^tan|^log|^ln/.test(v)){I.value="";done=false}else done=false;
     const a=I.value.slice(0,Math.min(p,I.value.length)),b=I.value.slice(Math.min(q,I.value.length));I.value=a+v+b;const c=a.length+v.length;I.setSelectionRange(c,c);show()};
   const eq=()=>{try{const r=calcEval(I.value||"0");if(!Number.isFinite(r))throw 0;CALC.ans=r;I.value=calcFmt(r);O.textContent="Ans = "+calcFmt(r);done=true}catch(e){O.textContent="Can't work that out. Check the brackets and signs."}};
-  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const v=b.dataset.k;
+  dock.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const v=b.dataset.k;
     if(v==="=")return eq();if(v==="C"){I.value="";done=false;return show()}if(v==="bk"){I.value=I.value.slice(0,-1);done=false;return show()}
     if(v==="deg"){CALC.deg=!CALC.deg;$("clMode").textContent=CALC.deg?"Degrees":"Radians";return show()}
     if(v==="neg"){I.value=I.value?`−(${I.value})`:"−";done=false;return show()}
@@ -2665,7 +2732,7 @@ function verLabel(v){try{v=v||APP_VER}catch(e){v=""}const m=/^r(\d+)/.exec(v||""
 /* ---- 12-games.js ---- */
 /* ================= Learning games (offline, built from each course's questions) ================= */
 const GAMES=[
-  {id:"speed",name:"Speed Round",icon:"⚡",desc:"Answer as many as you can in 60 seconds. Streaks multiply your points.",color:"linear-gradient(120deg,#ff7a18,#ffb800)"},
+  {id:"speed",name:"Speed Round",icon:"⚡",desc:"Pick a target score and reach it within 60 seconds. Streaks multiply your points.",color:"linear-gradient(120deg,#ff7a18,#ffb800)"},
   {id:"tf",name:"True or False Blitz",icon:"✅",desc:"Is the statement right? Three wrong answers and you're out.",color:"linear-gradient(120deg,#12b886,#2f9e44)"},
   {id:"match",name:"Memory Match",icon:"🧠",desc:"Flip cards to match each question with its answer in as few moves as you can.",color:"linear-gradient(120deg,#6d3cf0,#2f7cf6)"}];
 const gShuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2690,24 +2757,35 @@ function gStage(title,c){const ov=document.createElement("div");ov.className="gm
   document.body.appendChild(ov);const prev=window.appBack;let onClose=null;
   const close=()=>{onClose&&onClose();ov.remove();window.appBack=prev};window.appBack=()=>{close();return true};ov.querySelector(".gm-x").onclick=close;
   return{ov,body:ov.querySelector("#gBody"),hud:t=>ov.querySelector("#gHud").innerHTML=t,close,set onClose(f){onClose=f}}}
-function gEnd(st,c,g,score,lines,again,better){const key=gBestKey(c,g.id),old=+KV.get(key,0),isBest=!old||better(score,old);if(isBest)KV.set(key,score);
-  st.body.innerHTML=`<div class="gm-end"><div class="gm-big">${g.icon}</div><h2>${isBest?"New best!":"Game over"}</h2><div class="gm-score">${score}${g.id==="match"?" moves":" points"}</div>
+function gEnd(st,c,g,score,lines,again,better,head){const key=gBestKey(c,g.id),old=+KV.get(key,0),isBest=!old||better(score,old);if(isBest)KV.set(key,score);
+  st.body.innerHTML=`<div class="gm-end"><div class="gm-big">${head?head.icon:g.icon}</div><h2>${head?head.title:isBest?"New best!":"Game over"}</h2>${head&&head.sub?`<p class="gm-sub">${head.sub}</p>`:""}<div class="gm-score">${score}${g.id==="match"?" moves":" points"}</div>
     <p class="mute">${isBest?"":"Best: "+old+(g.id==="match"?" moves":" points")}</p>${lines}
     <div class="gm-row"><button class="btn" id="gAgain">Play again</button><button class="btn ghost" id="gDone">Close</button></div></div>`;
   st.hud("");$("gAgain").onclick=()=>{st.close();again()};$("gDone").onclick=st.close}
 function gMissList(miss){return miss.length?`<details class="gm-miss"><summary>Review ${plural(miss.length,"answer")} you missed</summary>${miss.slice(0,12).map(m=>`<div class="gm-mi"><div>${rich(m.q)}</div><div class="ok">✓ ${rich(m.a)}</div></div>`).join("")}</details>`:""}
 
-/* ⚡ Speed Round */
-function gSpeed(c){const g=GAMES[0],pool=gShuf(gPools(c).mcq),st=gStage(g.name,c);let i=0,score=0,streak=0,right=0,done=0,t=60,miss=[],lock=false;
-  const tick=setInterval(()=>{t--;hud();if(t<=0)end()},1000);st.onClose=()=>clearInterval(tick);
-  const hud=()=>st.hud(`<span>⏱ ${t}s</span><span>★ ${score}</span>${streak>=3?`<span class="gm-fire">🔥×${streak>=6?3:2}</span>`:""}`);
-  const end=()=>{clearInterval(tick);gEnd(st,c,g,score,`<p>${right} of ${done} right</p>${gMissList(miss)}`,()=>gSpeed(c),(a,b)=>a>b)};
-  const show=()=>{if(i>=pool.length)return end();const q=pool[i++];const ch=q.type==="tf"?["True","False"]:q.choices,ans=q.type==="tf"?(q.answer?0:1):q.answer;lock=false;
-    st.body.innerHTML=`<div class="gm-q">${rich(q.q)}</div><div class="gm-ch">${ch.map((x,k)=>`<button class="gm-opt" data-k="${k}">${rich(x)}</button>`).join("")}</div>`;
-    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock)return;lock=true;done++;const k=+b.dataset.k,good=k===ans;
+/* ⚡ Speed Round: pick a target, reach it before the time runs out */
+const SPEED_T=[50,100,150,200];
+function gSpeed(c,target){const g=GAMES[0];if(!target)return gSpeedPick(c);const pool=gShuf(gPools(c).mcq),st=gStage(g.name,c);let i=0,score=0,streak=0,right=0,done=0,t=60,miss=[],lock=false,over=false;
+  const tick=setInterval(()=>{t--;hud();if(t<=0)end(false)},1000);st.onClose=()=>clearInterval(tick);
+  const hud=()=>st.hud(`<span>⏱ ${t}s</span><span>★ ${score}/${target}</span>${streak>=3?`<span class="gm-fire">🔥×${streak>=6?3:2}</span>`:""}`);
+  const bar=()=>`<div class="gm-tgt"><i style="width:${Math.min(100,score/target*100)}%"></i></div>`;
+  const end=win=>{if(over)return;over=true;clearInterval(tick);const left=t;
+    gEnd(st,c,g,score,`<p>${right} of ${done} right${win?` · ${left}s to spare`:""}</p>${gMissList(miss)}`,()=>gSpeed(c,target),(a,b)=>a>b,
+      win?{icon:"🏆",title:"Target reached!",sub:`You passed ${target} points with ${left} seconds left.`}:{icon:"⌛",title:"Time's up. You failed.",sub:`You needed ${target} points but scored ${score}. Try again or pick a lower target.`})};
+  const show=()=>{if(over)return;if(i>=pool.length){i=0;pool.sort(()=>Math.random()-.5)}const q=pool[i++];const ch=q.type==="tf"?["True","False"]:q.choices,ans=q.type==="tf"?(q.answer?0:1):q.answer;lock=false;
+    st.body.innerHTML=`${bar()}<div class="gm-q">${rich(q.q)}</div><div class="gm-ch">${ch.map((x,k)=>`<button class="gm-opt" data-k="${k}">${rich(x)}</button>`).join("")}</div>`;
+    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock||over)return;lock=true;done++;const k=+b.dataset.k,good=k===ans;
       b.classList.add(good?"good":"bad");if(!good){st.body.querySelector(`.gm-opt[data-k="${ans}"]`)?.classList.add("good");miss.push({q:q.q,a:ch[ans]})}
-      if(good){right++;streak++;score+=10*(streak>=6?3:streak>=3?2:1)}else streak=0;hud();setTimeout(show,good?350:900)})};
+      if(good){right++;streak++;score+=10*(streak>=6?3:streak>=3?2:1)}else streak=0;hud();const tg=st.body.querySelector(".gm-tgt i");if(tg)tg.style.width=Math.min(100,score/target*100)+"%";
+      if(score>=target)return setTimeout(()=>end(true),400);setTimeout(show,good?350:900)})};
   hud();show()}
+function gSpeedPick(c){const g=GAMES[0],st=gStage(g.name,c);const last=+KV.get("gTarget:"+c.id,100);st.hud("");
+  st.body.innerHTML=`<div class="gm-end" style="padding-top:6px"><div class="gm-big">🎯</div><h2>Choose your target</h2><p class="mute">Reach it within 60 seconds to win. If time runs out first, you fail.<br>Right answers give 10 points, more on a streak.</p>
+    <div class="gm-pick">${SPEED_T.map(v=>`<button class="gm-pk${v===last?" on":""}" data-v="${v}"><b>${v}</b><small>${v<=50?"Easy":v<=100?"Medium":v<=150?"Hard":"Expert"}</small></button>`).join("")}</div>
+    <div class="gm-row"><button class="btn" id="gStart">Start</button></div></div>`;
+  let pick=last;st.body.querySelectorAll(".gm-pk").forEach(b=>b.onclick=()=>{pick=+b.dataset.v;st.body.querySelectorAll(".gm-pk").forEach(x=>x.classList.toggle("on",x===b))});
+  $("gStart").onclick=()=>{KV.set("gTarget:"+c.id,pick);st.close();gSpeed(c,pick)}}
 
 /* ✅ True or False Blitz */
 function gTF(c){const g=GAMES[1],pool=gShuf(gPools(c).tf),st=gStage(g.name,c);let i=0,score=0,lives=3,streak=0,miss=[],lock=false;
@@ -2738,6 +2816,48 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-gm]");if(b
   const h=e.target.closest("[data-games]");if(h){e.preventDefault();gamesOpen(h.dataset.games)}});
 const _vCourseG=VIEWS.course;VIEWS.course=st=>{_vCourseG(st);const[,c]=courseById(st.c);if(!c)return;const a=$("app").querySelector(".actions");if(!a)return;
   a.insertAdjacentHTML("beforebegin",`<button class="gm-banner" data-games="${esc(c.id)}"><span class="gm-bi">🎮</span><span><b>Learning games</b><small>Speed Round · True or False Blitz · Memory Match</small></span><span class="gm-go">Play</span></button>`)};
+
+/* ---- 13-layout.js ---- */
+/* ================= Tidy layout: groups the course page and Settings into clear sections ================= */
+const lxH=t=>{const d=document.createElement("div");d.className="lx-h";d.textContent=t;return d};
+const lxGrid=(n,items,cls)=>{const g=document.createElement("div");g.className="lx-grid lx-g"+n;items.forEach(b=>{if(cls)b.classList.add(cls);g.appendChild(b)});return g};
+
+const _vCourseL=VIEWS.course;VIEWS.course=st=>{_vCourseL(st);const app=$("app"),acts=app.querySelector(".actions");if(!acts)return;
+  const q=s=>acts.querySelector(s),take=s=>{const b=q(s);return b&&b.parentNode?b:null};
+  const prim=take(".act.primary"),ban=app.querySelector(".gm-banner");
+  const wrap=document.createElement("div");wrap.className="lx-course";
+  /* two main buttons */
+  const top=document.createElement("div");top.className="lx-top";
+  if(prim){prim.classList.add("lx-quiz");const g=prim.querySelector(".grow");if(g&&g.firstChild&&g.firstChild.nodeType===3)g.firstChild.textContent="Start quiz";top.appendChild(prim)}
+  if(ban){ban.className="lx-games";ban.innerHTML=`<span class="lx-gi">🎮</span><span><b>Play games</b><small>3 learning games</small></span>`;top.appendChild(ban)}
+  wrap.appendChild(top);
+  const groups=[["Practise",3,['[data-go="flash"]','[data-go="weak"]','[data-go="starred"]'],"c-blue"],
+    ["Review and fix",2,['[data-go="review"]','[data-xf="mist"]'],"c-green"],
+    ["Plan your exam",2,['[data-xf="exam"]','[data-xf="sheet"]'],"c-gold"],
+    ["AI tools · online",2,['[data-go="ai"]','[data-xf="photo"]'],"c-ai"]];
+  for(const[t,n,sels,cls]of groups){const items=sels.map(take).filter(Boolean);if(!items.length)continue;wrap.appendChild(lxH(t));wrap.appendChild(lxGrid(items.length===3?3:2,items,cls))}
+  const rest=[...acts.querySelectorAll(".act")];if(rest.length){wrap.appendChild(lxH("More"));wrap.appendChild(lxGrid(2,rest,"c-blue"))}
+  acts.replaceWith(wrap)};
+
+const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if(!app.querySelector("#sProf"))return;
+  const byId=id=>app.querySelector("#"+id),byXf=k=>app.querySelector(`[data-xf="${k}"]`);
+  const h1=app.querySelector("h1");const box=document.createElement("div");box.className="lx-set";
+  const group=(title,nodes)=>{nodes=nodes.filter(Boolean);if(!nodes.length)return;box.appendChild(lxH(title));const g=document.createElement("div");g.className="lx-grp";nodes.forEach(n=>g.appendChild(n));box.appendChild(g)};
+  const prof=byId("sProf");if(prof){prof.classList.add("lx-prof");const nm=prof.querySelector("b")?.textContent||"";prof.insertAdjacentHTML("afterbegin",`<span class="lx-av">${esc((nm[0]||"?").toUpperCase())}</span>`);box.appendChild(prof)}
+  const upd=byXf("upd");if(upd){const m=upd.querySelector(".meta");if(m)m.textContent="Get the newest questions and features";upd.insertAdjacentHTML("beforeend",`<span class="lx-badge">v${esc(verLabel())}</span>`)}
+  const tour=byId("sTour");if(tour){const b=tour.querySelector("b");if(b)b.textContent="Watch the tour"}
+  group("App",[upd,byXf("news"),tour]);
+  const song=app.querySelector("#bgSel")?.closest("label");
+  const size=app.querySelector(".field .seg")?.closest(".field");const checks=[...app.querySelectorAll("label.chk")];
+  checks.forEach(l=>l.classList.add("lx-sw"));
+  const sizeRow=size?(()=>{size.classList.remove("mt");size.classList.add("lx-size");return size})():null;
+  group("Sound and look",[song,sizeRow,...checks]);
+  group("Your data",[byId("sBack"),byId("sRest"),byId("sUpd"),byId("sClr")]);
+  const adm=byId("sAdm");group("Help",[byXf("fb"),adm]);
+  if(byId("sClr"))byId("sClr").classList.add("lx-danger");
+  /* remove the now-empty old headings and lists */
+  [...app.children].forEach(el=>{if(el===h1||el.id==="ver"||el.querySelector?.("#ver"))return;if(el.matches("h3,p.small.mute:not(.mt2)")||((el.classList.contains("list")||el.classList.contains("stack"))&&!el.querySelector("button,label,input,select")))el.remove()});
+  h1.after(box)};
 
 })();</script>
 </body>
