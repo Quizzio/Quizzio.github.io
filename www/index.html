@@ -435,6 +435,97 @@ body{background:var(--bg)}
 body.dark .xb.xrep,html.dark .xb.xrep{background:#4a1f1f;color:#ffb4ab}
 @media (prefers-color-scheme:dark){.xb.xrep{background:#4a1f1f;color:#ffb4ab}}
 @media (prefers-reduced-motion:reduce){.xb.xai::after{animation:none}}
+/* Labelled quiz bar buttons */
+.qbar .ib{width:60px;min-width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px}
+.qbar .ibl{font-size:10px;font-weight:700;line-height:1;letter-spacing:-.1px;white-space:nowrap;opacity:.85}
+.qbar .in{gap:6px}
+/* Calculator */
+.calc .cl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calc .cl-mode{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft,#f2f2f7);color:var(--mute,#666)}
+.calc .cl-scr{background:#1c1c1e;color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.calc .cl-scr input{width:100%;background:transparent;border:0;color:#fff;font-size:22px;text-align:right;outline:none;padding:0;min-height:0;box-shadow:none}
+.calc .cl-out{text-align:right;font-size:30px;font-weight:700;min-height:38px;color:#ffd23f;word-break:break-all}
+.calc .cl-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.calc .ck{border:0;border-radius:12px;min-height:46px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;background:var(--soft,#f2f2f7);color:var(--ink,#111)}
+.calc .ck:active{transform:scale(.96)}
+.calc .ck.n{background:var(--card,#fff);box-shadow:inset 0 0 0 1px var(--line,#ddd);font-size:1.15rem}
+.calc .ck.fn{font-size:.9rem;color:#5b3fd6;background:#efeaff}
+.calc .ck.op{background:#fff1c7;color:#7a5600;font-size:1.2rem}
+.calc .ck.cl{background:#ffe5e5;color:#b3261e}
+.calc .ck.eq{grid-column:span 2;background:#e8a900;color:#1c1c1e;font-size:1.3rem}
+@media (prefers-color-scheme:dark){.calc .ck.fn{background:#2d2550;color:#c9bcff}.calc .ck.op{background:#3d3214;color:#ffd77a}.calc .ck.cl{background:#4a1f1f;color:#ffb4ab}.calc .cl-scr{background:#000}}
+.qbar .in>.btn:not(.ib){flex:1;min-width:0;font-size:.88rem;line-height:1.15;padding-left:8px;padding-right:8px}
+/* Learning games */
+.gm-banner{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 6px;padding:16px;border:0;border-radius:20px;color:#fff;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(120deg,#6d3cf0,#2f7cf6 60%,#12b5c9);box-shadow:0 8px 22px #4b5cf040}
+.gm-banner b{display:block;font-size:1.08rem}.gm-banner small{display:block;opacity:.9;font-size:.8rem;margin-top:2px}
+.gm-bi{font-size:30px;line-height:1}.gm-go{margin-left:auto;background:#fff;color:#3b2bb5;font-weight:800;border-radius:99px;padding:8px 16px}
+.gm-list{display:flex;flex-direction:column;gap:10px}
+.gm-card{display:flex;gap:14px;align-items:center;border:0;border-radius:18px;padding:16px;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.gm-card[disabled]{filter:grayscale(1);opacity:.55;cursor:default}
+.gm-card .gm-ic{font-size:30px}.gm-card b{display:block;font-size:1.05rem}.gm-card small{display:block;opacity:.92;font-size:.8rem;margin-top:3px}.gm-card em{display:inline-block;margin-top:6px;font-style:normal;font-weight:700;font-size:.75rem;background:#0003;border-radius:99px;padding:3px 9px}
+.gm-ov{position:fixed;inset:0;z-index:998;background:var(--bg);display:flex;flex-direction:column;animation:tIn .2s ease both}
+.gm-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+.gm-x{border:0;background:var(--surface2,#eee);color:inherit;width:38px;height:38px;border-radius:19px;font-size:1rem;cursor:pointer}
+.gm-hud{margin-left:auto;display:flex;gap:10px;font-weight:800;font-size:.95rem}.gm-fire{color:#ff7a18}
+.gm-body{flex:1;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.gm-q{font-size:1.15rem;font-weight:700;line-height:1.4;margin-bottom:16px}
+.gm-claim{background:var(--surface2,#f2f2f7);border-radius:14px;padding:12px 14px;font-weight:700}.gm-claim small{display:block;font-weight:600;opacity:.6;font-size:.75rem;margin-bottom:4px}
+.gm-ch{display:flex;flex-direction:column;gap:10px}
+.gm-opt{border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;text-align:left;cursor:pointer;background:var(--surface2,#f2f2f7);color:inherit;transition:transform .1s}
+.gm-opt:active{transform:scale(.98)}.gm-opt.good{background:#16794f;color:#fff}.gm-opt.bad{background:#c62828;color:#fff;animation:gShake .3s}
+@keyframes gShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gm-tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gm-tf .gm-opt{text-align:center;font-size:1.15rem;padding:22px}
+.gm-t{background:#d3f9d8!important;color:#1b5e20!important}.gm-f{background:#ffe3e3!important;color:#b3261e!important}
+.gm-t.good,.gm-f.good{background:#16794f!important;color:#fff!important}.gm-t.bad,.gm-f.bad{background:#c62828!important;color:#fff!important}
+.gm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gm-card2{position:relative;border:0;border-radius:14px;min-height:96px;padding:8px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#6d3cf0,#2f7cf6);color:#fff;overflow:hidden}
+.gm-card2 .bk{font-size:1.8rem}.gm-card2 .fr{display:none}.gm-card2.up,.gm-card2.done{background:var(--surface2,#f2f2f7);color:inherit}
+.gm-card2.up .bk,.gm-card2.done .bk{display:none}.gm-card2.up .fr,.gm-card2.done .fr{display:block;line-height:1.25}
+.gm-card2 .fr.q{color:#5b3fd6}.gm-card2 .fr.a{color:#8a6100}
+.gm-card2.done{background:#d3f9d8;opacity:.75}.gm-card2.no{background:#ffe3e3;animation:gShake .3s}
+@media (prefers-color-scheme:dark){.gm-card2 .fr.q{color:#c9bcff}.gm-card2 .fr.a{color:#ffd77a}.gm-card2.done{background:#1e3b26}.gm-card2.no{background:#4a1f1f}.gm-t{background:#1e3b26!important;color:#9be3a9!important}.gm-f{background:#4a1f1f!important;color:#ffb4ab!important}}
+.gm-end{text-align:center;padding-top:20px}.gm-big{font-size:56px}.gm-score{font-size:2.6rem;font-weight:800;margin:6px 0}
+.gm-row{display:flex;gap:10px;justify-content:center;margin-top:18px}.gm-row .btn{width:auto;padding-left:24px;padding-right:24px}
+.gm-miss{text-align:left;margin-top:16px;background:var(--surface2,#f2f2f7);border-radius:14px;padding:10px 14px}.gm-miss summary{font-weight:700;cursor:pointer}
+.gm-mi{padding:10px 0;border-top:1px solid var(--line)}.gm-mi .ok{color:#16794f;font-weight:700;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.gm-opt.bad,.gm-card2.no{animation:none}}
+.gm-grid{grid-auto-rows:118px}.gm-card2{min-height:0;height:118px;font-size:.7rem;line-height:1.2}
+.gm-card2.up .fr,.gm-card2.done .fr{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font-size:.7rem;line-height:1.22}
+/* ===== Tidy layout ===== */
+.lx-h{font-size:.78rem;font-weight:800;color:var(--mute,#8e8e93);margin:20px 4px 8px;letter-spacing:.2px}
+.lx-course{margin-top:12px}
+.lx-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lx-top .act.lx-quiz{margin:0;min-height:74px;border-radius:18px;display:flex;align-items:center;gap:10px;padding:14px}
+.lx-top .act.lx-quiz>svg:last-child{display:none}.lx-top .act.lx-quiz .grow{font-size:1rem;line-height:1.15}.lx-top .act.lx-quiz small{font-size:.72rem}
+.lx-games{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;padding:14px;min-height:74px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#6d3cf0,#2f7cf6 60%,#12b5c9);box-shadow:0 6px 18px #4b5cf035}
+.lx-games b{display:block;font-size:1rem}.lx-games small{display:block;font-size:.72rem;opacity:.9;margin-top:2px}.lx-gi{font-size:26px;line-height:1}
+.lx-grid{display:grid;gap:8px}.lx-g2{grid-template-columns:1fr 1fr}.lx-g3{grid-template-columns:repeat(3,1fr)}
+.lx-grid .act{margin:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:16px;opacity:1!important;text-align:left}
+.lx-grid .act[disabled]{cursor:default}.lx-grid .act[disabled] .ico{opacity:.55}
+.lx-grid .act span:not(.ico){font-weight:700;font-size:.88rem;line-height:1.2}.lx-grid .act small{display:block;font-weight:500;font-size:.72rem;margin-top:2px}
+.lx-g3 .act span:not(.ico){font-size:.82rem}
+.lx-grid .act .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.lx-grid .c-blue .ico{background:#e3f2ff;color:#1d5fa8}.lx-grid .c-green .ico{background:#e6f7ec;color:#16794f}.lx-grid .c-gold .ico{background:#fff3d6;color:#8a6100}
+.lx-grid .act.c-ai{background:#efeaff}.lx-grid .c-ai .ico{background:#fff;color:#5b3fd6}
+@media (prefers-color-scheme:dark){.lx-grid .c-blue .ico{background:#16324d;color:#9ccaff}.lx-grid .c-green .ico{background:#173a26;color:#8fe0a9}.lx-grid .c-gold .ico{background:#3d3214;color:#ffd77a}.lx-grid .act.c-ai{background:#2d2550}.lx-grid .c-ai .ico{background:#3b3166;color:#c9bcff}}
+/* settings */
+.lx-set{margin-top:6px}
+.lx-grp{background:var(--surface,#f2f2f7);border-radius:18px;overflow:hidden}
+.lx-grp>.item,.lx-grp>label,.lx-grp>.field{margin:0!important;border-radius:0!important;background:transparent!important;border:0;border-top:1px solid var(--line,#e5e5ea)!important;box-shadow:none!important;width:100%}
+.lx-grp>:first-child{border-top:0!important}
+.lx-grp>.item{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.lx-grp>label{display:block;padding:12px 14px}
+.lx-grp>.lx-size{padding:12px 14px}
+.lx-grp>label.lx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-direction:row-reverse;font-weight:600}
+.lx-sw input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#ccc;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.lx-sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0003}
+.lx-sw input:checked{background:#34c759}.lx-sw input:checked::after{left:21px}
+.lx-badge{margin-left:auto;flex:none;background:#e8a900;color:#1c1c1e;font-weight:800;font-size:.72rem;border-radius:99px;padding:4px 9px}
+.lx-danger b{color:#c62828}
+.item.lx-prof{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:16px;border-radius:20px;background:linear-gradient(120deg,#1c1c1e,#3a3a3c)!important;color:#fff!important;border:0}
+.item.lx-prof .meta{color:#ffffffbb!important}.item.lx-prof b{color:#fff}
+.lx-av{flex:none;width:44px;height:44px;border-radius:22px;background:#e8a900;color:#1c1c1e;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.lx-top>*{grid-column:auto!important;width:auto!important;margin:0!important}.lx-top .act.lx-quiz .ico{flex:none}
 </style>
 </head>
 <body>
@@ -908,8 +999,8 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    ${(S.sections||[{name:"",start:0,end:n}]).map(sc=>`${sc.name?`<div class="gl">${esc(sc.name)}</div>`:""}<div class="grid">${S.items.slice(sc.start,sc.end).map((x,j)=>{const k=sc.start+j;let c=answered(x)?"ans":"";if(practice&&x.locked)c=correct(x)?"ok":"no";
     return `<button class="cell ${c} ${k===S.i?"cur":""} ${x.flag?"flag":""}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join("")}</div>`).join("")}
    <button class="btn acc wide" id="submit" style="margin-bottom:12px">Submit paper</button></details>
-  <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator">=</button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}</button>
-   <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}</button>${primary}</div></div>`;
+  <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span class="ibl">Calculator</span></button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}<span class="ibl">Back</span></button>
+   <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}<span class="ibl">${it.flag?"Flagged":"Flag"}</span></button>${primary}</div></div>`;
   $("sheet").ontoggle=()=>{S.sheetOpen=$("sheet").open};
   const wd=$("wDraft");if(wd&&!dis)wd.oninput=()=>{it.draft=wd.value};
   const txt=$("txt");if(txt&&!dis){txt.oninput=()=>{it.pick=txt.value;markCell()};txt.onkeydown=e=>{if(e.key==="Enter"&&(it.type==="fill"||e.ctrlKey||e.metaKey)){e.preventDefault();practice?checkIt():nextQ()}}}
@@ -2230,7 +2321,7 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
    <button class="item" id="sClr"><span class="main"><b>Reset my progress</b><span class="meta">Delete ${pr?esc(pr.name)+"'s":"your"} scores, history and review queue</span></span></button>
   </div>
   ${ADMIN?`<h3 class="mt2">Developer</h3><div class="list"><button class="item strong" id="sAdm"><span class="main"><b>Content editor</b><span class="meta">Programs, courses, questions, exports</span></span><span aria-hidden="true">›</span></button></div>`:""}
-  <p class="small mute mt2" style="text-align:center"><span id="ver" style="cursor:default;user-select:none">${esc(appName())} version ${APP_VERSION}</span>${s.school?"<br>"+esc(s.school):""}<br><span class="tiny">Maths by KaTeX · PDF reading by PDF.js · Zip by JSZip</span></p>`;
+  <p class="small mute mt2" style="text-align:center"><span id="ver" style="cursor:default;user-select:none">${esc(appName())} version ${verLabel()}</span><br>Created by <b>Christian Avaworgbe</b>${s.school?"<br>"+esc(s.school):""}<br><span class="tiny">Maths by KaTeX · PDF reading by PDF.js · Zip by JSZip</span></p>`;
   $("app").onclick=e=>{const t=e.target.closest("button,#ver");if(!t)return;const d=t.dataset;
     if(d.th!=null){PREFS.theme=d.th;savePrefs();applyPrefs();render()}
     else if(d.sz){PREFS.scale=+d.sz;savePrefs();applyPrefs();render()}
@@ -2392,12 +2483,35 @@ function reportQ(it){const where=(S&&S.name)||"";const txt=`Quizzio question rep
   $("rpW").onclick=()=>{const n=String(settings().contact||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(full()),"_blank");closeModal()};
   $("rpC").onclick=()=>{navigator.clipboard?.writeText(full()).then(()=>toast("Copied. Paste it to your course rep or the app admin."),()=>toast("Copy not allowed here."));closeModal()}}
 /* ---- Calculator ---- */
-function calcOpen(){openModal(`<h3>Calculator</h3><input id="clI" inputmode="text" autocomplete="off" placeholder="e.g. 12/(4+2)*sqrt(9)" style="font-size:18px"><div id="clO" class="note" style="font-size:20px;margin:8px 0">= </div>
-  <div class="small mute">Use + − × ÷ ^ ( ), sqrt, sin, cos, tan (degrees), log, ln, pi, e.</div><div class="row end"><button class="btn" data-close>Close</button></div>`);
-  const ev=s=>{s=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\^/g,"**").replace(/π|pi/gi,"PI");if(/[^0-9+\-*/().,\sA-Za-z]/.test(s)||(s.match(/[A-Za-z_]+/g)||[]).some(w=>!["sqrt","sin","cos","tan","log","ln","PI","e"].includes(w)))throw 0;
-    const f=Function("sqrt","sin","cos","tan","log","ln","PI","e",`return (${s.replace(/\be\b/g,"E_")})`.replace(/E_/g,"e"));
-    const d=Math.PI/180;return f(Math.sqrt,x=>Math.sin(x*d),x=>Math.cos(x*d),x=>Math.tan(x*d),Math.log10,Math.log,Math.PI,Math.E)};
-  $("clI").oninput=()=>{try{const v=ev($("clI").value);$("clO").textContent="= "+(Number.isFinite(v)?+v.toPrecision(10):"…")}catch(e){$("clO").textContent="= …"}};$("clI").focus()}
+const CALC={ans:0,deg:true};
+function calcEval(src){let s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/√/g,"sqrt").replace(/π/g,"PI").replace(/\^/g,"**").replace(/Ans/g,"ANS").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+  if(/[^0-9+\-*/().,\sA-Za-z]/.test(s)||(s.match(/[A-Za-z_]+/g)||[]).some(w=>!["sqrt","sin","cos","tan","log","ln","PI","e","ANS"].includes(w)))throw 0;
+  s=s.replace(/(\d|\))\s*(?=[A-Za-z(])/g,"$1*").replace(/\)\s*(?=\d)/g,")*"); /* 2π, 3(4), 2sqrt(9) */
+  const d=CALC.deg?Math.PI/180:1;const f=Function("sqrt","sin","cos","tan","log","ln","PI","e","ANS",`"use strict";return (${s})`);
+  const r=f(Math.sqrt,x=>{const v=Math.sin(x*d);return Math.abs(v)<1e-12?0:v},x=>{const v=Math.cos(x*d);return Math.abs(v)<1e-12?0:v},x=>Math.tan(x*d),Math.log10,Math.log,Math.PI,Math.E,CALC.ans);
+  if(typeof r!=="number")throw 0;return r}
+const calcFmt=v=>Number.isFinite(v)?String(+v.toPrecision(12)):"Error";
+function calcOpen(){const K=[["deg","DEG","Switch between degrees and radians"],["sin(","sin","Sine"],["cos(","cos","Cosine"],["tan(","tan","Tangent"],["bk","⌫","Delete last"],
+  ["√(","√","Square root"],["^2","x²","Square"],["^","xʸ","Power"],["(","(","Open bracket"],[")",")","Close bracket"],
+  ["log(","log","Log base 10"],["ln(","ln","Natural log"],["π","π","Pi"],["e","e","Euler's number"],["%","%","Percent"],
+  ["7","7"],["8","8"],["9","9"],["÷","÷","Divide"],["C","C","Clear all"],["4","4"],["5","5"],["6","6"],["×","×","Multiply"],["Ans","Ans","Last answer"],
+  ["1","1"],["2","2"],["3","3"],["−","−","Subtract"],["+","+","Add"],["0","0"],[".",".","Decimal point"],["neg","±","Make negative"],["=","=","Equals"]];
+  openModal(`<div class="calc"><div class="cl-top"><h3 style="margin:0">Calculator</h3><span class="cl-mode" id="clMode">${CALC.deg?"Degrees":"Radians"}</span></div>
+    <div class="cl-scr"><input id="clI" autocomplete="off" spellcheck="false" aria-label="Sum to work out" placeholder="0"><div id="clO" class="cl-out" aria-live="polite">&nbsp;</div></div>
+    <div class="cl-keys">${K.map(([v,l,t])=>`<button type="button" class="ck${/^[0-9.]$/.test(v)?" n":v==="="?" eq":v==="C"||v==="bk"?" cl":/^[÷×−+^]|\^2/.test(v)?" op":" fn"}" data-k="${esc(v)}" ${t?`title="${esc(t)}" aria-label="${esc(t)}"`:""}>${l}</button>`).join("")}</div>
+    <div class="row end" style="margin-top:12px"><button class="btn ghost" data-close>Close</button></div></div>`);
+  const I=$("clI"),O=$("clO");let done=false;
+  const show=()=>{const t=I.value.trim();if(!t){O.innerHTML="&nbsp;";return}try{O.textContent="= "+calcFmt(calcEval(t))}catch(e){O.textContent="…"}};
+  const ins=v=>{const p=I.selectionStart??I.value.length,q=I.selectionEnd??p;if(done&&/^[0-9.(√πe]|^sin|^cos|^tan|^log|^ln/.test(v)){I.value="";done=false}else done=false;
+    const a=I.value.slice(0,Math.min(p,I.value.length)),b=I.value.slice(Math.min(q,I.value.length));I.value=a+v+b;const c=a.length+v.length;I.setSelectionRange(c,c);show()};
+  const eq=()=>{try{const r=calcEval(I.value||"0");if(!Number.isFinite(r))throw 0;CALC.ans=r;I.value=calcFmt(r);O.textContent="Ans = "+calcFmt(r);done=true}catch(e){O.textContent="Can't work that out. Check the brackets and signs."}};
+  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const v=b.dataset.k;
+    if(v==="=")return eq();if(v==="C"){I.value="";done=false;return show()}if(v==="bk"){I.value=I.value.slice(0,-1);done=false;return show()}
+    if(v==="deg"){CALC.deg=!CALC.deg;$("clMode").textContent=CALC.deg?"Degrees":"Radians";return show()}
+    if(v==="neg"){I.value=I.value?`−(${I.value})`:"−";done=false;return show()}
+    if(done&&/^[÷×−+^%]/.test(v))done=false;ins(v)});
+  I.oninput=()=>{done=false;show()};I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();eq()}};
+  if(matchMedia("(pointer:fine)").matches)I.focus();else I.setAttribute("inputmode","none")}
 
 /* ---- 11-extras.js ---- */
 /* ===== Batch A–C + feedback ===== */
@@ -2476,7 +2590,7 @@ const _vCourse=VIEWS.course;VIEWS.course=st=>{_vCourse(st);const[p,c]=courseById
    <button class="act" data-xf="sheet" data-c="${esc(c.id)}"><span class="ico">${ic("notes")}</span><span>Revision sheet<small>All topic notes, printable</small></span></button>
    <button class="act" data-xf="photo" data-c="${esc(c.id)}"><span class="ico">${ic("file")}</span><span>Photo a question<small>Online: AI solves it</small></span></button>`)};
 const _vProg=VIEWS.progress;VIEWS.progress=st=>{_vProg(st);$("app").insertAdjacentHTML("beforeend",`<button class="btn ghost wide mt" data-xf="report">Print or save my progress report (PDF)</button>`)};
-const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">Get the newest questions and app version</span></span></button><button class="item" data-xf="news"><span class="main"><b>What&#39;s new</b><span class="meta">See the latest features added to the app</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
+const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">You have version ${verLabel()}. Tap to get the newest questions and features.</span></span></button><button class="item" data-xf="news"><span class="main"><b>What&#39;s new</b><span class="meta">See the latest features added to the app</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
 const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
    <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
    <h3 class="mt2">Student AI server</h3><p class="small mute">Paste your Cloudflare Worker link so every student can make AI questions. Your AI keys stay on Cloudflare, not in the app.</p>
@@ -2518,10 +2632,10 @@ function qmTick(){const c=QM.ctx;if(!QM.on)return;const mid=m=>440*Math.pow(2,(m
     for(const m of [...ch,ch[0]-12])qmNote(mid(m),t,BAR+0.5,0.05,"sine",0.8,false);
     const arp=[ch[0]+12,ch[1]+12,ch[2]+12,ch[1]+12];for(let j=0;j<8;j++)qmNote(mid(arp[j%4]),t+j*0.5,1.2,0.06,"triangle",0.01,true);
     QM.t+=BAR;QM.bar++}}
-function qmIcon(){return qmWanted()?"♪":"♪̸"}
+function qmIcon(){return `<span style="font-size:20px;line-height:1">${qmWanted()?"♪":"♪̸"}</span><span class="ibl">${qmWanted()?"Music":"Music off"}</span>`}
 setInterval(()=>{const inQuiz=!!document.getElementById("calcB");
-  if(inQuiz&&!document.getElementById("musB")){const cb=document.getElementById("calcB");const b=document.createElement("button");b.id="musB";b.className=cb.className;b.title="Music on or off";b.setAttribute("aria-label","Music on or off");b.textContent=qmIcon();
-    b.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");b.textContent=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")};cb.after(b)}
+  if(inQuiz&&!document.getElementById("musB")){const cb=document.getElementById("calcB");const b=document.createElement("button");b.id="musB";b.className=cb.className;b.title="Music on or off";b.setAttribute("aria-label","Music on or off");b.innerHTML=qmIcon();
+    b.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");b.innerHTML=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")};cb.after(b)}
   if(inQuiz&&qmWanted()&&!document.hidden)qmStart();else qmStop()},700);
 document.addEventListener("pointerdown",()=>{if(QM.ctx&&QM.ctx.state==="suspended")QM.ctx.resume()},true);
 
@@ -2538,11 +2652,11 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)retu
     if(!j.v||j.v===APP_VER||(!webApp()&&KV.get("andVer","")===j.v&&!j.apk))return;try{if(sessionStorage.getItem("qzLater")===j.v)return}catch(e){}
     if(!$("modal").classList.contains("hide")||document.getElementById("calcB"))return;
     const apk=!webApp()&&j.apk?new URL(j.apk,"https://quizzio.github.io/").href:"";
-    verAsked=true;openModal(`<h3>A new version of Quizzio is ready</h3><p class="small mute" style="margin:0">${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
+    verAsked=true;openModal(`<h3>Quizzio ${verLabel(j.v)} is ready</h3><p class="small mute" style="margin:0">You have version ${verLabel()}. ${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
       <div class="row end"><button class="btn ghost" id="vLater">Later</button><button class="btn" id="vNow">Update now</button></div>`);
     $("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
     $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
-setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in this update")}verCheck()},2500);
+setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in Quizzio "+verLabel())}verCheck()},2500);
 setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
@@ -2579,6 +2693,128 @@ async function statsShow(){const s=settings();if(!s.aiProxy)return toast("Add th
       ${(j.days||[]).length?`<p class="small mute" style="margin:10px 0 4px">New users per day (last 14 days)</p>${j.days.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem"><span style="width:44px">${esc(x.d.slice(5))}</span><span style="height:10px;border-radius:5px;background:var(--accent,#e8a900);width:${Math.max(4,90*x.n/mx)}%"></span><span>${x.n}</span></div>`).join("")}`:""}
       <p class="small mute" style="margin-top:10px">Counts phones that opened Quizzio online. Each phone counts once, however often it is used.</p>`}
   catch(e){box.innerHTML=`<p class="small" style="color:#e0304b">Couldn't load: ${esc(e.message)}</p>`}}
+
+/* Friendly version number: 2.<GitHub build number>, e.g. 2.57 */
+function verLabel(v){try{v=v||APP_VER}catch(e){v=""}const m=/^r(\d+)/.exec(v||"");return m?String(APP_VERSION).split(".")[0]+"."+m[1]:String(APP_VERSION)}
+
+/* ---- 12-games.js ---- */
+/* ================= Learning games (offline, built from each course's questions) ================= */
+const GAMES=[
+  {id:"speed",name:"Speed Round",icon:"⚡",desc:"Answer as many as you can in 60 seconds. Streaks multiply your points.",color:"linear-gradient(120deg,#ff7a18,#ffb800)"},
+  {id:"tf",name:"True or False Blitz",icon:"✅",desc:"Is the statement right? Three wrong answers and you're out.",color:"linear-gradient(120deg,#12b886,#2f9e44)"},
+  {id:"match",name:"Memory Match",icon:"🧠",desc:"Flip cards to match each question with its answer in as few moves as you can.",color:"linear-gradient(120deg,#6d3cf0,#2f7cf6)"}];
+const gShuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gBestKey=(c,g)=>"gBest:"+c.id+":"+g;
+const gPlain=t=>String(t??"").replace(/\$([^$]*)\$/g,"$1").replace(/[*_`#]/g,"").trim();
+function gPools(c){const qs=(c.questions||[]).filter(q=>q&&q.q);
+  const mcq=qs.filter(q=>(q.type==="mcq"&&Array.isArray(q.choices)&&q.choices.length>=2&&q.choices[q.answer]!=null)||q.type==="tf");
+  const tf=[];qs.forEach(q=>{if(q.type==="tf")tf.push({q:q.q,ok:!!q.answer,src:q});
+    else if(q.type==="mcq"&&q.choices&&q.choices.length>1&&q.choices[q.answer]!=null&&!/all of the above|none of the above|both/i.test(q.choices.join(" "))){
+      const right=Math.random()<.5,wrong=q.choices.filter((_,i)=>i!==q.answer),shown=right?q.choices[q.answer]:wrong[Math.floor(Math.random()*wrong.length)];
+      if(String(shown).length<=90)tf.push({q:q.q,claim:shown,ok:right,src:q})}});
+  const pairs=[];qs.forEach(q=>{if(q.type==="match"&&Array.isArray(q.pairs))q.pairs.forEach(p=>{if(p&&String(p[0]).length<=60&&String(p[1]).length<=70)pairs.push([p[0],p[1]])});
+    else if(q.type==="mcq"&&gPlain(q.q).length<=80&&q.choices&&String(q.choices[q.answer]??"").length<=50)pairs.push([q.q,q.choices[q.answer]])});
+  return{mcq,tf,pairs}}
+function gamesOpen(cid){const[,c]=courseById(cid);if(!c)return;const P=gPools(c);const ok={speed:P.mcq.length>=5,tf:P.tf.length>=5,match:P.pairs.length>=6};
+  openModal(`<h3>Learning games · ${esc(c.code||c.title)}</h3><p class="small mute" style="margin:0 0 10px">Built from this course's questions. They work offline.</p>
+    <div class="gm-list">${GAMES.map(g=>{const b=+KV.get(gBestKey(c,g.id),0);return`<button class="gm-card" data-gm="${g.id}" data-c="${esc(c.id)}" ${ok[g.id]?"":"disabled"} style="background:${g.color}">
+      <span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${ok[g.id]?g.desc:"Not enough questions in this course for this game yet."}</small>${b?`<em>Best: ${g.id==="match"?b+" moves":b+" points"}</em>`:""}</span></button>`}).join("")}</div>
+    <div class="row end" style="margin-top:12px"><button class="btn ghost" data-close>Close</button></div>`)}
+function gStage(title,c){const ov=document.createElement("div");ov.className="gm-ov";
+  ov.innerHTML=`<div class="gm-top"><button class="gm-x" aria-label="Close game">✕</button><b>${esc(title)}</b><span class="gm-hud" id="gHud"></span></div><div class="gm-body" id="gBody"></div>`;
+  document.body.appendChild(ov);const prev=window.appBack;let onClose=null;
+  const close=()=>{onClose&&onClose();ov.remove();window.appBack=prev};window.appBack=()=>{close();return true};ov.querySelector(".gm-x").onclick=close;
+  return{ov,body:ov.querySelector("#gBody"),hud:t=>ov.querySelector("#gHud").innerHTML=t,close,set onClose(f){onClose=f}}}
+function gEnd(st,c,g,score,lines,again,better){const key=gBestKey(c,g.id),old=+KV.get(key,0),isBest=!old||better(score,old);if(isBest)KV.set(key,score);
+  st.body.innerHTML=`<div class="gm-end"><div class="gm-big">${g.icon}</div><h2>${isBest?"New best!":"Game over"}</h2><div class="gm-score">${score}${g.id==="match"?" moves":" points"}</div>
+    <p class="mute">${isBest?"":"Best: "+old+(g.id==="match"?" moves":" points")}</p>${lines}
+    <div class="gm-row"><button class="btn" id="gAgain">Play again</button><button class="btn ghost" id="gDone">Close</button></div></div>`;
+  st.hud("");$("gAgain").onclick=()=>{st.close();again()};$("gDone").onclick=st.close}
+function gMissList(miss){return miss.length?`<details class="gm-miss"><summary>Review ${plural(miss.length,"answer")} you missed</summary>${miss.slice(0,12).map(m=>`<div class="gm-mi"><div>${rich(m.q)}</div><div class="ok">✓ ${rich(m.a)}</div></div>`).join("")}</details>`:""}
+
+/* ⚡ Speed Round */
+function gSpeed(c){const g=GAMES[0],pool=gShuf(gPools(c).mcq),st=gStage(g.name,c);let i=0,score=0,streak=0,right=0,done=0,t=60,miss=[],lock=false;
+  const tick=setInterval(()=>{t--;hud();if(t<=0)end()},1000);st.onClose=()=>clearInterval(tick);
+  const hud=()=>st.hud(`<span>⏱ ${t}s</span><span>★ ${score}</span>${streak>=3?`<span class="gm-fire">🔥×${streak>=6?3:2}</span>`:""}`);
+  const end=()=>{clearInterval(tick);gEnd(st,c,g,score,`<p>${right} of ${done} right</p>${gMissList(miss)}`,()=>gSpeed(c),(a,b)=>a>b)};
+  const show=()=>{if(i>=pool.length)return end();const q=pool[i++];const ch=q.type==="tf"?["True","False"]:q.choices,ans=q.type==="tf"?(q.answer?0:1):q.answer;lock=false;
+    st.body.innerHTML=`<div class="gm-q">${rich(q.q)}</div><div class="gm-ch">${ch.map((x,k)=>`<button class="gm-opt" data-k="${k}">${rich(x)}</button>`).join("")}</div>`;
+    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock)return;lock=true;done++;const k=+b.dataset.k,good=k===ans;
+      b.classList.add(good?"good":"bad");if(!good){st.body.querySelector(`.gm-opt[data-k="${ans}"]`)?.classList.add("good");miss.push({q:q.q,a:ch[ans]})}
+      if(good){right++;streak++;score+=10*(streak>=6?3:streak>=3?2:1)}else streak=0;hud();setTimeout(show,good?350:900)})};
+  hud();show()}
+
+/* ✅ True or False Blitz */
+function gTF(c){const g=GAMES[1],pool=gShuf(gPools(c).tf),st=gStage(g.name,c);let i=0,score=0,lives=3,streak=0,miss=[],lock=false;
+  const hud=()=>st.hud(`<span>${"❤️".repeat(lives)}${"🤍".repeat(3-lives)}</span><span>★ ${score}</span>${streak>=3?`<span class="gm-fire">🔥${streak}</span>`:""}`);
+  const end=()=>gEnd(st,c,g,score,`<p>Longest run of right answers this game: ${best}</p>${gMissList(miss)}`,()=>gTF(c),(a,b)=>a>b);let best=0;
+  const show=()=>{if(i>=pool.length||lives<=0)return end();const s=pool[i++];lock=false;
+    st.body.innerHTML=`<div class="gm-q">${rich(s.q)}</div>${s.claim!=null?`<div class="gm-claim"><small>Answer given</small>${rich(s.claim)}</div>`:""}<p class="mute" style="text-align:center;margin:6px 0 14px">Is this right?</p>
+      <div class="gm-tf"><button class="gm-opt gm-t" data-v="1">✓ True</button><button class="gm-opt gm-f" data-v="0">✗ False</button></div>`;
+    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const good=(b.dataset.v==="1")===s.ok;b.classList.add(good?"good":"bad");
+      if(good){streak++;best=Math.max(best,streak);score+=10+Math.min(streak,10)}else{streak=0;lives--;miss.push({q:s.q+(s.claim!=null?"\n\nAnswer given: "+s.claim:""),a:s.ok?"True":"False — the right answer is "+answerText(s.src)})}
+      hud();setTimeout(show,good?350:1000)})};
+  hud();show()}
+
+/* 🧠 Memory Match */
+function gMatch(c){const g=GAMES[2],st=gStage(g.name,c);const seen=new Set(),pairs=[];for(const p of gShuf(gPools(c).pairs)){const k=gPlain(p[0]);if(seen.has(k)||seen.has("a:"+gPlain(p[1])))continue;seen.add(k);seen.add("a:"+gPlain(p[1]));pairs.push(p);if(pairs.length===6)break}
+  const cards=gShuf(pairs.flatMap((p,i)=>[{i,t:p[0],side:"q"},{i,t:p[1],side:"a"}]));let open=[],moves=0,found=0,lock=false;const t0=Date.now();
+  const hud=()=>st.hud(`<span>Moves ${moves}</span><span>Pairs ${found}/6</span>`);
+  st.body.innerHTML=`<p class="mute" style="text-align:center;margin:0 0 10px">Tap two cards. Match each question (purple) with its answer (gold).</p><div class="gm-grid">${cards.map((x,k)=>`<button class="gm-card2" data-k="${k}"><span class="bk">?</span><span class="fr ${x.side}">${rich(x.t)}</span></button>`).join("")}</div>`;
+  st.body.querySelectorAll(".gm-card2").forEach(b=>b.onclick=()=>{if(lock||b.classList.contains("up")||b.classList.contains("done"))return;b.classList.add("up");open.push(b);
+    if(open.length<2)return;moves++;hud();const[a,b2]=open,ca=cards[+a.dataset.k],cb=cards[+b2.dataset.k];
+    if(ca.i===cb.i&&ca.side!==cb.side){a.classList.add("done");b2.classList.add("done");open=[];found++;hud();
+      if(found===6)setTimeout(()=>gEnd(st,c,g,moves,`<p>Finished in ${Math.round((Date.now()-t0)/1000)} seconds</p>`,()=>gMatch(c),(x,y)=>x<y),600)}
+    else{lock=true;a.classList.add("no");b2.classList.add("no");setTimeout(()=>{a.classList.remove("up","no");b2.classList.remove("up","no");open=[];lock=false},900)}});
+  hud()}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gm]");if(b){e.preventDefault();const id=b.dataset.gm,cid=b.dataset.c;const[,c]=courseById(cid);if(!c)return;closeModal();
+    ({speed:gSpeed,tf:gTF,match:gMatch})[id](c);return}
+  const h=e.target.closest("[data-games]");if(h){e.preventDefault();gamesOpen(h.dataset.games)}});
+const _vCourseG=VIEWS.course;VIEWS.course=st=>{_vCourseG(st);const[,c]=courseById(st.c);if(!c)return;const a=$("app").querySelector(".actions");if(!a)return;
+  a.insertAdjacentHTML("beforebegin",`<button class="gm-banner" data-games="${esc(c.id)}"><span class="gm-bi">🎮</span><span><b>Learning games</b><small>Speed Round · True or False Blitz · Memory Match</small></span><span class="gm-go">Play</span></button>`)};
+
+/* ---- 13-layout.js ---- */
+/* ================= Tidy layout: groups the course page and Settings into clear sections ================= */
+const lxH=t=>{const d=document.createElement("div");d.className="lx-h";d.textContent=t;return d};
+const lxGrid=(n,items,cls)=>{const g=document.createElement("div");g.className="lx-grid lx-g"+n;items.forEach(b=>{if(cls)b.classList.add(cls);g.appendChild(b)});return g};
+
+const _vCourseL=VIEWS.course;VIEWS.course=st=>{_vCourseL(st);const app=$("app"),acts=app.querySelector(".actions");if(!acts)return;
+  const q=s=>acts.querySelector(s),take=s=>{const b=q(s);return b&&b.parentNode?b:null};
+  const prim=take(".act.primary"),ban=app.querySelector(".gm-banner");
+  const wrap=document.createElement("div");wrap.className="lx-course";
+  /* two main buttons */
+  const top=document.createElement("div");top.className="lx-top";
+  if(prim){prim.classList.add("lx-quiz");const g=prim.querySelector(".grow");if(g&&g.firstChild&&g.firstChild.nodeType===3)g.firstChild.textContent="Start quiz";top.appendChild(prim)}
+  if(ban){ban.className="lx-games";ban.innerHTML=`<span class="lx-gi">🎮</span><span><b>Play games</b><small>3 learning games</small></span>`;top.appendChild(ban)}
+  wrap.appendChild(top);
+  const groups=[["Practise",3,['[data-go="flash"]','[data-go="weak"]','[data-go="starred"]'],"c-blue"],
+    ["Review and fix",2,['[data-go="review"]','[data-xf="mist"]'],"c-green"],
+    ["Plan your exam",2,['[data-xf="exam"]','[data-xf="sheet"]'],"c-gold"],
+    ["AI tools · online",2,['[data-go="ai"]','[data-xf="photo"]'],"c-ai"]];
+  for(const[t,n,sels,cls]of groups){const items=sels.map(take).filter(Boolean);if(!items.length)continue;wrap.appendChild(lxH(t));wrap.appendChild(lxGrid(items.length===3?3:2,items,cls))}
+  const rest=[...acts.querySelectorAll(".act")];if(rest.length){wrap.appendChild(lxH("More"));wrap.appendChild(lxGrid(2,rest,"c-blue"))}
+  acts.replaceWith(wrap)};
+
+const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if(!app.querySelector("#sProf"))return;
+  const byId=id=>app.querySelector("#"+id),byXf=k=>app.querySelector(`[data-xf="${k}"]`);
+  const h1=app.querySelector("h1");const box=document.createElement("div");box.className="lx-set";
+  const group=(title,nodes)=>{nodes=nodes.filter(Boolean);if(!nodes.length)return;box.appendChild(lxH(title));const g=document.createElement("div");g.className="lx-grp";nodes.forEach(n=>g.appendChild(n));box.appendChild(g)};
+  const prof=byId("sProf");if(prof){prof.classList.add("lx-prof");const nm=prof.querySelector("b")?.textContent||"";prof.insertAdjacentHTML("afterbegin",`<span class="lx-av">${esc((nm[0]||"?").toUpperCase())}</span>`);box.appendChild(prof)}
+  const upd=byXf("upd");if(upd){const m=upd.querySelector(".meta");if(m)m.textContent="Get the newest questions and features";upd.insertAdjacentHTML("beforeend",`<span class="lx-badge">v${esc(verLabel())}</span>`)}
+  const tour=byId("sTour");if(tour){const b=tour.querySelector("b");if(b)b.textContent="Watch the tour"}
+  group("App",[upd,byXf("news"),tour]);
+  const song=app.querySelector("#bgSel")?.closest("label");
+  const size=app.querySelector(".field .seg")?.closest(".field");const checks=[...app.querySelectorAll("label.chk")];
+  checks.forEach(l=>l.classList.add("lx-sw"));
+  const sizeRow=size?(()=>{size.classList.remove("mt");size.classList.add("lx-size");return size})():null;
+  group("Sound and look",[song,sizeRow,...checks]);
+  group("Your data",[byId("sBack"),byId("sRest"),byId("sUpd"),byId("sClr")]);
+  const adm=byId("sAdm");group("Help",[byXf("fb"),adm]);
+  if(byId("sClr"))byId("sClr").classList.add("lx-danger");
+  /* remove the now-empty old headings and lists */
+  [...app.children].forEach(el=>{if(el===h1||el.id==="ver"||el.querySelector?.("#ver"))return;if(el.matches("h3,p.small.mute:not(.mt2)")||((el.classList.contains("list")||el.classList.contains("stack"))&&!el.querySelector("button,label,input,select")))el.remove()});
+  h1.after(box)};
 
 })();</script>
 </body>
