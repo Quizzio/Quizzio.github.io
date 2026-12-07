@@ -1044,9 +1044,9 @@ function welcomeScene(){const sc=settings(),codes=[...new Set(allCourses().map(x
     <div class="w-logo">${sc.logo?`<img src="${esc(sc.logo)}" alt="">`:ic("check")}</div>
     <h1 class="w-title"><span>Welcome</span> <span>to</span> <span>${esc(appName())}</span></h1>
     <p class="w-sub">${sc.school?esc(sc.school)+". ":""}Practise every course, topic and past question, even without internet.</p>
-    ${hasTour()?`<button class="w-vid" id="obVid" aria-label="Play the 1-minute tour with sound"><video id="wVid" autoplay muted loop playsinline preload="auto"></video><span class="w-vbadge">${ic("play",1)} Tap to watch the tour</span></button>`:""}<div class="demo ${hasTour()?"hide":""}" id="wDemo" aria-hidden="true"><div class="demo-top"><span class="demo-code" id="dCode"></span><span class="demo-score">${ring(0,34,4,false)}<b id="dScore">0</b></span></div><div id="dBody"></div></div>
+    ${hasTour()?`<button class="w-vid" id="obVid" aria-label="Play the 3-minute tour with sound"><video id="wVid" autoplay muted loop playsinline preload="auto"></video><span class="w-vbadge">${ic("play",1)} Tap to watch the tour</span></button>`:""}<div class="demo ${hasTour()?"hide":""}" id="wDemo" aria-hidden="true"><div class="demo-top"><span class="demo-code" id="dCode"></span><span class="demo-score">${ring(0,34,4,false)}<b id="dScore">0</b></span></div><div id="dBody"></div></div>
     <div class="w-stats"><div><b id="wC">0</b><span>courses</span></div><div><b id="wQ">0</b><span>questions</span></div><div><b>100%</b><span>offline</span></div></div>
-    <div class="stack"><button class="btn gold" id="obNext">Get started</button>${hasTour()?`<button class="w-play" id="obTour"><span class="w-pi">${ic("play",1)}</span>Watch the 1-minute tour</button>`:""}<button class="btn w-ghost" id="obSkip">Skip the tour</button></div>
+    <div class="stack"><button class="btn gold" id="obNext">Get started</button>${hasTour()?`<button class="w-play" id="obTour"><span class="w-pi">${ic("play",1)}</span>Watch the 3-minute tour</button>`:""}<button class="btn w-ghost" id="obSkip">Skip the tour</button></div>
    </div></div>`;
   countUp($("wC"),nC,1100);countUp($("wQ"),nQ,1500);
   if(hasTour()){const v=$("wVid");v.addEventListener("tourfail",()=>{const h=document.createElement("div");h.className="tf-host";v.replaceWith(h);if(!framePlayer(h,{loop:true})){$("obVid")&&$("obVid").classList.add("hide");$("wDemo")&&$("wDemo").classList.remove("hide")}});setTourSrc(v)}
@@ -1111,7 +1111,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
       <button class="btn gold sm" id="daily" ${doneToday!=null?"disabled":""}>${doneToday!=null?"Done":"Play"}</button></div>
      ${due?`<button class="btn wide mt" id="hrv" style="background:#fff;color:#17181c">${ic("refresh")}Review ${plural(due,"question")} due</button>`:""}
    </div></div>
-  ${hasTour()&&(window.__launch||1)<=3&&!window.__tourHide?`<div class="tourcard"><button class="tc-main" id="hTour"><span class="tc-pi">${ic("play",1)}</span><span class="grow"><b>New here? Watch the 1-minute tour</b><span>See how to practise, sit mock exams and track your CWA</span></span></button><button class="tc-x" id="hTourX" aria-label="Hide the tour card">✕</button></div>`:""}
+  ${hasTour()&&(window.__launch||1)<=3&&!window.__tourHide?`<div class="tourcard"><button class="tc-main" id="hTour"><span class="tc-pi">${ic("play",1)}</span><span class="grow"><b>New here? Watch the 3-minute tour</b><span>See how to practise, sit mock exams and track your CWA</span></span></button><button class="tc-x" id="hTourX" aria-label="Hide the tour card">✕</button></div>`:""}
   <div class="search">${ICON_SEARCH}<input id="srch" type="search" placeholder="Search courses and topics" value="${esc(st.q||"")}" aria-label="Search courses and topics"></div>
   ${q?results:`
   ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">${pr.level} Level</button></div>
@@ -2167,7 +2167,7 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
    <label class="chk"><input type="checkbox" id="sVib" ${PREFS.vibrate?"checked":""}> Vibrate on wrong answers</label>
    <label class="chk"><input type="checkbox" id="sAuto" ${PREFS.autoNext?"checked":""}> Move to the next question automatically after answering or when time runs out</label></div>
   <h3 class="mt2">Your data</h3>
-  ${hasTour()?`<div class="list" style="margin-bottom:14px"><button class="item" id="sTour"><span class="main"><b>Watch the 1-minute tour</b><span class="meta">See what Quizzio can do</span></span></button></div>`:""}
+  ${hasTour()?`<div class="list" style="margin-bottom:14px"><button class="item" id="sTour"><span class="main"><b>Watch the 3-minute tour</b><span class="meta">See what Quizzio can do</span></span></button></div>`:""}
   <div class="list">
    <button class="item" id="sBack"><span class="main"><b>Back up progress</b><span class="meta">Save scores and history to a file before changing phones</span></span></button>
    <button class="item" id="sRest"><span class="main"><b>Restore from backup</b><span class="meta">Bring your progress back from a backup file</span></span></button>
