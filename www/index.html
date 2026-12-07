@@ -423,6 +423,18 @@ body{background:var(--bg)}
 
 .q .rich,.demo-q .rich,.rq .rich{white-space:pre-line}
 .rv .t .rich{white-space:pre-line}
+/* Eye-catching actions under an answer's explanation */
+.xrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.xb{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:14px 12px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .12s ease,filter .12s ease}
+.xb:active{transform:scale(.97)}.xb .xi{font-size:1.1em;line-height:1}
+.xb.xai{grid-column:1/-1;color:#fff;background:linear-gradient(110deg,#6d3cf0,#2f7cf6 55%,#12b5c9);box-shadow:0 6px 18px #4b5cf04d;position:relative;overflow:hidden;font-size:1.02rem;padding:16px}
+.xb.xai::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-100%);animation:xShine 2.8s ease-in-out 0.6s 2}
+@keyframes xShine{to{transform:translateX(100%)}}
+.xb.xnote{background:#ffd23f;color:#2b2100}
+.xb.xrep{background:#ffe5e5;color:#b3261e}
+body.dark .xb.xrep,html.dark .xb.xrep{background:#4a1f1f;color:#ffb4ab}
+@media (prefers-color-scheme:dark){.xb.xrep{background:#4a1f1f;color:#ffb4ab}}
+@media (prefers-reduced-motion:reduce){.xb.xai::after{animation:none}}
 </style>
 </head>
 <body>
@@ -889,7 +901,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px">📝 ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
    ${lock&&it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:""}
-   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ghost sm" id="aiEx">Explain more (AI)</button><button class="btn ghost sm" id="repQ">Report a problem</button><button class="btn ghost sm" id="noteQ">${qNotes()[it._k]?"Edit my note":"My note"}</button></div><div id="aiExOut"></div>`:""}
+   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="xrow"><button class="xb xai" id="aiEx"><span class="xi">✨</span>Explain more with AI</button><button class="xb xrep" id="repQ"><span class="xi">⚑</span>Report error</button><button class="xb xnote" id="noteQ"><span class="xi">✎</span>${qNotes()[it._k]?"Edit my note":"My note"}</button></div><div id="aiExOut"></div>`:""}
    ${expired&&!lock?`<div class="explain no"><span class="ei">${ic("clock")}</span><div><b>Time is up for this question.</b></div></div>`:""}
   </div>
   <details class="sheet" ${S.sheetOpen?"open":""} id="sheet"><summary><span>Question map <span class="mute small">${answeredN} of ${n} answered</span></span>${S.o.strict?`<span class="tag acc">Strict exam</span>`:""}</summary>
@@ -1473,10 +1485,11 @@ function exportDialog(){const progs=DATA.programs;
     if(window.__pub){window.__pub=false;const ok=await publishGitHub(txt,$("mMsg"));if(ok){closeModal();openModal(`<h3>Published</h3><p style="margin:0">Your questions are on GitHub. In about 6 minutes every student's app downloads them the next time it is online.</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}return}
     const nm=(v==="all"?"all-courses":v.startsWith("p:")?ps[0].name:cName(ps[0].courses[0]))+"-"+today();closeModal();exportText(safeName(nm)+".json",txt);render()}}
 function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="small mute" style="margin:0">Adds or updates programs, courses and questions. Newer course versions replace older ones; progress is kept.</p>
-  <div class="row"><label class="btn" for="ipFile" style="cursor:pointer">Choose file</label><input type="file" id="ipFile" accept=".json,application/json,text/plain" class="hide"></div>
+  <div class="row"><label class="btn" for="ipFile" style="cursor:pointer">Choose file</label><input type="file" id="ipFile" accept=".json,.pdf,.docx,.txt,application/json,application/pdf,text/plain" class="hide"></div><p class="small mute" style="margin:6px 0 0">You can also choose a PDF, Word or text file of questions and answers.</p>
   <label class="field">…or paste the pack's text<textarea id="ipTxt" class="mono" rows="6"></textarea></label>${mbtns("Import")}`);
-  const run=async txt=>{const r=await importPack(txt);if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
-  $("ipFile").onchange=async e=>{const f=e.target.files[0];if(f)run(await readText(f))};$("mYes").onclick=()=>run($("ipTxt").value)}
+  const run=async txt=>{const lo=looseJSON(txt);if(lo&&!lo.programs&&!Array.isArray(lo)&&lo.format!=="quizpack-locked-1"&&isQList(lo)){closeModal();return qListDialog(lo,cb)}if(Array.isArray(lo)&&isQList(lo)&&!lo[0]?.courses){closeModal();return qListDialog(lo,cb)}
+    const r=await importPack(lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt);if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
+  $("ipFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.(pdf|docx)$/i.test(f.name)){closeModal();return docImport(f,cb)}const tx=await readText(f);if(!looseJSON(tx)){closeModal();return docImport(f,cb)}run(tx)};$("mYes").onclick=()=>run($("ipTxt").value)}
 
 /* ---- program ---- */
 function courseForm(c,fn){openModal(`<h3>${c?"Edit course":"Add course"}</h3>
@@ -1518,12 +1531,7 @@ VIEWS.aCourse=st=>{if(needAdmin())return;const p=findP(st.p),c=findC(p,st.c);if(
    <div class="stack" style="gap:6px"><button class="btn ghost sm" data-qe="${esc(q.id)}">Edit</button><button class="btn ghost sm" data-qd="${esc(q.id)}">Delete</button></div></div>`).join(""):`<div class="empty">No questions here yet.</div>`}
   ${qs.length>shown.length?`<button class="btn ghost sm mt" id="more">Show all ${qs.length}</button>`:""}`;
   $("pdfQ").onchange=async e=>{const f=e.target.files[0];if(!f)return;toast("Reading "+f.name+"…");try{const txt=await extractText(f);e.target.value="";
-    if(!txt.trim())return toast("This file has no readable text (it may be a scanned picture).");
-    const dt=st.t!=="all"&&st.t!=="none"?st.t:"";
-    if(aiConf().key||aiConf().provider==="local"){openModal(`<h3>How should the app read this file?</h3><p class="small mute" style="margin:0">With AI, any layout works: the AI finds every question, splits parts, and pairs each one with its answer wherever it is in the file. Needs internet for this step only.</p><div class="stack"><button class="btn" id="rdAI">Read with AI (any layout)</button><button class="btn ghost" id="rdStd">Read without AI</button></div>`);
-      $("rdStd").onclick=()=>{closeModal();stdRead()};$("rdAI").onclick=async()=>{closeModal();try{const arr=await aiExtract(txt);if(!arr.length)return toast("The AI found no questions with answers.");previewAdd(c,arr,dt)}catch(x){toast("AI reading failed: "+x.message+". Trying without AI.");stdRead()}};return}
-    stdRead();function stdRead(){const arr=parseStructured(txt)||parseQText(txt);if(!arr.length)return toast(aiConf().key?"No questions found. Try Read with AI.":"No numbered questions with options found in this file.");const has=q=>q.answer!=null||q.model;const noAns=arr.filter(q=>!has(q)).length;
-    if(noAns)toast(noAns+" question(s) had no answer in the file and were skipped.");const ok=arr.filter(has);if(ok.length)previewAdd(c,ok,dt);else if(!aiConf().key)toast("Tip: set up an AI provider in Admin to read papers in any layout.")}}catch(x){toast("Could not read the file: "+x.message)}};
+    readDocInto(c,txt,st.t!=="all"&&st.t!=="none"?st.t:"")}catch(x){toast("Could not read the file: "+x.message)}};
   $("tf").onchange=e=>{st.t=e.target.value;render()};$("tyf").onchange=e=>{st.ty=e.target.value;render()};
   $("qs").oninput=e=>{st.q=e.target.value;const pos=e.target.selectionStart;render();$("qs").focus();try{$("qs").setSelectionRange(pos,pos)}catch(x){}};
   $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset,ids={p:p.id,c:c.id};
@@ -1844,6 +1852,22 @@ function adminAutoLock(why){if(!ADMIN)return;ADMIN=false;ADMIN_PASS="";closeModa
 setInterval(()=>{if(ADMIN&&Date.now()-ADMIN_T>10*60e3)adminAutoLock("Admin locked after 10 minutes without use.")},30e3);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)HIDE_T=Date.now();else if(ADMIN&&HIDE_T&&Date.now()-HIDE_T>2*60e3)adminAutoLock("Admin locked because the app was in the background.")});
 
+/* Read questions from PDF / Word / text into a course (with or without AI) */
+function readDocInto(c,txt,dt){if(!txt.trim())return toast("This file has no readable text (it may be a scanned picture).");
+    if(aiConf().key||aiConf().provider==="local"||settings().aiProxy){openModal(`<h3>How should the app read this file?</h3><p class="small mute" style="margin:0">With AI, any layout works: the AI finds every question, splits parts, and pairs each one with its answer wherever it is in the file. Needs internet for this step only.</p><div class="stack"><button class="btn" id="rdAI">Read with AI (any layout)</button><button class="btn ghost" id="rdStd">Read without AI</button></div>`);
+      $("rdStd").onclick=()=>{closeModal();stdRead()};$("rdAI").onclick=async()=>{closeModal();try{const arr=await aiExtract(txt);if(!arr.length)return toast("The AI found no questions with answers.");previewAdd(c,arr,dt)}catch(x){toast("AI reading failed: "+x.message+". Trying without AI.");stdRead()}};return}
+    stdRead();function stdRead(){const arr=parseStructured(txt)||parseQText(txt);if(!arr.length)return toast(aiConf().key?"No questions found. Try Read with AI.":"No numbered questions with options found in this file.");const has=q=>q.answer!=null||q.model;const noAns=arr.filter(q=>!has(q)).length;
+    if(noAns)toast(noAns+" question(s) had no answer in the file and were skipped.");const ok=arr.filter(has);if(ok.length)previewAdd(c,ok,dt);else if(!aiConf().key)toast("Tip: set up an AI provider in Admin to read papers in any layout.")}}
+
+async function docImport(f,cb){toast("Reading "+f.name+"…");let txt="";try{txt=await extractText(f)}catch(x){return toast("Could not read the file: "+x.message)}
+  if(!txt.trim())return toast("This file has no readable text (it may be a scanned picture).");
+  const lo=looseJSON(txt);if(lo&&isQList(lo))return qListDialog(lo,cb);
+  const all=[];DATA.programs.forEach(p=>p.courses.forEach(c=>all.push([p,c])));if(!all.length)return toast("Add a course first.");
+  const t=(f.name+" "+txt.slice(0,600)).toLowerCase();let gi=0,best=0;all.forEach(([p,c],i)=>{const code=String(c.code||"").toLowerCase().replace(/\s+/g,"");const w=String(c.title).toLowerCase().split(/\W+/).filter(x=>x.length>3);let sc=w.filter(x=>t.includes(x)).length/(w.length||1);if(code&&t.replace(/\s+/g,"").includes(code))sc+=1;if(sc>best){best=sc;gi=i}});
+  openModal(`<h3>Add questions from ${esc(f.name)}</h3><p class="small mute" style="margin:0">Choose the course these questions belong to. You'll see every question before it is added.</p>
+    <label class="field">Course<select id="dcC">${all.map(([p,c],i)=>`<option value="${i}"${i===gi?" selected":""}>${esc(cName(c))} · ${esc(p.name)}</option>`).join("")}</select></label>${mbtns("Continue")}`);
+  $("mYes").onclick=()=>{const [p,c]=all[+$("dcC").value];closeModal();go("aCourse",{p:p.id,c:c.id,t:"all",ty:"all"});setTimeout(()=>readDocInto(c,txt,""),300)}}
+
 /* ---- 07-import.js ---- */
 /* ================= packs, files, spreadsheets ================= */
 /* Import/merge a content pack (plain or locked). Newer course versions replace older ones. */
@@ -1970,6 +1994,40 @@ function restoreDialog(){openModal(`<h3>Restore from backup</h3><p class="small 
     for(const p of o.profiles){const i=PROFILES.findIndex(x=>x.id===p.id);if(i>=0)PROFILES[i]=p;else PROFILES.push(p);if(o.users?.[p.id])KV.set("u:"+p.id,o.users[p.id])}
     if(o.active&&PROFILES.some(p=>p.id===o.active))ACTIVE=o.active;if(o.prefs)PREFS=Object.assign(PREFS,o.prefs,{onboarded:true});saveProfiles();savePrefs();loadUser();applyPrefs();closeModal();toast(`Restored ${plural(o.profiles.length,"profile")}.`);stack=[{v:"home",p:{}}];render()}}
 
+/* ---- Question lists from other tools (e.g. a PDF converted by another AI): {questions:[{topic,prompt,parts:[…]}]} ---- */
+function looseJSON(t){try{return JSON.parse(t)}catch(e){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e2){}return null}}
+function isQList(o){const qs=Array.isArray(o)?o:o&&o.questions;return Array.isArray(qs)&&qs.length&&qs.some(q=>q&&(q.question||q.prompt||q.q||q.parts))}
+const NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+function acceptList(ans){const a=String(ans).trim(),out=new Set([a]);const m=a.match(/^[−-]?\d+(\.\d+)?/);if(m){const n=m[0].replace("−","-");out.add(n);if(NUMW[+n])out.add(NUMW[+n])}
+  const w=a.split(/[\s.,:(]/)[0];if(w)out.add(w);if(/^t(rue)?$/i.test(w))["T","True"].forEach(x=>out.add(x));if(/^f(alse)?$/i.test(w))["F","False"].forEach(x=>out.add(x));return[...out].filter(x=>x&&x.length<60)}
+function pairsFrom(ans){const ps=String(ans).split(/;\s*|\.\s+(?=\S)|\n/).map(s=>s.trim().replace(/\.$/,"")).filter(Boolean).map(s=>{const m=s.match(/^(.+?)\s*(?:→|->|:)\s*(.+)$/);return m?[m[1].trim(),m[2].trim()]:null});
+  return ps.every(Boolean)&&ps.length>=2?ps:null}
+function idxOf(opts,c){const s=String(c).trim();let i=opts.findIndex(o=>String(o).trim()===s);if(i<0)i=opts.findIndex(o=>String(o).trim().startsWith(s));return i}
+function convertQList(o){const qs=Array.isArray(o)?o:o.questions;const topics=[],tmap={},out=[];
+  const topicId=n=>{n=String(n||"General").trim();if(!tmap[n]){tmap[n]="g"+fnv(n).slice(0,6);topics.push({id:tmap[n],name:n})}return tmap[n]};
+  const one=(base,p,id,topic)=>{if(!p.question&&(p.options||p.choices))p={...p,question:"Select every correct option."};const text=[base,p.part?`(${p.part}) ${p.question||""}`:(p.question||"")].filter(x=>x&&x.trim()).join("\n\n");
+    const ty=String(p.question_type||"").toLowerCase(),ans=p.answer??"",opts=p.options||p.choices;const q={id,topic,difficulty:p.marks>=5?"hard":"medium",q:text,explain:String(ans)};
+    if(opts&&Array.isArray(p.correct_options||p.correct)){const idx=(p.correct_options||p.correct).map(c=>typeof c==="number"?c:idxOf(opts,c)).filter(i=>i>=0);
+      if(idx.length===1&&!/all|every/.test(ty))return{...q,type:"mcq",choices:opts.map(String),answer:idx[0]};if(idx.length)return{...q,type:"multi",choices:opts.map(String),answer:idx}}
+    if(/true|false/.test(ty)&&/^(true|false|t|f)\b/i.test(String(ans).trim()))return{...q,type:"tf",answer:/^t/i.test(String(ans).trim())};
+    if(/match/.test(ty)){const pr=pairsFrom(ans);if(pr)return{...q,type:"match",pairs:pr}}
+    if(/short|fill|number|integer/.test(ty)&&String(ans).length<80)return{...q,type:"fill",accept:acceptList(ans)};
+    return{...q,type:"written",model:String(ans),explain:"",marks:p.marks}};
+  qs.forEach((x,i)=>{if(!x)return;const topic=topicId(x.topic||x.topic_name);const base=x.prompt||x.q||"";const qid="g"+fnv((x.id??i)+"|"+base).slice(0,8);
+    if(Array.isArray(x.parts)&&x.parts.length)x.parts.forEach((p,j)=>out.push(one(base,p,qid+"-"+(p.part||j),topic)));
+    else out.push(one("",{...x,question:x.question||base},qid,topic))});
+  return{topics,questions:out,title:o.pack_metadata?.title||o.title||""}}
+function qListDialog(o,cb){const conv=convertQList(o);const all=[];DATA.programs.forEach(p=>p.courses.forEach(c=>all.push([p,c])));
+  const guess=t=>{t=String(t).toLowerCase();let best=0,bi=0;all.forEach(([p,c],i)=>{const w=String(c.title).toLowerCase().split(/\W+/).filter(x=>x.length>3);const s=w.filter(x=>t.includes(x)).length/(w.length||1);if(s>best){best=s;bi=i}});return bi};
+  const gi=guess(conv.title);
+  openModal(`<h3>Add these questions to a course</h3><p class="small mute" style="margin:0">Found ${plural(conv.questions.length,"question")} in ${plural(conv.topics.length,"topic")}. Long answers become written questions marked against the model answer.</p>
+    <label class="field">Course<select id="qlC">${all.map(([p,c],i)=>`<option value="${i}"${i===gi?" selected":""}>${esc(cName(c))} · ${esc(p.name)}</option>`).join("")}</select></label>${mbtns("Add questions")}`);
+  $("mYes").onclick=()=>{const [,c]=all[+$("qlC").value];if(!c)return;const tmap={};
+    for(const t of conv.topics){const ex=c.topics.find(x=>x.name.toLowerCase()===t.name.toLowerCase());if(ex)tmap[t.id]=ex.id;else{c.topics.push(t);tmap[t.id]=t.id}}
+    let n=0,bad=0;for(const q0 of conv.questions){const r=cleanQ({...q0,topic:tmap[q0.topic]||q0.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);if(i>=0)c.questions[i]=q;else c.questions.push(q);n++}
+    c.version=(+c.version||0)+1;c.updated=today();persist();closeModal();
+    openModal(`<h3>Questions added</h3><p style="margin:0">${esc(cName(c))}: added or updated ${plural(n,"question")}${bad?`, skipped ${bad} that could not be read`:""}. Press <b>Publish to all students</b> to send them out.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);cb?cb():render()}}
+
 /* ---- 08-online.js ---- */
 /* ================= online: leaderboard (23), content updates, AI (34) ================= */
 const sb=()=>{const o=settings().online;return{url:String(o.url||"").replace(/\/+$/,""),key:o.key||""}};
@@ -2047,7 +2105,7 @@ const AI_PRESETS={github:{label:"GitHub Models (Android app only)",base:"https:/
 const aiConf=()=>KV.get("ai",{});
 const aiReady=()=>{const a=aiConf();return!!a.provider&&(a.provider==="local"||!!a.key)};
 const aiBackups=()=>KV.get("aiBk",[]);
-async function callAI(prompt){const list=[aiConf(),...aiBackups()].filter(x=>x&&x.provider);if(!list.length)throw new Error("Set up an AI provider first.");let last;
+async function callAI(prompt){const list=[aiConf(),...aiBackups()].filter(x=>x&&x.provider);if(!list.length){if(settings().aiProxy)return proxyAI([{role:"user",content:prompt}],false);throw new Error("Set up an AI provider first.")}let last;
   for(let i=0;i<list.length;i++){try{return await callOne(prompt,list[i])}catch(e){last=e;const m=String(e.message||e);
     const soft=/429|quota|rate.?limit|limit|exhaust|resource|overload|unavailable|503|502|500|timeout|network|fetch|capacity|too many/i.test(m);
     if(i<list.length-1&&soft){toast(`${AI_PRESETS[list[i].provider]?.label||list[i].provider} is busy or out of free use. Switching to ${AI_PRESETS[list[i+1].provider]?.label||list[i+1].provider}…`);continue}
