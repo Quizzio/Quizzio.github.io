@@ -455,6 +455,102 @@ body.dark .xb.xrep,html.dark .xb.xrep{background:#4a1f1f;color:#ffb4ab}
 .calc .ck.eq{grid-column:span 2;background:#e8a900;color:#1c1c1e;font-size:1.3rem}
 @media (prefers-color-scheme:dark){.calc .ck.fn{background:#2d2550;color:#c9bcff}.calc .ck.op{background:#3d3214;color:#ffd77a}.calc .ck.cl{background:#4a1f1f;color:#ffb4ab}.calc .cl-scr{background:#000}}
 .qbar .in>.btn:not(.ib){flex:1;min-width:0;font-size:.88rem;line-height:1.15;padding-left:8px;padding-right:8px}
+/* Learning games */
+.gm-banner{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 6px;padding:16px;border:0;border-radius:20px;color:#fff;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(120deg,#6d3cf0,#2f7cf6 60%,#12b5c9);box-shadow:0 8px 22px #4b5cf040}
+.gm-banner b{display:block;font-size:1.08rem}.gm-banner small{display:block;opacity:.9;font-size:.8rem;margin-top:2px}
+.gm-bi{font-size:30px;line-height:1}.gm-go{margin-left:auto;background:#fff;color:#3b2bb5;font-weight:800;border-radius:99px;padding:8px 16px}
+.gm-list{display:flex;flex-direction:column;gap:10px}
+.gm-card{display:flex;gap:14px;align-items:center;border:0;border-radius:18px;padding:16px;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.gm-card[disabled]{filter:grayscale(1);opacity:.55;cursor:default}
+.gm-card .gm-ic{font-size:30px}.gm-card b{display:block;font-size:1.05rem}.gm-card small{display:block;opacity:.92;font-size:.8rem;margin-top:3px}.gm-card em{display:inline-block;margin-top:6px;font-style:normal;font-weight:700;font-size:.75rem;background:#0003;border-radius:99px;padding:3px 9px}
+.gm-ov{position:fixed;inset:0;z-index:998;background:var(--bg);display:flex;flex-direction:column;animation:tIn .2s ease both}
+.gm-top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+.gm-x{border:0;background:var(--surface2,#eee);color:inherit;width:38px;height:38px;border-radius:19px;font-size:1rem;cursor:pointer}
+.gm-hud{margin-left:auto;display:flex;gap:10px;font-weight:800;font-size:.95rem}.gm-fire{color:#ff7a18}
+.gm-body{flex:1;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.gm-q{font-size:1.15rem;font-weight:700;line-height:1.4;margin-bottom:16px}
+.gm-claim{background:var(--surface2,#f2f2f7);border-radius:14px;padding:12px 14px;font-weight:700}.gm-claim small{display:block;font-weight:600;opacity:.6;font-size:.75rem;margin-bottom:4px}
+.gm-ch{display:flex;flex-direction:column;gap:10px}
+.gm-opt{border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;text-align:left;cursor:pointer;background:var(--surface2,#f2f2f7);color:inherit;transition:transform .1s}
+.gm-opt:active{transform:scale(.98)}.gm-opt.good{background:#16794f;color:#fff}.gm-opt.bad{background:#c62828;color:#fff;animation:gShake .3s}
+@keyframes gShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gm-tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gm-tf .gm-opt{text-align:center;font-size:1.15rem;padding:22px}
+.gm-t{background:#d3f9d8!important;color:#1b5e20!important}.gm-f{background:#ffe3e3!important;color:#b3261e!important}
+.gm-t.good,.gm-f.good{background:#16794f!important;color:#fff!important}.gm-t.bad,.gm-f.bad{background:#c62828!important;color:#fff!important}
+.gm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gm-card2{position:relative;border:0;border-radius:14px;min-height:96px;padding:8px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#6d3cf0,#2f7cf6);color:#fff;overflow:hidden}
+.gm-card2 .bk{font-size:1.8rem}.gm-card2 .fr{display:none}.gm-card2.up,.gm-card2.done{background:var(--surface2,#f2f2f7);color:inherit}
+.gm-card2.up .bk,.gm-card2.done .bk{display:none}.gm-card2.up .fr,.gm-card2.done .fr{display:block;line-height:1.25}
+.gm-card2 .fr.q{color:#5b3fd6}.gm-card2 .fr.a{color:#8a6100}
+.gm-card2.done{background:#d3f9d8;opacity:.75}.gm-card2.no{background:#ffe3e3;animation:gShake .3s}
+@media (prefers-color-scheme:dark){.gm-card2 .fr.q{color:#c9bcff}.gm-card2 .fr.a{color:#ffd77a}.gm-card2.done{background:#1e3b26}.gm-card2.no{background:#4a1f1f}.gm-t{background:#1e3b26!important;color:#9be3a9!important}.gm-f{background:#4a1f1f!important;color:#ffb4ab!important}}
+.gm-end{text-align:center;padding-top:20px}.gm-big{font-size:56px}.gm-score{font-size:2.6rem;font-weight:800;margin:6px 0}
+.gm-row{display:flex;gap:10px;justify-content:center;margin-top:18px}.gm-row .btn{width:auto;padding-left:24px;padding-right:24px}
+.gm-miss{text-align:left;margin-top:16px;background:var(--surface2,#f2f2f7);border-radius:14px;padding:10px 14px}.gm-miss summary{font-weight:700;cursor:pointer}
+.gm-mi{padding:10px 0;border-top:1px solid var(--line)}.gm-mi .ok{color:#16794f;font-weight:700;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.gm-opt.bad,.gm-card2.no{animation:none}}
+.gm-grid{grid-auto-rows:118px}.gm-card2{min-height:0;height:118px;font-size:.7rem;line-height:1.2}
+.gm-card2.up .fr,.gm-card2.done .fr{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;font-size:.7rem;line-height:1.22}
+/* ===== Tidy layout ===== */
+.lx-h{font-size:.78rem;font-weight:800;color:var(--mute,#8e8e93);margin:20px 4px 8px;letter-spacing:.2px}
+.lx-course{margin-top:12px}
+.lx-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lx-top .act.lx-quiz{margin:0;min-height:74px;border-radius:18px;display:flex;align-items:center;gap:10px;padding:14px}
+.lx-top .act.lx-quiz>svg:last-child{display:none}.lx-top .act.lx-quiz .grow{font-size:1rem;line-height:1.15}.lx-top .act.lx-quiz small{font-size:.72rem}
+.lx-games{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;padding:14px;min-height:74px;color:#fff;font:inherit;text-align:left;cursor:pointer;background:linear-gradient(120deg,#6d3cf0,#2f7cf6 60%,#12b5c9);box-shadow:0 6px 18px #4b5cf035}
+.lx-games b{display:block;font-size:1rem}.lx-games small{display:block;font-size:.72rem;opacity:.9;margin-top:2px}.lx-gi{font-size:26px;line-height:1}
+.lx-grid{display:grid;gap:8px}.lx-g2{grid-template-columns:1fr 1fr}.lx-g3{grid-template-columns:repeat(3,1fr)}
+.lx-grid .act{margin:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:16px;opacity:1!important;text-align:left}
+.lx-grid .act[disabled]{cursor:default}.lx-grid .act[disabled] .ico{opacity:.55}
+.lx-grid .act span:not(.ico){font-weight:700;font-size:.88rem;line-height:1.2}.lx-grid .act small{display:block;font-weight:500;font-size:.72rem;margin-top:2px}
+.lx-g3 .act span:not(.ico){font-size:.82rem}
+.lx-grid .act .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.lx-grid .c-blue .ico{background:#e3f2ff;color:#1d5fa8}.lx-grid .c-green .ico{background:#e6f7ec;color:#16794f}.lx-grid .c-gold .ico{background:#fff3d6;color:#8a6100}
+.lx-grid .act.c-ai{background:#efeaff}.lx-grid .c-ai .ico{background:#fff;color:#5b3fd6}
+@media (prefers-color-scheme:dark){.lx-grid .c-blue .ico{background:#16324d;color:#9ccaff}.lx-grid .c-green .ico{background:#173a26;color:#8fe0a9}.lx-grid .c-gold .ico{background:#3d3214;color:#ffd77a}.lx-grid .act.c-ai{background:#2d2550}.lx-grid .c-ai .ico{background:#3b3166;color:#c9bcff}}
+/* settings */
+.lx-set{margin-top:6px}
+.lx-grp{background:var(--surface,#f2f2f7);border-radius:18px;overflow:hidden}
+.lx-grp>.item,.lx-grp>label,.lx-grp>.field{margin:0!important;border-radius:0!important;background:transparent!important;border:0;border-top:1px solid var(--line,#e5e5ea)!important;box-shadow:none!important;width:100%}
+.lx-grp>:first-child{border-top:0!important}
+.lx-grp>.item{display:flex;align-items:center;gap:10px;padding:13px 14px}
+.lx-grp>label{display:block;padding:12px 14px}
+.lx-grp>.lx-size{padding:12px 14px}
+.lx-grp>label.lx-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-direction:row-reverse;font-weight:600}
+.lx-sw input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#ccc;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.lx-sw input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s;box-shadow:0 1px 3px #0003}
+.lx-sw input:checked{background:#34c759}.lx-sw input:checked::after{left:21px}
+.lx-badge{margin-left:auto;flex:none;background:#e8a900;color:#1c1c1e;font-weight:800;font-size:.72rem;border-radius:99px;padding:4px 9px}
+.lx-danger b{color:#c62828}
+.item.lx-prof{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:16px;border-radius:20px;background:linear-gradient(120deg,#1c1c1e,#3a3a3c)!important;color:#fff!important;border:0}
+.item.lx-prof .meta{color:#ffffffbb!important}.item.lx-prof b{color:#fff}
+.lx-av{flex:none;width:44px;height:44px;border-radius:22px;background:#e8a900;color:#1c1c1e;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.lx-top>*{grid-column:auto!important;width:auto!important;margin:0!important}.lx-top .act.lx-quiz .ico{flex:none}
+/* calculator number keys: always readable */
+.calc .ck{color:#1c1c1e}.calc .ck.n{background:#fff;color:#1c1c1e;box-shadow:inset 0 0 0 1px #d1d1d6}
+@media (prefers-color-scheme:dark){.calc .ck{color:#f5f5f7}.calc .ck.n{background:#3a3a3c;color:#fff;box-shadow:none}.calc .cl-mode{background:#2c2c2e;color:#c7c7cc}}
+/* Calculator docked at the bottom so the question stays visible */
+.calc-dock{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;display:flex;justify-content:center;pointer-events:none;animation:tIn .18s ease both}
+.calc-dock .calc{pointer-events:auto;width:min(100%,460px);background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:22px 22px 18px 18px;padding:10px 12px 12px;box-shadow:0 -10px 30px #0003;margin:0 6px}
+.calc-dock .cl-top{margin-bottom:6px;gap:8px}.calc-dock .cl-top b{font-size:.95rem}.calc-dock .cl-mode{margin-left:auto}
+.cl-x{border:0;background:var(--surface2,#eee);color:inherit;width:30px;height:30px;border-radius:15px;cursor:pointer}
+.calc-dock .cl-scr{padding:6px 12px;margin-bottom:6px;border-radius:12px}.calc-dock .cl-scr input{font-size:16px}.calc-dock .cl-out{font-size:22px;min-height:28px}
+.calc-dock .cl-keys{gap:5px}.calc-dock .ck{min-height:34px;border-radius:10px;font-size:.9rem}.calc-dock .ck.n{font-size:1rem}
+body.calc-on #app{padding-bottom:calc(520px + env(safe-area-inset-bottom))!important}
+/* Colourful topic rings: each row gets its own colour (works on older phones too) */
+.list>:nth-child(8n+1){--rc:#e8590c;--rt:#e8590c99;--rb:#e8590c33}.list>:nth-child(8n+2){--rc:#1c7ed6;--rt:#1c7ed699;--rb:#1c7ed633}.list>:nth-child(8n+3){--rc:#2f9e44;--rt:#2f9e4499;--rb:#2f9e4433}.list>:nth-child(8n+4){--rc:#ae3ec9;--rt:#ae3ec999;--rb:#ae3ec933}.list>:nth-child(8n+5){--rc:#f08c00;--rt:#f08c0099;--rb:#f08c0033}.list>:nth-child(8n+6){--rc:#0c8599;--rt:#0c859999;--rb:#0c859933}.list>:nth-child(8n+7){--rc:#e03131;--rt:#e0313199;--rb:#e0313133}.list>:nth-child(8n+8){--rc:#5f3dc4;--rt:#5f3dc499;--rb:#5f3dc433}
+@media (prefers-color-scheme:dark){.list>:nth-child(8n+1){--rc:#ff922b;--rt:#ff922b99;--rb:#ff922b33}.list>:nth-child(8n+2){--rc:#4dabf7;--rt:#4dabf799;--rb:#4dabf733}.list>:nth-child(8n+3){--rc:#51cf66;--rt:#51cf6699;--rb:#51cf6633}.list>:nth-child(8n+4){--rc:#da77f2;--rt:#da77f299;--rb:#da77f233}.list>:nth-child(8n+5){--rc:#fcc419;--rt:#fcc41999;--rb:#fcc41933}.list>:nth-child(8n+6){--rc:#3bc9db;--rt:#3bc9db99;--rb:#3bc9db33}.list>:nth-child(8n+7){--rc:#ff6b6b;--rt:#ff6b6b99;--rb:#ff6b6b33}.list>:nth-child(8n+8){--rc:#9775fa;--rt:#9775fa99;--rb:#9775fa33}}
+.list .ring{border-radius:50%;background:var(--rb,transparent)}
+.list .ring .tr{stroke:var(--rt,var(--surface2))}
+.list .ring .v{stroke:var(--rc,var(--green))}
+.list .ring b{color:var(--rc,inherit);font-size:.85rem}
+.list>.item{box-shadow:inset 4px 0 0 var(--rc,transparent)}
+.gm-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.gm-pk{border:2px solid transparent;border-radius:16px;padding:14px;background:var(--surface2,#f2f2f7);color:inherit;font:inherit;cursor:pointer}
+.gm-pk b{display:block;font-size:1.6rem}.gm-pk small{color:var(--mute,#8e8e93);font-weight:700}
+.gm-pk.on{border-color:#ff7a18;background:#fff1e6}@media (prefers-color-scheme:dark){.gm-pk.on{background:#3d2614}}
+.gm-tgt{height:10px;border-radius:5px;background:var(--surface2,#eee);overflow:hidden;margin:0 0 14px}.gm-tgt i{display:block;height:100%;background:linear-gradient(90deg,#ff7a18,#ffb800);transition:width .3s}
+.gm-sub{max-width:340px;margin:4px auto 0}
 </style>
 </head>
 <body>
@@ -1057,7 +1153,7 @@ function profileForm(p){const progs=DATA.programs;
   <div class="two-col"><label class="field">Matric / reg. number <span class="note">(optional)</span><input id="pfMat" value="${esc(p?.matric)}" autocapitalize="characters"></label>
   <label class="field">Department <span class="note">(optional)</span><input id="pfDept" value="${esc(p?.dept)}"></label></div>
   <div class="two-col"><label class="field">Program<select id="pfProg"><option value="">Not set</option>${progs.map(x=>`<option value="${esc(x.id)}" ${p?.program===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
-  <label class="field">Level<select id="pfLv">${LEVELS.map(l=>`<option ${p?.level===l?"selected":""}>${l}</option>`).join("")}</select></label></div>`}
+  <label class="field">Level<select id="pfLv">${LEVELS.map(l=>`<option value="${l}" ${p?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label></div>`}
 function readProfileForm(){const name=$("pfName").value.trim();if(!name)return null;return{name,matric:$("pfMat").value.trim(),dept:$("pfDept").value.trim(),program:$("pfProg").value,level:+$("pfLv").value}}
 function demoQuestions(){const out=[];for(const{c}of allCourses())for(const q of c.questions)if(q.type==="mcq"&&q.q.length<90&&q.choices.length===4&&q.choices.every(x=>x.length<34))out.push({...q,_c:c});
   const pick=shuffle(out).slice(0,6);if(pick.length)return pick;
@@ -1131,7 +1227,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   const myP=pr&&pr.program&&findP(pr.program),due=dueKeys().length,doneToday=U.daily.done[today()],streak=streakNow();
   let results="";
   if(q){const hits=[];for(const p of DATA.programs){
-      for(const c of p.courses){const ct=(c.code+" "+c.title).toLowerCase();if(ct.includes(q))hits.push(courseItem(c,`${c.level} Level, Semester ${c.semester}`));
+      for(const c of p.courses){const ct=(c.code+" "+c.title).toLowerCase();if(ct.includes(q))hits.push(courseItem(c,`Level ${c.level}, Semester ${c.semester}`));
         for(const t of c.topics)if(t.name.toLowerCase().includes(q))hits.push(`<button class="item" data-c="${esc(c.id)}" data-t="${esc(t.id)}">${codeBadge(c)}<span class="main"><b>${esc(t.name)}</b><span class="meta">Topic in ${esc(cName(c))}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`)}}
     results=hits.length?`<div class="list">${hits.slice(0,40).join("")}</div>`:`<div class="empty mt">No course or topic matches “${esc(st.q)}”. Try a course code like CSM 151.</div>`}
   $("app").innerHTML=`<div class="hero">${kente()}<div class="hero-in">
@@ -1143,9 +1239,9 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   ${hasTour()&&(window.__launch||1)<=3&&!window.__tourHide?`<div class="tourcard"><button class="tc-main" id="hTour"><span class="tc-pi">${ic("play",1)}</span><span class="grow"><b>New here? Watch the 3-minute tour</b><span>See how to practise, sit mock exams and track your CWA</span></span></button><button class="tc-x" id="hTourX" aria-label="Hide the tour card">✕</button></div>`:""}
   <div class="search">${ICON_SEARCH}<input id="srch" type="search" placeholder="Search courses and topics" value="${esc(st.q||"")}" aria-label="Search courses and topics"></div>
   ${q?results:`
-  ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">${pr.level} Level</button></div>
+  ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">Level ${pr.level}</button></div>
    <div class="list">${myP.courses.filter(c=>c.level===pr.level).sort((a,b)=>a.semester-b.semester||(a.code||a.title).localeCompare(b.code||b.title)).slice(0,6).map(c=>courseItem(c,`Semester ${c.semester}, ${plural(c.questions.length,"question")}`)).join("")}</div>`:""}
-  ${recent.length?`<div class="sec-h"><h3>Continue practising</h3></div><div class="list">${recent.map(([p,c])=>courseItem(c,`${c.level} Level, Semester ${c.semester}`)).join("")}</div>`:""}
+  ${recent.length?`<div class="sec-h"><h3>Continue practising</h3></div><div class="list">${recent.map(([p,c])=>courseItem(c,`Level ${c.level}, Semester ${c.semester}`)).join("")}</div>`:""}
   <div class="sec-h"><h3>Programs</h3></div>
   ${DATA.programs.length?`<div class="list">${DATA.programs.map(p=>{const n=p.courses.reduce((a,c)=>a+c.questions.length,0);
     return `<button class="item" data-p="${esc(p.id)}"><span class="badge-c" style="background:#17181c">${ic("book")}</span><span class="main"><b>${esc(p.name)}</b><span class="meta">${plural(p.courses.length,"course")}, ${plural(n,"question")}${p.sample?", sample content":""}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`}).join("")}</div>`
@@ -1383,13 +1479,13 @@ VIEWS.progress=st=>{setTitle("Progress");const pr=profile(),h=U.hist,acc=U.answe
   const weak=[];for(const{c}of allCourses())for(const s of topicStats(c))if(s.acc!=null&&s.n>=3)weak.push({c,...s});weak.sort((a,b)=>a.acc-b.acc);
   const weakIds=new Set(weak.slice(0,4).map(w=>w.c.id+w.t.id)),strong=weak.slice().reverse().filter(w=>w.acc>=60&&!weakIds.has(w.c.id+w.t.id)).slice(0,3),bl=badgeList().filter(b=>!b.course||U.badges[b.id]||U.hist.some(x=>(x.courses||[]).includes(b.id.slice(2))));
   const maxPt=Math.max(...settings().grading.map(x=>x.pt));
-  $("app").innerHTML=`<h1>${pr?esc(pr.name):"Progress"}</h1>${pr?`<div class="small mute">${[pr.matric,pr.dept,pr.level?pr.level+" Level":""].filter(Boolean).map(esc).join(" · ")}</div>`:""}
+  $("app").innerHTML=`<h1>${pr?esc(pr.name):"Progress"}</h1>${pr?`<div class="small mute">${[pr.matric,pr.dept,pr.level?"Level "+pr.level:""].filter(Boolean).map(esc).join(" · ")}</div>`:""}
   <div class="tiles"><div class="tile"><b>${U.answered}</b><span>questions answered</span></div><div class="tile"><b>${acc!=null?acc+"%":"–"}</b><span>overall accuracy</span></div>
    <div class="tile"><b>${streakNow()}</b><span>day streak (best ${U.daily.bestStreak||0})</span></div><div class="tile"><b>${dueKeys().length}</b><span>due for review</span></div></div>
   <h3 class="mt2" style="margin-bottom:8px">Score trend</h3>${lineChart(h.slice(0,20).reverse().map(x=>x.pct))}
   <h3 class="mt2" style="margin-bottom:8px">Semester summary</h3><p class="small mute" style="margin:4px 0 8px">An estimate from your best practice scores. It is not your official result.</p>
   <div class="two-col"><select id="gProg" aria-label="Program">${DATA.programs.map(p=>`<option value="${esc(p.id)}" ${p.id===sec.p?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
-   <div class="row" style="flex-wrap:nowrap"><select id="gLv" aria-label="Level">${LEVELS.map(l=>`<option ${l===sec.lv?"selected":""}>${l}</option>`).join("")}</select><select id="gSm" aria-label="Semester"><option value="1">Sem 1</option><option value="2" ${sec.sm===2?"selected":""}>Sem 2</option></select></div></div>
+   <div class="row" style="flex-wrap:nowrap"><select id="gLv" aria-label="Level">${LEVELS.map(l=>`<option value="${l}" ${l===sec.lv?"selected":""}>Level ${l}</option>`).join("")}</select><select id="gSm" aria-label="Semester"><option value="1">Sem 1</option><option value="2" ${sec.sm===2?"selected":""}>Sem 2</option></select></div></div>
   ${rows.length?`<div class="scroll mt"><table><thead><tr><th>Course</th><th class="n">Credit hours</th><th class="n">Best</th><th class="n">Grade</th><th class="n">${useCwa?"Weighted":"Points"}</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td>${esc(cName(r.c))}<div class="tiny mute">${esc(r.c.title)}</div></td><td class="n">${r.u?`<button class="linkish" data-setcr="${esc(r.c.id)}">${r.u}</button>`:`<button class="btn ghost sm" data-setcr="${esc(r.c.id)}">Set</button>`}</td><td class="n">${r.b!=null?r.b+"%":"–"}</td><td class="n"><b>${r.g?esc(r.g.g):"–"}</b></td><td class="n">${r.g&&r.u?(useCwa?r.b*r.u:r.g.pt*r.u):"–"}</td></tr>`).join("")}</tbody></table></div>
    ${noCred?`<div class="sec small" style="margin:8px 0">Credit hours are missing for ${plural(noCred,"course")} you have practised, so ${noCred>1?"they are":"it is"} left out of the estimate. Tap <b>Set</b> to add them.</div>`:""}
@@ -1421,7 +1517,7 @@ async function resultCard(rec,name){const sc=settings(),pr=profile(),W=1080,H=13
   let ss=32,sch=sc.school||"Exam practice";x.font=`${ss}px ${sans}`;while(x.measureText(sch).width>maxW&&ss>22){ss-=2;x.font=`${ss}px ${sans}`}x.globalAlpha=.75;x.fillText(sch,lx,ls.length>1?190:165);x.globalAlpha=1}
   x.fillStyle="#555";x.font=`36px ${sans}`;x.fillText("RESULT",80,300);
   x.fillStyle="#111";x.font=`700 60px ${serif}`;let y=380;for(const l of wrapLines(x,pr?pr.name:"Student",920).slice(0,2)){x.fillText(l,80,y);y+=70}
-  x.font=`34px ${sans}`;x.fillStyle="#555";const sub=[pr?.matric,pr?.dept,pr?.level?pr.level+" Level":""].filter(Boolean).join(" · ");if(sub){x.fillText(sub,80,y);y+=50}
+  x.font=`34px ${sans}`;x.fillStyle="#555";const sub=[pr?.matric,pr?.dept,pr?.level?"Level "+pr.level:""].filter(Boolean).join(" · ");if(sub){x.fillText(sub,80,y);y+=50}
   y+=20;x.fillStyle="#111";x.font=`600 40px ${sans}`;for(const l of wrapLines(x,name,920).slice(0,3)){x.fillText(l,80,y);y+=54}
   x.strokeStyle="#ddd";x.lineWidth=3;x.beginPath();x.moveTo(80,y+20);x.lineTo(1000,y+20);x.stroke();
   x.fillStyle=acc;{let ps=260;x.font=`700 ${ps}px ${serif}`;while(x.measureText(rec.pct+"%").width>620&&ps>150){ps-=10;x.font=`700 ${ps}px ${serif}`}x.fillText(rec.pct+"%",70,y+290)}
@@ -1515,7 +1611,7 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
 function courseForm(c,fn){openModal(`<h3>${c?"Edit course":"Add course"}</h3>
   <div class="two-col"><label class="field">Code<input id="cCode" placeholder="CSC 101" value="${esc(c?.code)}"></label><label class="field">Units<input id="cUnits" type="number" min="0" max="12" inputmode="numeric" value="${esc(c?.units??3)}"></label></div>
   <label class="field">Title<input id="cTitle" placeholder="Introduction to Computing" value="${esc(c?.title)}"></label>
-  <div class="two-col"><label class="field">Level<select id="cLv">${LEVELS.map(l=>`<option ${c?.level===l?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="two-col"><label class="field">Level<select id="cLv">${LEVELS.map(l=>`<option value="${l}" ${c?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label>
   <label class="field">Semester<select id="cSm"><option value="1">Semester 1</option><option value="2" ${c?.semester===2?"selected":""}>Semester 2</option></select></label></div>${mbtns()}`);
   $("mYes").onclick=()=>{const v={code:$("cCode").value.trim(),title:$("cTitle").value.trim(),units:clamp(+$("cUnits").value||0,0,12),level:+$("cLv").value,semester:+$("cSm").value};if(!v.title)return $("mMsg").textContent="Enter a title.";fn(v);closeModal()}}
 VIEWS.aProgram=st=>{if(needAdmin())return;const p=findP(st.p);if(!p)return back();setTitle(p.name);
@@ -2250,7 +2346,7 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
    <button class="item" id="sClr"><span class="main"><b>Reset my progress</b><span class="meta">Delete ${pr?esc(pr.name)+"'s":"your"} scores, history and review queue</span></span></button>
   </div>
   ${ADMIN?`<h3 class="mt2">Developer</h3><div class="list"><button class="item strong" id="sAdm"><span class="main"><b>Content editor</b><span class="meta">Programs, courses, questions, exports</span></span><span aria-hidden="true">›</span></button></div>`:""}
-  <p class="small mute mt2" style="text-align:center"><span id="ver" style="cursor:default;user-select:none">${esc(appName())} version ${APP_VERSION}</span>${s.school?"<br>"+esc(s.school):""}<br><span class="tiny">Maths by KaTeX · PDF reading by PDF.js · Zip by JSZip</span></p>`;
+  <p class="small mute mt2" style="text-align:center"><span id="ver" style="cursor:default;user-select:none">${esc(appName())} version ${verLabel()}</span><br>Created by <b>Christian Avaworgbe</b>${s.school?"<br>"+esc(s.school):""}<br><span class="tiny">Maths by KaTeX · PDF reading by PDF.js · Zip by JSZip</span></p>`;
   $("app").onclick=e=>{const t=e.target.closest("button,#ver");if(!t)return;const d=t.dataset;
     if(d.th!=null){PREFS.theme=d.th;savePrefs();applyPrefs();render()}
     else if(d.sz){PREFS.scale=+d.sz;savePrefs();applyPrefs();render()}
@@ -2425,16 +2521,19 @@ function calcOpen(){const K=[["deg","DEG","Switch between degrees and radians"],
   ["log(","log","Log base 10"],["ln(","ln","Natural log"],["π","π","Pi"],["e","e","Euler's number"],["%","%","Percent"],
   ["7","7"],["8","8"],["9","9"],["÷","÷","Divide"],["C","C","Clear all"],["4","4"],["5","5"],["6","6"],["×","×","Multiply"],["Ans","Ans","Last answer"],
   ["1","1"],["2","2"],["3","3"],["−","−","Subtract"],["+","+","Add"],["0","0"],[".",".","Decimal point"],["neg","±","Make negative"],["=","=","Equals"]];
-  openModal(`<div class="calc"><div class="cl-top"><h3 style="margin:0">Calculator</h3><span class="cl-mode" id="clMode">${CALC.deg?"Degrees":"Radians"}</span></div>
+  const old=document.getElementById("calcDock");if(old){old.remove();document.body.classList.remove("calc-on");return}
+  const dock=document.createElement("div");dock.id="calcDock";dock.className="calc-dock";document.body.appendChild(dock);document.body.classList.add("calc-on");
+  const shut=()=>{dock.remove();document.body.classList.remove("calc-on");clearInterval(watch)};const watch=setInterval(()=>{if(!document.getElementById("calcB"))shut()},500);
+  dock.innerHTML=(`<div class="calc"><div class="cl-top"><b>Calculator</b><span class="cl-mode" id="clMode">${CALC.deg?"Degrees":"Radians"}</span><button class="cl-x" id="clX" aria-label="Close calculator">✕</button></div>
     <div class="cl-scr"><input id="clI" autocomplete="off" spellcheck="false" aria-label="Sum to work out" placeholder="0"><div id="clO" class="cl-out" aria-live="polite">&nbsp;</div></div>
     <div class="cl-keys">${K.map(([v,l,t])=>`<button type="button" class="ck${/^[0-9.]$/.test(v)?" n":v==="="?" eq":v==="C"||v==="bk"?" cl":/^[÷×−+^]|\^2/.test(v)?" op":" fn"}" data-k="${esc(v)}" ${t?`title="${esc(t)}" aria-label="${esc(t)}"`:""}>${l}</button>`).join("")}</div>
-    <div class="row end" style="margin-top:12px"><button class="btn ghost" data-close>Close</button></div></div>`);
+    </div>`);$("clX").onclick=shut;
   const I=$("clI"),O=$("clO");let done=false;
   const show=()=>{const t=I.value.trim();if(!t){O.innerHTML="&nbsp;";return}try{O.textContent="= "+calcFmt(calcEval(t))}catch(e){O.textContent="…"}};
   const ins=v=>{const p=I.selectionStart??I.value.length,q=I.selectionEnd??p;if(done&&/^[0-9.(√πe]|^sin|^cos|^tan|^log|^ln/.test(v)){I.value="";done=false}else done=false;
     const a=I.value.slice(0,Math.min(p,I.value.length)),b=I.value.slice(Math.min(q,I.value.length));I.value=a+v+b;const c=a.length+v.length;I.setSelectionRange(c,c);show()};
   const eq=()=>{try{const r=calcEval(I.value||"0");if(!Number.isFinite(r))throw 0;CALC.ans=r;I.value=calcFmt(r);O.textContent="Ans = "+calcFmt(r);done=true}catch(e){O.textContent="Can't work that out. Check the brackets and signs."}};
-  document.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const v=b.dataset.k;
+  dock.querySelectorAll(".ck").forEach(b=>b.onclick=()=>{const v=b.dataset.k;
     if(v==="=")return eq();if(v==="C"){I.value="";done=false;return show()}if(v==="bk"){I.value=I.value.slice(0,-1);done=false;return show()}
     if(v==="deg"){CALC.deg=!CALC.deg;$("clMode").textContent=CALC.deg?"Degrees":"Radians";return show()}
     if(v==="neg"){I.value=I.value?`−(${I.value})`:"−";done=false;return show()}
@@ -2519,7 +2618,7 @@ const _vCourse=VIEWS.course;VIEWS.course=st=>{_vCourse(st);const[p,c]=courseById
    <button class="act" data-xf="sheet" data-c="${esc(c.id)}"><span class="ico">${ic("notes")}</span><span>Revision sheet<small>All topic notes, printable</small></span></button>
    <button class="act" data-xf="photo" data-c="${esc(c.id)}"><span class="ico">${ic("file")}</span><span>Photo a question<small>Online: AI solves it</small></span></button>`)};
 const _vProg=VIEWS.progress;VIEWS.progress=st=>{_vProg(st);$("app").insertAdjacentHTML("beforeend",`<button class="btn ghost wide mt" data-xf="report">Print or save my progress report (PDF)</button>`)};
-const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">Get the newest questions and app version</span></span></button><button class="item" data-xf="news"><span class="main"><b>What&#39;s new</b><span class="meta">See the latest features added to the app</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
+const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">You have version ${verLabel()}. Tap to get the newest questions and features.</span></span></button><button class="item" data-xf="news"><span class="main"><b>What&#39;s new</b><span class="meta">See the latest features added to the app</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
 const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
    <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
    <h3 class="mt2">Student AI server</h3><p class="small mute">Paste your Cloudflare Worker link so every student can make AI questions. Your AI keys stay on Cloudflare, not in the app.</p>
@@ -2581,11 +2680,11 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)retu
     if(!j.v||j.v===APP_VER||(!webApp()&&KV.get("andVer","")===j.v&&!j.apk))return;try{if(sessionStorage.getItem("qzLater")===j.v)return}catch(e){}
     if(!$("modal").classList.contains("hide")||document.getElementById("calcB"))return;
     const apk=!webApp()&&j.apk?new URL(j.apk,"https://quizzio.github.io/").href:"";
-    verAsked=true;openModal(`<h3>A new version of Quizzio is ready</h3><p class="small mute" style="margin:0">${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
+    verAsked=true;openModal(`<h3>Quizzio ${verLabel(j.v)} is ready</h3><p class="small mute" style="margin:0">You have version ${verLabel()}. ${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
       <div class="row end"><button class="btn ghost" id="vLater">Later</button><button class="btn" id="vNow">Update now</button></div>`);
     $("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
     $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
-setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in this update")}verCheck()},2500);
+setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in Quizzio "+verLabel())}verCheck()},2500);
 setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
@@ -2622,6 +2721,139 @@ async function statsShow(){const s=settings();if(!s.aiProxy)return toast("Add th
       ${(j.days||[]).length?`<p class="small mute" style="margin:10px 0 4px">New users per day (last 14 days)</p>${j.days.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem"><span style="width:44px">${esc(x.d.slice(5))}</span><span style="height:10px;border-radius:5px;background:var(--accent,#e8a900);width:${Math.max(4,90*x.n/mx)}%"></span><span>${x.n}</span></div>`).join("")}`:""}
       <p class="small mute" style="margin-top:10px">Counts phones that opened Quizzio online. Each phone counts once, however often it is used.</p>`}
   catch(e){box.innerHTML=`<p class="small" style="color:#e0304b">Couldn't load: ${esc(e.message)}</p>`}}
+
+/* Friendly version number: 2.<GitHub build number>, e.g. 2.57 */
+function verLabel(v){try{v=v||APP_VER}catch(e){v=""}const m=/^r(\d+)/.exec(v||"");return m?String(APP_VERSION).split(".")[0]+"."+m[1]:String(APP_VERSION)}
+
+/* ---- 12-games.js ---- */
+/* ================= Learning games (offline, built from each course's questions) ================= */
+const GAMES=[
+  {id:"speed",name:"Speed Round",icon:"⚡",desc:"Pick a target score and reach it within 60 seconds. Streaks multiply your points.",color:"linear-gradient(120deg,#ff7a18,#ffb800)"},
+  {id:"tf",name:"True or False Blitz",icon:"✅",desc:"Is the statement right? Three wrong answers and you're out.",color:"linear-gradient(120deg,#12b886,#2f9e44)"},
+  {id:"match",name:"Memory Match",icon:"🧠",desc:"Flip cards to match each question with its answer in as few moves as you can.",color:"linear-gradient(120deg,#6d3cf0,#2f7cf6)"}];
+const gShuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gBestKey=(c,g)=>"gBest:"+c.id+":"+g;
+const gPlain=t=>String(t??"").replace(/\$([^$]*)\$/g,"$1").replace(/[*_`#]/g,"").trim();
+function gPools(c){const qs=(c.questions||[]).filter(q=>q&&q.q);
+  const mcq=qs.filter(q=>(q.type==="mcq"&&Array.isArray(q.choices)&&q.choices.length>=2&&q.choices[q.answer]!=null)||q.type==="tf");
+  const tf=[];qs.forEach(q=>{if(q.type==="tf")tf.push({q:q.q,ok:!!q.answer,src:q});
+    else if(q.type==="mcq"&&q.choices&&q.choices.length>1&&q.choices[q.answer]!=null&&!/all of the above|none of the above|both/i.test(q.choices.join(" "))){
+      const right=Math.random()<.5,wrong=q.choices.filter((_,i)=>i!==q.answer),shown=right?q.choices[q.answer]:wrong[Math.floor(Math.random()*wrong.length)];
+      if(String(shown).length<=90)tf.push({q:q.q,claim:shown,ok:right,src:q})}});
+  const pairs=[];qs.forEach(q=>{if(q.type==="match"&&Array.isArray(q.pairs))q.pairs.forEach(p=>{if(p&&String(p[0]).length<=60&&String(p[1]).length<=70)pairs.push([p[0],p[1]])});
+    else if(q.type==="mcq"&&gPlain(q.q).length<=80&&q.choices&&String(q.choices[q.answer]??"").length<=50)pairs.push([q.q,q.choices[q.answer]])});
+  return{mcq,tf,pairs}}
+function gamesOpen(cid){const[,c]=courseById(cid);if(!c)return;const P=gPools(c);const ok={speed:P.mcq.length>=5,tf:P.tf.length>=5,match:P.pairs.length>=6};
+  openModal(`<h3>Learning games · ${esc(c.code||c.title)}</h3><p class="small mute" style="margin:0 0 10px">Built from this course's questions. They work offline.</p>
+    <div class="gm-list">${GAMES.map(g=>{const b=+KV.get(gBestKey(c,g.id),0);return`<button class="gm-card" data-gm="${g.id}" data-c="${esc(c.id)}" ${ok[g.id]?"":"disabled"} style="background:${g.color}">
+      <span class="gm-ic">${g.icon}</span><span class="gm-tx"><b>${g.name}</b><small>${ok[g.id]?g.desc:"Not enough questions in this course for this game yet."}</small>${b?`<em>Best: ${g.id==="match"?b+" moves":b+" points"}</em>`:""}</span></button>`}).join("")}</div>
+    <div class="row end" style="margin-top:12px"><button class="btn ghost" data-close>Close</button></div>`)}
+function gStage(title,c){const ov=document.createElement("div");ov.className="gm-ov";
+  ov.innerHTML=`<div class="gm-top"><button class="gm-x" aria-label="Close game">✕</button><b>${esc(title)}</b><span class="gm-hud" id="gHud"></span></div><div class="gm-body" id="gBody"></div>`;
+  document.body.appendChild(ov);const prev=window.appBack;let onClose=null;
+  const close=()=>{onClose&&onClose();ov.remove();window.appBack=prev};window.appBack=()=>{close();return true};ov.querySelector(".gm-x").onclick=close;
+  return{ov,body:ov.querySelector("#gBody"),hud:t=>ov.querySelector("#gHud").innerHTML=t,close,set onClose(f){onClose=f}}}
+function gEnd(st,c,g,score,lines,again,better,head){const key=gBestKey(c,g.id),old=+KV.get(key,0),isBest=!old||better(score,old);if(isBest)KV.set(key,score);
+  st.body.innerHTML=`<div class="gm-end"><div class="gm-big">${head?head.icon:g.icon}</div><h2>${head?head.title:isBest?"New best!":"Game over"}</h2>${head&&head.sub?`<p class="gm-sub">${head.sub}</p>`:""}<div class="gm-score">${score}${g.id==="match"?" moves":" points"}</div>
+    <p class="mute">${isBest?"":"Best: "+old+(g.id==="match"?" moves":" points")}</p>${lines}
+    <div class="gm-row"><button class="btn" id="gAgain">Play again</button><button class="btn ghost" id="gDone">Close</button></div></div>`;
+  st.hud("");$("gAgain").onclick=()=>{st.close();again()};$("gDone").onclick=st.close}
+function gMissList(miss){return miss.length?`<details class="gm-miss"><summary>Review ${plural(miss.length,"answer")} you missed</summary>${miss.slice(0,12).map(m=>`<div class="gm-mi"><div>${rich(m.q)}</div><div class="ok">✓ ${rich(m.a)}</div></div>`).join("")}</details>`:""}
+
+/* ⚡ Speed Round: pick a target, reach it before the time runs out */
+const SPEED_T=[50,100,150,200];
+function gSpeed(c,target){const g=GAMES[0];if(!target)return gSpeedPick(c);const pool=gShuf(gPools(c).mcq),st=gStage(g.name,c);let i=0,score=0,streak=0,right=0,done=0,t=60,miss=[],lock=false,over=false;
+  const tick=setInterval(()=>{t--;hud();if(t<=0)end(false)},1000);st.onClose=()=>clearInterval(tick);
+  const hud=()=>st.hud(`<span>⏱ ${t}s</span><span>★ ${score}/${target}</span>${streak>=3?`<span class="gm-fire">🔥×${streak>=6?3:2}</span>`:""}`);
+  const bar=()=>`<div class="gm-tgt"><i style="width:${Math.min(100,score/target*100)}%"></i></div>`;
+  const end=win=>{if(over)return;over=true;clearInterval(tick);const left=t;
+    gEnd(st,c,g,score,`<p>${right} of ${done} right${win?` · ${left}s to spare`:""}</p>${gMissList(miss)}`,()=>gSpeed(c,target),(a,b)=>a>b,
+      win?{icon:"🏆",title:"Target reached!",sub:`You passed ${target} points with ${left} seconds left.`}:{icon:"⌛",title:"Time's up. You failed.",sub:`You needed ${target} points but scored ${score}. Try again or pick a lower target.`})};
+  const show=()=>{if(over)return;if(i>=pool.length){i=0;pool.sort(()=>Math.random()-.5)}const q=pool[i++];const ch=q.type==="tf"?["True","False"]:q.choices,ans=q.type==="tf"?(q.answer?0:1):q.answer;lock=false;
+    st.body.innerHTML=`${bar()}<div class="gm-q">${rich(q.q)}</div><div class="gm-ch">${ch.map((x,k)=>`<button class="gm-opt" data-k="${k}">${rich(x)}</button>`).join("")}</div>`;
+    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock||over)return;lock=true;done++;const k=+b.dataset.k,good=k===ans;
+      b.classList.add(good?"good":"bad");if(!good){st.body.querySelector(`.gm-opt[data-k="${ans}"]`)?.classList.add("good");miss.push({q:q.q,a:ch[ans]})}
+      if(good){right++;streak++;score+=10*(streak>=6?3:streak>=3?2:1)}else streak=0;hud();const tg=st.body.querySelector(".gm-tgt i");if(tg)tg.style.width=Math.min(100,score/target*100)+"%";
+      if(score>=target)return setTimeout(()=>end(true),400);setTimeout(show,good?350:900)})};
+  hud();show()}
+function gSpeedPick(c){const g=GAMES[0],st=gStage(g.name,c);const last=+KV.get("gTarget:"+c.id,100);st.hud("");
+  st.body.innerHTML=`<div class="gm-end" style="padding-top:6px"><div class="gm-big">🎯</div><h2>Choose your target</h2><p class="mute">Reach it within 60 seconds to win. If time runs out first, you fail.<br>Right answers give 10 points, more on a streak.</p>
+    <div class="gm-pick">${SPEED_T.map(v=>`<button class="gm-pk${v===last?" on":""}" data-v="${v}"><b>${v}</b><small>${v<=50?"Easy":v<=100?"Medium":v<=150?"Hard":"Expert"}</small></button>`).join("")}</div>
+    <div class="gm-row"><button class="btn" id="gStart">Start</button></div></div>`;
+  let pick=last;st.body.querySelectorAll(".gm-pk").forEach(b=>b.onclick=()=>{pick=+b.dataset.v;st.body.querySelectorAll(".gm-pk").forEach(x=>x.classList.toggle("on",x===b))});
+  $("gStart").onclick=()=>{KV.set("gTarget:"+c.id,pick);st.close();gSpeed(c,pick)}}
+
+/* ✅ True or False Blitz */
+function gTF(c){const g=GAMES[1],pool=gShuf(gPools(c).tf),st=gStage(g.name,c);let i=0,score=0,lives=3,streak=0,miss=[],lock=false;
+  const hud=()=>st.hud(`<span>${"❤️".repeat(lives)}${"🤍".repeat(3-lives)}</span><span>★ ${score}</span>${streak>=3?`<span class="gm-fire">🔥${streak}</span>`:""}`);
+  const end=()=>gEnd(st,c,g,score,`<p>Longest run of right answers this game: ${best}</p>${gMissList(miss)}`,()=>gTF(c),(a,b)=>a>b);let best=0;
+  const show=()=>{if(i>=pool.length||lives<=0)return end();const s=pool[i++];lock=false;
+    st.body.innerHTML=`<div class="gm-q">${rich(s.q)}</div>${s.claim!=null?`<div class="gm-claim"><small>Answer given</small>${rich(s.claim)}</div>`:""}<p class="mute" style="text-align:center;margin:6px 0 14px">Is this right?</p>
+      <div class="gm-tf"><button class="gm-opt gm-t" data-v="1">✓ True</button><button class="gm-opt gm-f" data-v="0">✗ False</button></div>`;
+    st.body.querySelectorAll(".gm-opt").forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const good=(b.dataset.v==="1")===s.ok;b.classList.add(good?"good":"bad");
+      if(good){streak++;best=Math.max(best,streak);score+=10+Math.min(streak,10)}else{streak=0;lives--;miss.push({q:s.q+(s.claim!=null?"\n\nAnswer given: "+s.claim:""),a:s.ok?"True":"False — the right answer is "+answerText(s.src)})}
+      hud();setTimeout(show,good?350:1000)})};
+  hud();show()}
+
+/* 🧠 Memory Match */
+function gMatch(c){const g=GAMES[2],st=gStage(g.name,c);const seen=new Set(),pairs=[];for(const p of gShuf(gPools(c).pairs)){const k=gPlain(p[0]);if(seen.has(k)||seen.has("a:"+gPlain(p[1])))continue;seen.add(k);seen.add("a:"+gPlain(p[1]));pairs.push(p);if(pairs.length===6)break}
+  const cards=gShuf(pairs.flatMap((p,i)=>[{i,t:p[0],side:"q"},{i,t:p[1],side:"a"}]));let open=[],moves=0,found=0,lock=false;const t0=Date.now();
+  const hud=()=>st.hud(`<span>Moves ${moves}</span><span>Pairs ${found}/6</span>`);
+  st.body.innerHTML=`<p class="mute" style="text-align:center;margin:0 0 10px">Tap two cards. Match each question (purple) with its answer (gold).</p><div class="gm-grid">${cards.map((x,k)=>`<button class="gm-card2" data-k="${k}"><span class="bk">?</span><span class="fr ${x.side}">${rich(x.t)}</span></button>`).join("")}</div>`;
+  st.body.querySelectorAll(".gm-card2").forEach(b=>b.onclick=()=>{if(lock||b.classList.contains("up")||b.classList.contains("done"))return;b.classList.add("up");open.push(b);
+    if(open.length<2)return;moves++;hud();const[a,b2]=open,ca=cards[+a.dataset.k],cb=cards[+b2.dataset.k];
+    if(ca.i===cb.i&&ca.side!==cb.side){a.classList.add("done");b2.classList.add("done");open=[];found++;hud();
+      if(found===6)setTimeout(()=>gEnd(st,c,g,moves,`<p>Finished in ${Math.round((Date.now()-t0)/1000)} seconds</p>`,()=>gMatch(c),(x,y)=>x<y),600)}
+    else{lock=true;a.classList.add("no");b2.classList.add("no");setTimeout(()=>{a.classList.remove("up","no");b2.classList.remove("up","no");open=[];lock=false},900)}});
+  hud()}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gm]");if(b){e.preventDefault();const id=b.dataset.gm,cid=b.dataset.c;const[,c]=courseById(cid);if(!c)return;closeModal();
+    ({speed:gSpeed,tf:gTF,match:gMatch})[id](c);return}
+  const h=e.target.closest("[data-games]");if(h){e.preventDefault();gamesOpen(h.dataset.games)}});
+const _vCourseG=VIEWS.course;VIEWS.course=st=>{_vCourseG(st);const[,c]=courseById(st.c);if(!c)return;const a=$("app").querySelector(".actions");if(!a)return;
+  a.insertAdjacentHTML("beforebegin",`<button class="gm-banner" data-games="${esc(c.id)}"><span class="gm-bi">🎮</span><span><b>Learning games</b><small>Speed Round · True or False Blitz · Memory Match</small></span><span class="gm-go">Play</span></button>`)};
+
+/* ---- 13-layout.js ---- */
+/* ================= Tidy layout: groups the course page and Settings into clear sections ================= */
+const lxH=t=>{const d=document.createElement("div");d.className="lx-h";d.textContent=t;return d};
+const lxGrid=(n,items,cls)=>{const g=document.createElement("div");g.className="lx-grid lx-g"+n;items.forEach(b=>{if(cls)b.classList.add(cls);g.appendChild(b)});return g};
+
+const _vCourseL=VIEWS.course;VIEWS.course=st=>{_vCourseL(st);const app=$("app"),acts=app.querySelector(".actions");if(!acts)return;
+  const q=s=>acts.querySelector(s),take=s=>{const b=q(s);return b&&b.parentNode?b:null};
+  const prim=take(".act.primary"),ban=app.querySelector(".gm-banner");
+  const wrap=document.createElement("div");wrap.className="lx-course";
+  /* two main buttons */
+  const top=document.createElement("div");top.className="lx-top";
+  if(prim){prim.classList.add("lx-quiz");const g=prim.querySelector(".grow");if(g&&g.firstChild&&g.firstChild.nodeType===3)g.firstChild.textContent="Start quiz";top.appendChild(prim)}
+  if(ban){ban.className="lx-games";ban.innerHTML=`<span class="lx-gi">🎮</span><span><b>Play games</b><small>3 learning games</small></span>`;top.appendChild(ban)}
+  wrap.appendChild(top);
+  const groups=[["Practise",3,['[data-go="flash"]','[data-go="weak"]','[data-go="starred"]'],"c-blue"],
+    ["Review and fix",2,['[data-go="review"]','[data-xf="mist"]'],"c-green"],
+    ["Plan your exam",2,['[data-xf="exam"]','[data-xf="sheet"]'],"c-gold"],
+    ["AI tools · online",2,['[data-go="ai"]','[data-xf="photo"]'],"c-ai"]];
+  for(const[t,n,sels,cls]of groups){const items=sels.map(take).filter(Boolean);if(!items.length)continue;wrap.appendChild(lxH(t));wrap.appendChild(lxGrid(items.length===3?3:2,items,cls))}
+  const rest=[...acts.querySelectorAll(".act")];if(rest.length){wrap.appendChild(lxH("More"));wrap.appendChild(lxGrid(2,rest,"c-blue"))}
+  acts.replaceWith(wrap)};
+
+const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if(!app.querySelector("#sProf"))return;
+  const byId=id=>app.querySelector("#"+id),byXf=k=>app.querySelector(`[data-xf="${k}"]`);
+  const h1=app.querySelector("h1");const box=document.createElement("div");box.className="lx-set";
+  const group=(title,nodes)=>{nodes=nodes.filter(Boolean);if(!nodes.length)return;box.appendChild(lxH(title));const g=document.createElement("div");g.className="lx-grp";nodes.forEach(n=>g.appendChild(n));box.appendChild(g)};
+  const prof=byId("sProf");if(prof){prof.classList.add("lx-prof");const nm=prof.querySelector("b")?.textContent||"";prof.insertAdjacentHTML("afterbegin",`<span class="lx-av">${esc((nm[0]||"?").toUpperCase())}</span>`);box.appendChild(prof)}
+  const upd=byXf("upd");if(upd){const m=upd.querySelector(".meta");if(m)m.textContent="Get the newest questions and features";upd.insertAdjacentHTML("beforeend",`<span class="lx-badge">v${esc(verLabel())}</span>`)}
+  const tour=byId("sTour");if(tour){const b=tour.querySelector("b");if(b)b.textContent="Watch the tour"}
+  group("App",[upd,byXf("news"),tour]);
+  const song=app.querySelector("#bgSel")?.closest("label");
+  const size=app.querySelector(".field .seg")?.closest(".field");const checks=[...app.querySelectorAll("label.chk")];
+  checks.forEach(l=>l.classList.add("lx-sw"));
+  const sizeRow=size?(()=>{size.classList.remove("mt");size.classList.add("lx-size");return size})():null;
+  group("Sound and look",[song,sizeRow,...checks]);
+  group("Your data",[byId("sBack"),byId("sRest"),byId("sUpd"),byId("sClr")]);
+  const adm=byId("sAdm");group("Help",[byXf("fb"),adm]);
+  if(byId("sClr"))byId("sClr").classList.add("lx-danger");
+  /* remove the now-empty old headings and lists */
+  [...app.children].forEach(el=>{if(el===h1||el.id==="ver"||el.querySelector?.("#ver"))return;if(el.matches("h3,p.small.mute:not(.mt2)")||((el.classList.contains("list")||el.classList.contains("stack"))&&!el.querySelector("button,label,input,select")))el.remove()});
+  h1.after(box)};
 
 })();</script>
 </body>
