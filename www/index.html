@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: mediastream:; connect-src 'self' https: data: blob:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -551,6 +553,44 @@ body.calc-on #app{padding-bottom:calc(520px + env(safe-area-inset-bottom))!impor
 .gm-pk.on{border-color:#ff7a18;background:#fff1e6}@media (prefers-color-scheme:dark){.gm-pk.on{background:#3d2614}}
 .gm-tgt{height:10px;border-radius:5px;background:var(--surface2,#eee);overflow:hidden;margin:0 0 14px}.gm-tgt i{display:block;height:100%;background:linear-gradient(90deg,#ff7a18,#ffb800);transition:width .3s}
 .gm-sub{max-width:340px;margin:4px auto 0}
+.item.lx-acct{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:18px;background:linear-gradient(120deg,#e7f0ff,#efeaff)!important;border:0}
+.lx-ai{flex:none;width:40px;height:40px;border-radius:20px;background:#2f7cf6;color:#fff;display:grid;place-items:center;font-size:1.2rem}
+@media (prefers-color-scheme:dark){.item.lx-acct{background:linear-gradient(120deg,#16324d,#2d2550)!important}}
+.ac-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;font-weight:800;letter-spacing:2px;text-align:center;background:var(--surface2,#f2f2f7);border:2px dashed #e8a900;border-radius:14px;padding:14px;margin:12px 0;user-select:all}
+/* ===== AI explanation ===== */
+.ai-box{background:var(--surface2,#f2f2f7);border-radius:18px;padding:14px;margin-top:10px}
+.ai-title{font-weight:800;margin-bottom:8px}.ai-wait{opacity:.7}
+.ai-out p{margin:6px 0;line-height:1.5}.ai-out ul,.ai-out ol{margin:6px 0;padding-left:22px}.ai-out li{margin:3px 0;line-height:1.45}.ai-h{font-weight:800;margin:10px 0 4px}
+.ai-sec{border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--bg,#fff);border-left:5px solid #8e8e93}
+.ai-st{font-size:.78rem;font-weight:800;text-transform:none;letter-spacing:.2px;margin-bottom:4px}
+.ai-ok{border-left-color:#16794f;background:#e9f7ee}.ai-ok .ai-st,.ai-ok p,.ai-ok li{color:#0f5c3a}
+.ai-bad{border-left-color:#c62828;background:#fdecec}.ai-bad .ai-st,.ai-bad p,.ai-bad li{color:#a31515}
+.ai-ex{border-left-color:#1c7ed6}.ai-ex .ai-st{color:#1c7ed6}.ai-tip{border-left-color:#7048e8}.ai-tip .ai-st{color:#7048e8}.ai-hid{border-left-color:#e8a900}.ai-hid .ai-st{color:#9a6b00}.ai-why .ai-st{color:#555}
+@media (prefers-color-scheme:dark){.ai-sec{background:#1c1c1e}.ai-ok{background:#0f2d1d}.ai-ok .ai-st,.ai-ok p,.ai-ok li{color:#8fe0a9}.ai-bad{background:#3a1616}.ai-bad .ai-st,.ai-bad p,.ai-bad li{color:#ff9b9b}.ai-ex .ai-st{color:#74c0fc}.ai-tip .ai-st{color:#b197fc}.ai-hid .ai-st{color:#ffd43b}.ai-why .ai-st{color:#aaa}}
+.ai-q{margin:12px 0 4px auto;max-width:85%;background:#2f7cf6;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;width:fit-content}
+.ai-a{margin:4px 0}.ai-ask{display:flex;gap:8px;margin-top:12px}.ai-ask input{flex:1;min-width:0}.ai-ask .btn{width:auto;flex:none;padding-left:16px;padding-right:16px}
+/* camera */
+.cam{background:#000;border-radius:14px;overflow:hidden;margin-top:8px}.cam video{width:100%;display:block;max-height:55vh;object-fit:cover}
+/* no copying in quizzes */
+body.no-copy #app,body.no-copy .calc-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user-select:text}
+/* drag and drop */
+.ord.dnd{cursor:grab;touch-action:none}.dnd-src{opacity:.35}.dnd-over{outline:3px dashed #2f7cf6;outline-offset:2px}
+.dnd-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 10px 30px #0004;border-radius:14px;background:var(--bg,#fff)}
+.dnd-bank{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;padding:10px;border-radius:14px;background:var(--surface2,#f2f2f7)}
+.dnd-chip{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:.9rem;background:#fff3d6;color:#5a4100;cursor:grab;touch-action:none}
+.dnd-chip.used{opacity:.4}.dnd-chip.on{outline:3px solid #e8a900}.dnd-ghost.chip{padding:8px 14px;background:#ffd23f;color:#2b2100;font-weight:700}
+.mrow.dnd-drop{cursor:pointer}
+@media (prefers-color-scheme:dark){.dnd-chip{background:#3d3214;color:#ffd77a}}
+/* topics picker, AI bank */
+.pt-list{max-height:50vh;overflow:auto;border-radius:14px;background:var(--surface2,#f2f2f7)}
+.pt-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line,#e5e5ea);cursor:pointer}.pt-row:first-child{border-top:0}.pt-row span{flex:1}.pt-row small{color:var(--mute,#8e8e93);font-weight:700}
+.pt-row input{width:20px;height:20px;flex:none}
+.ab-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.ab-row{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:14px;padding:14px;background:var(--surface2,#f2f2f7);font:inherit;color:inherit;cursor:pointer}.ab-row[disabled]{opacity:.5}
+.tag.tag-ai{background:#efeaff;color:#5b3fd6}.tag.tag-web{background:#e3f2ff;color:#1d5fa8}
+@media (prefers-color-scheme:dark){.tag.tag-ai{background:#2d2550;color:#c9bcff}.tag.tag-web{background:#16324d;color:#9ccaff}}
+.pm-bar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--bg,#fff);border:1px solid var(--line,#ddd);box-shadow:0 10px 30px #0003;max-width:560px;margin:0 auto;animation:tIn .25s ease both}
+.pm-ic{font-size:26px}.pm-tx{flex:1;min-width:180px}.pm-tx b{display:block}.pm-tx small{color:var(--mute,#8e8e93)}.pm-bt{display:flex;gap:8px;margin-left:auto}.pm-bt .btn{width:auto}
 </style>
 </head>
 <body>
@@ -1012,7 +1052,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="qmeta"><span>Question ${S.i+1} of ${n}${it._c&&S.multiCourse?", "+esc(it._c):""}</span>${clock}</div></div>
   ${secHead}<div class="card">
    <div class="timer ${S.o.timeMode==="q"?"":"hide"}" id="tBar"><i id="tFill"></i></div>
-   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag">AI</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
+   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag tag-ai">${it.src==="web"?"🌐 From the internet":"✨ AI-written"}</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
     <button class="star" id="star" aria-pressed="${isMarked(it._k)}" aria-label="Star this question">${ic("star")}</button></div>
    <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px">📝 ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
@@ -1334,7 +1374,7 @@ function buildPaper(c,pp){const used=new Set(),qs=[],sections=[];
 /* ---- setup (1, 8, 10, 15) ---- */
 VIEWS.setup=st=>{const sc=st.scope,pool=poolFor(sc);if(!pool)return back();setTitle("Set the paper");
   if(pool.paper)return paperSetup(sc,pool);
-  const pref=Object.assign({mode:"practice",timeMode:"none",perQ:"30",total:"30",pass:50,shuf:true,diff:"all",neg:"0",hints:true,strict:false},KV.get("setup",{}));
+  const pref=Object.assign({mode:"practice",timeMode:"none",perQ:"30",total:"30",pass:50,shuf:true,diff:"all",neg:"0",hints:true,strict:true},KV.get("setup",{}));
   if(pool.mode)pref.mode=pool.mode;
   const avail=d=>pool.qs.filter(q=>d==="all"||q.difficulty===d).length;
   const cc=sc.c?courseById(sc.c)[1]:null;
@@ -2484,7 +2524,7 @@ Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>"
     try{const out=await studentAI(prompt,web,$("agM").value);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
       const seen=new Set(c.questions.map(q=>q.q.trim().toLowerCase()));const good=[];
       for(const raw of r.arr){if(!raw||!raw.q||seen.has(String(raw.q).trim().toLowerCase()))continue;if(!c.topics.some(x=>x.id===raw.topic))raw.topic=tid||(tops[0]?.id||"");
-        const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;good.push(q);seen.add(q.q.trim().toLowerCase())}
+        const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;q.src=web?"web":"ai";q.made=today();good.push(q);seen.add(q.q.trim().toLowerCase())}
       if(!good.length)throw new Error("The AI's answer couldn't be used. Please try again.");
       const s=aiqStore();s[c.id]=(s[c.id]||[]).concat(good.map(({ai,...q})=>q));KV.set(AIQ_KEY,s);aiMerge();persist();
       closeModal();openModal(`<h3>${good.length} new questions ready</h3><p style="margin:0">They're added to ${esc(cName(c))}${t?` › ${esc(t.name)}`:""} and marked <b>AI</b>.</p><div class="row end"><button class="btn ghost" data-close>Later</button><button class="btn" id="agGo">Practise them now</button></div>`);
@@ -2648,7 +2688,7 @@ async function appUpdate(){verAsked=false;if(!navigator.onLine)return toast("Con
 
 /* Quiz music: the advert's calm loop, made live in the browser (no file), plays only during a quiz */
 const QM={ctx:null,on:false,t:0,bar:0,timer:null,gain:null};
-const qmWanted=()=>KV.get("music","1")==="1";
+const qmWanted=()=>KV.get("music","1")==="1"&&KV.get("musicOK","")==="yes";
 function qmStart(){if(QM.on)return;try{QM.ctx=QM.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
   const c=QM.ctx;c.resume&&c.resume();QM.gain=c.createGain();QM.gain.gain.setValueAtTime(0,c.currentTime);QM.gain.gain.linearRampToValueAtTime(0.16,c.currentTime+2);QM.gain.connect(c.destination);
   QM.on=true;QM.t=c.currentTime+0.1;QM.bar=0;QM.timer=setInterval(qmTick,250);qmTick()}
@@ -2695,7 +2735,7 @@ function bgTrack(){const k=bgKey();return k==="mix"?MIX[BG.i%MIX.length]:k}
 function bgAudio(){const k=bgKey();if(k==="off")return null;if(!BG.el){BG.el=new Audio();BG.el.volume=0.05;BG.el.preload="none";
     BG.el.addEventListener("ended",()=>{if(bgKey()==="mix"){BG.i++;BG.el.src=SONGS[bgTrack()][1]}BG.el.currentTime=0;bgSync()})}
   BG.el.loop=false;const src=SONGS[bgTrack()][1];if(!BG.el.src.endsWith(src))BG.el.src=src;return BG.el}
-function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed)return false;if(document.getElementById("calcB"))return false;
+function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed||KV.get("musicOK","")!=="yes")return false;if(document.getElementById("calcB"))return false;
   for(const v of document.querySelectorAll("video"))if(!v.paused&&!v.muted)return false;return true}
 function bgSync(){const want=bgShould();if(want){const a=bgAudio();if(a&&a.paused)a.play().catch(()=>{})}else if(BG.el&&!BG.el.paused)BG.el.pause()}
 document.addEventListener("pointerdown",()=>{if(!BG.armed){BG.armed=true;bgSync()}},true);
@@ -2854,6 +2894,294 @@ const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if
   /* remove the now-empty old headings and lists */
   [...app.children].forEach(el=>{if(el===h1||el.id==="ver"||el.querySelector?.("#ver"))return;if(el.matches("h3,p.small.mute:not(.mt2)")||((el.classList.contains("list")||el.classList.contains("stack"))&&!el.querySelector("button,label,input,select")))el.remove()});
   h1.after(box)};
+
+/* ---- 14-account.js ---- */
+/* ================= Student account: the same progress on every device (needs the Quizzio server) ================= */
+const ACC_KEYS=["dailyGoal","dayCount","exams","qnotes","bgSong","music","tourSeen","aiq","musicOK"];
+const acc=()=>{const a=KV.get("acct",null);return a&&a.token?a:null};
+const accUrl=p=>{const s=settings();return s.aiProxy?new URL(p,s.aiProxy).href:""};
+async function accReq(method,path,body,token){const u=accUrl(path);if(!u)throw new Error("Accounts are not set up yet. Ask the admin to add the Quizzio server link.");
+  const h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+  const r=await http(method,u,h,body?JSON.stringify(body):null,30000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+  if(r.status!==200){const e=new Error(j.error||("Couldn't reach the server (HTTP "+r.status+")."));e.status=r.status;throw e}return j}
+function accBlob(){const users={};for(const p of PROFILES)users[p.id]=KV.get("u:"+p.id,blankUser());const extra={};
+  for(const k of ACC_KEYS){const v=KV.get(k,undefined);if(v!==undefined)extra[k]=v}
+  for(const k of Object.keys(KV.cache||{}))if(k.startsWith("gBest:"))extra[k]=KV.get(k);
+  return{format:"exm-backup-1",profiles:PROFILES,active:ACTIVE,users,prefs:PREFS,extra}}
+function accApply(o){if(!o||!Array.isArray(o.profiles)||!o.profiles.length)return false;
+  PROFILES.length=0;o.profiles.forEach(p=>PROFILES.push(p));for(const p of o.profiles)if(o.users?.[p.id])KV.set("u:"+p.id,o.users[p.id]);
+  if(o.active&&PROFILES.some(p=>p.id===o.active))ACTIVE=o.active;if(o.prefs)PREFS=Object.assign(PREFS,o.prefs,{onboarded:true});
+  for(const[k,v]of Object.entries(o.extra||{}))KV.set(k,v);saveProfiles();savePrefs();loadUser();applyPrefs();return true}
+const accHash=()=>fnv(JSON.stringify(accBlob()));
+let accBusy=false;
+async function accPush(force){const a=acc();if(!a||accBusy||!navigator.onLine)return;const h=accHash();if(!force&&h===a.hash)return;accBusy=true;
+  try{const j=await accReq("PUT","/acct/data",{data:accBlob()},a.token);KV.set("acct",{...a,hash:h,last:j.ts,synced:Date.now()})}catch(e){if(e.status===401)accSignedOut()}finally{accBusy=false}}
+async function accPull(){const a=acc();if(!a||!navigator.onLine)return;
+  try{const j=await accReq("GET","/acct/data",null,a.token);if(j.data&&j.ts>(a.last||0)){if(accApply(j.data)){KV.set("acct",{...a,last:j.ts,hash:accHash(),synced:Date.now()});stack=[{v:"home",p:{}}];render();toast("Your progress is up to date on this device.")}}
+    else await accPush()}catch(e){if(e.status===401)accSignedOut()}}
+function accSignedOut(){KV.set("acct",null);toast("You were signed out. Sign in again to keep syncing.")}
+function accAgo(t){if(!t)return"not yet";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
+
+function accDialog(){const a=acc();
+  if(a){openModal(`<h3>Your account</h3><p style="margin:0">Signed in as <b>${esc(a.user)}</b>.</p><p class="small mute">Your progress, history, notes and settings sync to every device where you sign in with this account. Last synced: ${accAgo(a.synced)}.</p>
+      <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acPw">Change password</button><button class="btn ghost" id="acCode">New recovery code</button></div>
+      <div class="row end"><button class="btn ghost" id="acOut">Sign out</button><button class="btn" id="acSync">Sync now</button></div>`);
+    $("acPw").onclick=accChangePw;$("acCode").onclick=async()=>{try{const j=await accReq("POST","/acct/newcode",null,a.token);accShowCode(j.code,"Your new recovery code")}catch(e){toast(e.message)}};
+    $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
+    $("acOut").onclick=()=>{accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);closeModal();toast("Signed out. Your progress stays on this device.");render()};return}
+  accSignIn()}
+function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});
+  (async()=>{if(j.ts>0){const d=await accReq("GET","/acct/data",null,j.token);if(d.data&&accApply(d.data))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
+    else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>toast(e.message))}
+const accBusyBtns=(ids,on)=>ids.forEach(i=>{const b=$(i);if(b)b.disabled=on});
+function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mute" style="margin:0">Use one account on your phone, laptop and tablet. Your progress follows you everywhere.</p>
+    <label class="field">Email<input id="acU" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="acP" type="password" autocomplete="current-password"></label>
+    <div class="msg err" id="acMsg"></div>
+    <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acNew">Create account</button><button class="btn" id="acIn">Sign in</button></div>
+    <p style="margin:10px 0 0;text-align:center"><a href="#" id="acForgot">Forgot your password?</a></p>`);
+  const go=async()=>{$("acMsg").textContent="";if(!navigator.onLine)return $("acMsg").textContent="Connect to the internet first.";accBusyBtns(["acIn","acNew"],true);
+    try{accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").textContent=e.message;accBusyBtns(["acIn","acNew"],false)}};
+  $("acIn").onclick=go;$("acP").onkeydown=e=>{if(e.key==="Enter")go()};$("acNew").onclick=()=>accSignUp($("acU").value.trim());
+  $("acForgot").onclick=e=>{e.preventDefault();accForgot($("acU").value.trim())}}
+function accSignUp(pre){openModal(`<h3>Create your account</h3><p class="small mute" style="margin:0">Enter your email and choose a password. We'll email you a 6-digit code to confirm it's you.</p>
+    <label class="field">Email<input id="suE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="suP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+    <div id="suCodeBox" class="hide"><label class="field">Code from your email<input id="suC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label><p class="tiny mute" style="margin:-4px 0 6px">Can't see it? Check spam, or <a href="#" id="suAgain">send a new code</a>.</p></div>
+    <div class="msg err" id="suMsg"></div>
+    <div class="row end"><button class="btn ghost" id="suBack">Back</button><button class="btn" id="suGo">Send code</button></div>`);
+  let sent=false;const msg=t=>$("suMsg").textContent=t;
+  const send=async()=>{msg("");const em=$("suE").value.trim(),pw=$("suP").value;if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))return msg("Use at least 8 characters with letters and numbers.");
+    accBusyBtns(["suGo"],true);try{await accReq("POST","/acct/code",{email:em,purpose:"signup"});sent=true;$("suCodeBox").classList.remove("hide");$("suGo").textContent="Create account";$("suE").readOnly=true;toast("Code sent to "+em);$("suC").focus()}catch(e){msg(e.message)}accBusyBtns(["suGo"],false)};
+  $("suGo").onclick=async()=>{if(!sent)return send();msg("");accBusyBtns(["suGo"],true);
+    try{accDone(await accReq("POST","/acct/signup",{email:$("suE").value.trim(),pass:$("suP").value,code:$("suC").value.trim()}),true)}catch(e){msg(e.message);accBusyBtns(["suGo"],false)}};
+  $("suAgain").onclick=e=>{e.preventDefault();sent=false;send()};$("suBack").onclick=()=>accSignIn($("suE").value.trim())}
+function accForgot(pre){openModal(`<h3>Reset your password</h3><p class="small mute" style="margin:0">We'll email a 6-digit code to the address you signed up with.</p>
+    <label class="field">Email<input id="fgE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(pre||"")}"></label>
+    <div id="fgBox" class="hide"><label class="field">Code from your email<input id="fgC" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <label class="field">New password<input id="fgP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label></div>
+    <div class="msg err" id="fgMsg"></div>
+    <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="fgRc">Use a recovery code</button><button class="btn" id="fgGo">Email me a code</button></div>`);
+  let sent=false;const msg=t=>$("fgMsg").textContent=t;
+  $("fgGo").onclick=async()=>{msg("");accBusyBtns(["fgGo"],true);
+    try{if(!sent){await accReq("POST","/acct/code",{email:$("fgE").value.trim(),purpose:"reset"});sent=true;$("fgBox").classList.remove("hide");$("fgGo").textContent="Reset password";toast("If that email has an account, a code is on its way.")}
+      else accDone(await accReq("POST","/acct/reset",{email:$("fgE").value.trim(),code:$("fgC").value.trim(),pass:$("fgP").value}))}catch(e){msg(e.message)}accBusyBtns(["fgGo"],false)};
+  $("fgRc").onclick=()=>accRecover($("fgE").value.trim())}
+
+/* keep in sync: on open, when coming back to the app, every 2 minutes, and when leaving */
+setTimeout(()=>{if(acc())accPull()},3000);
+setInterval(()=>{if(acc()&&!document.hidden)accPush()},120000);
+document.addEventListener("visibilitychange",()=>{if(!acc())return;if(document.hidden)accPush();else accPull()});
+window.addEventListener("online",()=>{if(acc())accPull()});
+
+/* Settings: account row at the very top */
+const _vSetA=VIEWS.settings;VIEWS.settings=st=>{_vSetA(st);const box=$("app").querySelector(".lx-set");if(!box)return;const a=acc();
+  const b=document.createElement("button");b.className="item lx-acct";b.id="sAcct";
+  b.innerHTML=a?`<span class="lx-ai">☁</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap to sync or sign out</span></span>`
+    :`<span class="lx-ai">☁</span><span class="main"><b>Sign in or create an account</b><span class="meta">Use the same progress on all your devices</span></span><span class="lx-badge" style="background:#2f7cf6;color:#fff">New</span>`;
+  b.onclick=accDialog;box.prepend(b)};
+
+function accShowCode(code,title){openModal(`<h3>${esc(title)}</h3><p style="margin:0">This is your <b>recovery code</b>. If you forget your password, you can use it to set a new one.</p>
+  <div class="ac-code" id="acC">${esc(code)}</div><p class="small mute" style="margin:0">Write it down or take a screenshot, and keep it private. You'll only see it this once.</p>
+  <div class="row end"><button class="btn ghost" id="acCopy">Copy code</button><button class="btn" data-close>I've saved it</button></div>`);
+  $("acCopy").onclick=()=>{navigator.clipboard?.writeText(code).then(()=>toast("Copied"),()=>toast("Couldn't copy. Write it down instead."))}}
+function accRecover(u){openModal(`<h3>Reset your password</h3><p class="small mute" style="margin:0">Enter your email, the recovery code you saved when you made your account, and a new password. Lost the code too? Ask the app admin to reset it for you.</p>
+  <label class="field">Email or username<input id="rcU" autocapitalize="none" spellcheck="false" value="${esc(u||"")}"></label>
+  <label class="field">Recovery code<input id="rcC" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+  <label class="field">New password<input id="rcP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+  <div class="msg err" id="rcMsg"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="rcGo">Reset password</button></div>`);
+  $("rcGo").onclick=async()=>{$("rcMsg").textContent="";try{const j=await accReq("POST","/acct/recover",{user:$("rcU").value.trim(),code:$("rcC").value.trim(),pass:$("rcP").value});
+      KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});await accPull();accShowCode(j.code,"Password changed. Here's your new recovery code")}catch(e){$("rcMsg").textContent=e.message}}}
+function accChangePw(){const a=acc();if(!a)return;openModal(`<h3>Change password</h3>
+  <label class="field">Current password<input id="cpO" type="password" autocomplete="current-password"></label>
+  <label class="field">New password<input id="cpN" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <div class="msg err" id="cpMsg"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="cpGo">Change password</button></div>`);
+  $("cpGo").onclick=async()=>{try{await accReq("POST","/acct/password",{old:$("cpO").value,pass:$("cpN").value},a.token);closeModal();toast("Password changed ✓")}catch(e){$("cpMsg").textContent=e.message}}}
+/* Admin: reset a student's password (uses the stats password set on Cloudflare) */
+const _vBrandA=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrandA(st);const out=$("stOut");if(!out)return;
+  out.insertAdjacentHTML("afterend",`<h3 class="mt2">Reset a student's password</h3><p class="small mute">For a student who forgot their password and lost their recovery code. Uses the stats password above. Give them the temporary password, then they can change it in Settings.</p>
+   <label class="field">Student's email or username<input id="arU" autocapitalize="none" spellcheck="false"></label><button class="btn" id="arGo" type="button">Reset password</button><div id="arOut"></div>`);
+  $("arGo").onclick=async()=>{const key=($("stKey").value||"").trim(),user=$("arU").value.trim();if(!key)return toast("Type the stats password first");if(!user)return toast("Type the username");
+    try{const s=settings();const r=await http("POST",new URL("/acct/adminreset",s.aiProxy).href,{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({user}),20000);const j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
+      $("arOut").innerHTML=`<div class="ac-code" style="margin-top:10px">${esc(j.temp)}</div><p class="small">Temporary password for <b>${esc(j.user)}</b>. They are signed out on every device until they sign in with it.</p>`}
+    catch(e){$("arOut").innerHTML=`<p class="small" style="color:#e0304b">${esc(e.message)}</p>`}}};
+
+/* ---- 15-fixes.js ---- */
+/* ================= Batch of fixes: topics picker, no copy/paste, permissions, camera, AI explanations + chat,
+   readable maths, strict exam, drag and drop, AI question bank ================= */
+
+/* ---------- readable AI text: no asterisks, real maths, coloured sections ---------- */
+const TEXCMD={times:"×",cdot:"·",div:"÷",pm:"±",mp:"∓",le:"≤",leq:"≤",ge:"≥",geq:"≥",ne:"≠",neq:"≠",approx:"≈",infty:"∞",to:"→",rightarrow:"→",Rightarrow:"⇒",leftrightarrow:"↔",Leftrightarrow:"⇔",
+  cup:"∪",cap:"∩",subseteq:"⊆",subset:"⊂",supseteq:"⊇",in:"∈",notin:"∉",emptyset:"∅",varnothing:"∅",forall:"∀",exists:"∃",neg:"¬",lnot:"¬",land:"∧",wedge:"∧",lor:"∨",vee:"∨",oplus:"⊕",
+  alpha:"α",beta:"β",gamma:"γ",delta:"δ",Delta:"Δ",theta:"θ",lambda:"λ",mu:"μ",pi:"π",sigma:"σ",Sigma:"Σ",omega:"ω",Omega:"Ω",degree:"°",circ:"°",ldots:"…",dots:"…",cdots:"⋯",quad:" ",qquad:"  ",left:"",right:"",displaystyle:"",text:"",mathrm:"",mathbf:""};
+function texToText(s){let t=String(s);
+  for(let k=0;k<4;k++)t=t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(m,a,b)=>(/^[\w.]+$/.test(a)?a:"("+a+")")+"/"+(/^[\w.]+$/.test(b)?b:"("+b+")"));
+  t=t.replace(/\\sqrt\s*\{([^{}]*)\}/g,"√($1)").replace(/\\(text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g,"$2");
+  t=t.replace(/\\([A-Za-z]+)/g,(m,c)=>c in TEXCMD?TEXCMD[c]:m).replace(/\\[,;:! ]/g," ").replace(/\^\{([^{}]*)\}/g,"^$1").replace(/_\{([^{}]*)\}/g,"_$1").replace(/[{}]/g,"");
+  return t}
+function aiClean(t){t=String(t||"").replace(/^```\w*\s*|```\s*$/gm,"").replace(/\r/g,"");
+  t=t.replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>"$"+x.trim().replace(/\n/g," ")+"$").replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>"$"+x.trim()+"$").replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>"$"+x.trim().replace(/\n/g," ")+"$");
+  /* LaTeX commands written outside $…$ become plain symbols */
+  t=t.split(/(\$[^$]*\$)/).map((part,i)=>i%2?part:texToText(part)).join("");
+  return t.trim()}
+function aiInline(line){let h=R(line);
+  h=h.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/__(.+?)__/g,"<b>$1</b>").replace(/(^|[\s(>])\*(?!\s)([^*<>]+?)\*(?=[\s).,:;!?<]|$)/g,"$1<i>$2</i>").replace(/\*{1,3}/g,"").replace(/`([^`]+)`/g,"<code>$1</code>");
+  return h}
+function aiBlocks(text){const lines=aiClean(text).split("\n");let html="",list=null;
+  const close=()=>{if(list){html+=`</${list}>`;list=null}};
+  for(let raw of lines){const l=raw.trim();if(!l){close();continue}
+    let m;if((m=l.match(/^#{1,6}\s*(.+)$/))||(m=l.match(/^\*\*([^*]{2,60})\*\*:?$/))){close();html+=`<div class="ai-h">${aiInline(m[1].replace(/:$/,""))}</div>`;continue}
+    if((m=l.match(/^[-*•]\s+(.+)$/))){if(list!=="ul"){close();html+="<ul>";list="ul"}html+=`<li>${aiInline(m[1])}</li>`;continue}
+    if((m=l.match(/^(\d+)[.)]\s+(.+)$/))){if(list!=="ol"){close();html+="<ol>";list="ol"}html+=`<li>${aiInline(m[2])}</li>`;continue}
+    close();html+=`<p>${aiInline(l)}</p>`}
+  close();return html}
+const AI_SECTIONS=[["ok","Correct answer",/^correct answer/i],["why","Why it's correct",/^(why|explanation|step|working)/i],["bad","Common mistakes",/^(common )?mistake/i],
+  ["ex","Example",/^example/i],["tip","Exam tricks",/^(exam |future |quick )?tricks?|^tips?|^remember/i],["hid","Hidden trick",/^hidden/i]];
+function aiFormat(text){const t=aiClean(text);
+  const re=/^[ \t]*(?:#{1,6}\s*)?(?:\*\*)?\s*(correct answer|why it'?s correct|why it is correct|why|explanation|step[- ]by[- ]step|working|common mistakes?|mistakes?|examples?|exam tricks?|future tricks?|quick tricks?|tricks?|tips?(?: to remember)?|hidden tricks?)\s*(?:\*\*)?\s*:?\s*(?:\*\*)?[ \t]*/gim;
+  const parts=[];let m,last=null;while((m=re.exec(t))){if(last)last.end=m.index;last={name:m[1],start:m.index+m[0].length};parts.push(last)}
+  if(parts.length<2)return`<div class="ai-out">${aiBlocks(t)}</div>`;
+  parts[parts.length-1].end=t.length;const pre=t.slice(0,parts[0].start-0).split(re)[0].trim();
+  return`<div class="ai-out">${pre&&!re.test(pre)?aiBlocks(pre):""}${parts.map(p=>{const sec=AI_SECTIONS.find(s=>s[2].test(p.name))||["why",p.name];const body=t.slice(p.start,p.end).trim();if(!body)return"";
+    return`<section class="ai-sec ai-${sec[0]}"><div class="ai-st">${esc(sec[1])}</div>${aiBlocks(body)}</section>`}).join("")}</div>`}
+
+/* ---------- AI calls that keep a conversation ---------- */
+async function aiChat(messages){if(settings().aiProxy){try{const t=await proxyAI(messages,false);if(t)return t}catch(e){if(/limit/i.test(e.message))throw e}}
+  const flat=messages.map(m=>(m.role==="user"?"Student: ":m.role==="assistant"?"Tutor: ":"")+(typeof m.content==="string"?m.content:"")).join("\n\n");return freeAI(flat+"\n\nTutor:",false,"auto")}
+const EXPLAIN_SYS=`You are a friendly university tutor. Write for students. Never use asterisks or markdown bold. Write maths in $...$ (for example $F = \\frac{9}{5}C + 32$), never with \\( \\) or \\[ \\].
+Use exactly these section headings, each on its own line, in this order:
+Correct answer:
+Why it's correct:
+Common mistakes:
+Example:
+Exam tricks:
+Hidden trick:
+Keep each section short (1 to 4 lines). Use "- " for lists.`;
+aiExplain=async function(it){const o=$("aiExOut");if(!o)return;if(!navigator.onLine)return toast("Connect to the internet for AI explanations.");
+  S&&(S.autoHold=true);o.innerHTML=`<div class="ai-box"><div class="ai-wait">Asking AI…</div></div>`;
+  const q=`Question: ${it.q}${it.choices?"\nOptions: "+it.choices.map((c,i)=>"ABCDEFGH"[i]+") "+c).join("  "):""}\nCorrect answer: ${answerText(it)}\nStudent's answer: ${pickText(it)}\n\nExplain this question.`;
+  it._chat=[{role:"system",content:EXPLAIN_SYS},{role:"user",content:q}];
+  try{const t=await aiChat(it._chat);it._chat.push({role:"assistant",content:t});it._aiHTML=aiFormat(t);aiPaint(it)}
+  catch(e){o.innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(e.message)}</div></div>`}};
+function aiPaint(it){const o=$("aiExOut");if(!o||!it._aiHTML)return;
+  const thread=(it._chat||[]).slice(3).map(m=>m.role==="user"?`<div class="ai-q">${esc(m.content)}</div>`:`<div class="ai-a">${aiFormat(m.content)}</div>`).join("");
+  o.innerHTML=`<div class="ai-box"><div class="ai-title">✨ AI explanation</div>${it._aiHTML}${thread}
+    <div class="ai-ask"><input id="aiAskIn" placeholder="Ask AI a question about this…" maxlength="400" autocomplete="off"><button class="btn" id="aiAskGo" type="button">Ask</button></div></div>`;
+  const send=async()=>{const v=$("aiAskIn").value.trim();if(!v)return;if(!navigator.onLine)return toast("Connect to the internet to ask AI.");
+    it._chat.push({role:"user",content:v+"\n\n(Answer in plain words. Maths in $...$. No asterisks. Keep it short.)"});it._chat[it._chat.length-1].show=v;
+    $("aiAskGo").disabled=true;$("aiAskIn").value="Thinking…";$("aiAskIn").disabled=true;
+    try{const t=await aiChat(it._chat.map(({show,...m})=>m));it._chat.push({role:"assistant",content:t})}catch(e){it._chat.pop();toast("Couldn't reach the AI: "+e.message)}
+    it._chat.forEach(m=>{if(m.show)m.content=m.show});aiPaint(it);$("aiAskIn")?.focus()};
+  $("aiAskGo").onclick=send;$("aiAskIn").onkeydown=e=>{if(e.key==="Enter")send()}}
+
+/* ---------- permissions: ask before music and before the camera ---------- */
+function permAsk({icon,title,text,allow,key}){return new Promise(res=>{openModal(`<div style="text-align:center"><div style="font-size:44px">${icon}</div><h3 style="margin:6px 0">${esc(title)}</h3><p class="mute" style="margin:0 0 6px">${esc(text)}</p></div>
+  <div class="row end"><button class="btn ghost" id="pmNo">Not now</button><button class="btn" id="pmYes">${esc(allow)}</button></div>`);
+  $("pmYes").onclick=()=>{KV.set(key,"yes");closeModal();res(true)};$("pmNo").onclick=()=>{KV.set(key,"no");closeModal();res(false)}})}
+let musicAsked=false;
+function musicPermission(){if(KV.get("musicOK","")||musicAsked||document.getElementById("pmBar"))return;if(!PREFS.onboarded||cur()?.v!=="home")return;musicAsked=true;
+  const bar=document.createElement("div");bar.id="pmBar";bar.className="pm-bar";bar.setAttribute("role","dialog");bar.setAttribute("aria-label","Allow music");
+  bar.innerHTML=`<span class="pm-ic">🎵</span><span class="pm-tx"><b>Allow Quizzio to play music?</b><small>Soft songs in the app and calm music in quizzes. Change it any time in Settings.</small></span><span class="pm-bt"><button class="btn ghost sm" id="pmBNo" type="button">Not now</button><button class="btn sm" id="pmBYes" type="button">Allow</button></span>`;
+  document.body.appendChild(bar);const done=ok=>{KV.set("musicOK",ok?"yes":"no");bar.remove();if(ok){BG.armed=true;bgSync()}};
+  $("pmBYes").onclick=()=>done(true);$("pmBNo").onclick=()=>done(false)}
+setInterval(musicPermission,1500);
+document.addEventListener("click",e=>{const b=e.target.closest("#musB");if(b&&KV.get("musicOK","")!=="yes"){e.stopImmediatePropagation();e.preventDefault();
+  permAsk({icon:"🎵",title:"Allow Quizzio to play music?",text:"Quiz music and background songs need your permission first.",allow:"Allow music",key:"musicOK"}).then(ok=>{if(ok){KV.set("music","1");b.innerHTML=qmIcon();toast("Music on")}})}},true);
+document.addEventListener("change",e=>{if(e.target.id==="bgSel"&&e.target.value!=="off")KV.set("musicOK","yes")},true);
+
+/* ---------- in-app camera (no switching apps) ---------- */
+function camStop(){const v=$("camV");v?.srcObject?.getTracks().forEach(t=>t.stop())}
+async function cameraOpen(onShot){if(!navigator.mediaDevices?.getUserMedia)return false;
+  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"📷",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1600},height:{ideal:1200}},audio:false})}
+  catch(e){KV.set("camOK","");openModal(`<h3>Camera blocked</h3><p style="margin:0">Quizzio couldn't open the camera. Allow camera access for this app in your phone's settings (or the browser's site settings), then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
+  openModal(`<h3>Photograph the question</h3><div class="cam"><video id="camV" playsinline autoplay muted></video></div><p class="small mute" style="margin:6px 0 0">Hold the phone steady and fit one question in the frame.</p>
+    <div class="row end"><button class="btn ghost" id="camX">Cancel</button><button class="btn" id="camShot">📸 Take photo</button></div>`);
+  const v=$("camV");v.srcObject=stream;await v.play().catch(()=>{});
+  $("camX").onclick=()=>{camStop();closeModal()};
+  $("camShot").onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+    const url=cv.toDataURL("image/jpeg",0.82);camStop();closeModal();onShot(url)};
+  const mo=new MutationObserver(()=>{if(!document.getElementById("camV")){stream.getTracks().forEach(t=>t.stop());mo.disconnect()}});mo.observe($("modal"),{childList:true,subtree:true});
+  return true}
+async function shrinkImage(file){const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+  const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const k=Math.min(1,1280/Math.max(img.width,img.height));
+  const cv=document.createElement("canvas");cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",0.82)}
+photoQ=function(c){if(!navigator.onLine)return toast("Connect to the internet to solve a photo.");
+  const solve=async img=>{openModal(`<h3>Photo a question</h3><img src="${img}" class="qimg" alt="Your photo" style="max-height:170px;margin:4px 0 8px"><div id="phO"><div class="ai-box"><div class="ai-wait">Reading and solving… (up to a minute)</div></div></div><div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+    const msgs=[{role:"system",content:EXPLAIN_SYS},{role:"user",content:[{type:"text",text:`This photo shows an exam question from the course ${c?cName(c):""}. Read it, then answer it using the section headings.`},{type:"image_url",image_url:{url:img}}]}];
+    let t="";try{if(settings().aiProxy)t=await proxyAI(msgs,false)}catch(e){}
+    if(!t){for(const u of["https://text.pollinations.ai/openai"]){try{const r=await http("POST",u,{"Content-Type":"application/json"},JSON.stringify({model:"openai",messages:msgs}),120000);if(r.status===200){t=JSON.parse(r.text).choices?.[0]?.message?.content||"";if(t)break}}catch(x){}}}
+    const o=$("phO");if(!o)return;o.innerHTML=t?`<div class="ai-box"><div class="ai-title">✨ AI answer</div>${aiFormat(t)}</div>`:`<div class="explain no"><div>The AI couldn't read the photo right now. Check your internet and try again with a clearer photo.</div></div>`};
+  openModal(`<h3>Photo a question</h3><p class="small mute" style="margin:0">Photograph one printed or handwritten question. AI reads it and explains the answer.</p>
+    <button class="btn mt" id="phCam" type="button" style="width:100%">📷 Open camera</button>
+    <label class="btn ghost mt" for="phF" style="cursor:pointer;text-align:center;display:block">🖼 Choose from gallery</label><input id="phF" type="file" accept="image/*" class="hide">
+    <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  $("phCam").onclick=async()=>{const ok=await cameraOpen(solve);if(!ok)$("phF").click()};
+  $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{solve(await shrinkImage(f))}catch(x){toast("Couldn't open that picture.")}}};
+
+/* ---------- no copy or paste during quizzes and exams ---------- */
+const inQuizNow=()=>!!document.getElementById("calcB");
+["copy","cut","paste","contextmenu","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{if(!inQuizNow())return;
+  if(ev==="contextmenu"&&e.target.closest("input,textarea")&&false)return;e.preventDefault();if(ev!=="dragstart")toast(ev==="paste"?"Pasting is turned off during quizzes.":"Copying is turned off during quizzes.")},true));
+document.addEventListener("keydown",e=>{if(inQuizNow()&&(e.ctrlKey||e.metaKey)&&/^[cxvaps]$/i.test(e.key)&&!(e.key.toLowerCase()==="a"&&e.target.closest("input,textarea"))){e.preventDefault()}},true);
+setInterval(()=>document.body.classList.toggle("no-copy",inQuizNow()),600);
+
+/* ---------- strict exam: also counts switching windows on a laptop ---------- */
+let blurT=0;window.addEventListener("blur",()=>{if(!S||S.done||!S.o?.strict)return;clearTimeout(blurT);blurT=setTimeout(()=>{if(!document.hasFocus())leftApp()},600)});
+window.addEventListener("focus",()=>{if(S&&S.warn&&!S.done&&cur()?.v==="quiz"){S.warn=false;openModal(`<h3>You left the exam</h3><p style="margin:0">Strict mode is on. Leaving the exam again will submit your paper automatically.</p><div class="row end"><button class="btn" data-close>Back to exam</button></div>`)}});
+
+/* ---------- drag and drop for matching and ordering questions ---------- */
+function dndQuiz(){if(!S||S.done)return;const it=S.items[S.i];if(!it||it.locked)return;const app=$("app");
+  if(it.type==="order"){const note=app.querySelector(".ord")?.parentElement?.querySelector(".note");if(note)note.textContent="Drag the items into the correct order (or use the arrows).";
+    const rows=[...app.querySelectorAll(".ord")];rows.forEach((row,pos)=>{row.classList.add("dnd");row.onpointerdown=e=>{if(e.target.closest("button"))return;e.preventDefault();
+      const ghost=row.cloneNode(true);ghost.classList.add("dnd-ghost");const r=row.getBoundingClientRect();ghost.style.width=r.width+"px";document.body.appendChild(ghost);row.classList.add("dnd-src");
+      let to=pos;const mv=ev=>{ghost.style.left=r.left+"px";ghost.style.top=(ev.clientY-r.height/2)+"px";to=rows.findIndex(x=>{const b=x.getBoundingClientRect();return ev.clientY<b.top+b.height/2});if(to<0)to=rows.length-1;
+        rows.forEach((x,i)=>x.classList.toggle("dnd-over",i===to&&i!==pos))};mv(e);
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);ghost.remove();if(to!==pos){const v=it.pick.splice(pos,1)[0];it.pick.splice(to,0,v);it.touched=true}render()};
+      addEventListener("pointermove",mv);addEventListener("pointerup",up)}})}
+  if(it.type==="match"){const mrows=[...app.querySelectorAll(".mrow")];if(!mrows.length)return;const note=mrows[0].parentElement.querySelector(".note");
+    if(note&&!it.diagram)note.textContent="Drag each answer onto the item it matches (or tap an answer, then tap the item).";
+    const used=new Set(it.pick.filter(x=>x!=null));const bank=document.createElement("div");bank.className="dnd-bank";
+    bank.innerHTML=it.ropts.map(j=>`<button type="button" class="dnd-chip${used.has(j)?" used":""}" data-j="${j}">${R(it.pairs[j][1])}</button>`).join("");mrows[0].before(bank);
+    let sel=null;const place=(i,j)=>{it.pick=it.pick.map(x=>x===j?null:x);it.pick[i]=j;render()};
+    mrows.forEach((row,i)=>{row.classList.add("dnd-drop");row.onclick=e=>{if(sel!=null&&!e.target.closest("select")){place(i,sel)}}});
+    bank.querySelectorAll(".dnd-chip").forEach(ch=>{const j=+ch.dataset.j;ch.onclick=()=>{sel=j;bank.querySelectorAll(".dnd-chip").forEach(x=>x.classList.toggle("on",x===ch))};
+      ch.onpointerdown=e=>{const sx=e.clientX,sy=e.clientY;let ghost=null;const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;ev.preventDefault();
+          if(!ghost){ghost=ch.cloneNode(true);ghost.classList.add("dnd-ghost","chip");document.body.appendChild(ghost)}ghost.style.left=(ev.clientX-40)+"px";ghost.style.top=(ev.clientY-20)+"px";
+          const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".mrow");mrows.forEach(r=>r.classList.toggle("dnd-over",r===over))};
+        const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!ghost)return;ghost.remove();mrows.forEach(r=>r.classList.remove("dnd-over"));
+          const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".mrow");const i=mrows.indexOf(over);if(i>=0)place(i,j)};
+        addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up)}})}}
+
+/* ---------- pick several topics for one quiz; AI question bank ---------- */
+const _poolFor=poolFor;poolFor=function(sc){if(sc.type==="topics"){const p=findP(sc.p),c=p&&findC(p,sc.c);if(!c)return null;const set=new Set(sc.ts||[]);
+    const names=c.topics.filter(t=>set.has(t.id)).map(t=>t.name);return{name:`${cName(c)} · ${names.length===1?names[0]:plural(names.length,"topic")}`,key:"tp:"+c.id+":"+[...set].sort().join(","),qs:withKeys(c,c.questions.filter(q=>set.has(q.topic)))}}
+  if(sc.type==="aibank"){const p=findP(sc.p),c=p&&findC(p,sc.c);if(!c)return null;const qs=c.questions.filter(q=>q.ai&&(sc.src==="all"||(sc.src==="web"?q.src==="web":q.src!=="web")));
+    return{name:`${cName(c)} · ${sc.src==="web"?"Questions from the internet":sc.src==="ai"?"AI-written questions":"AI question bank"}`,key:"ab:"+c.id+":"+sc.src,qs:withKeys(c,qs)}}
+  return _poolFor(sc)};
+function pickTopics(c,p){const ts=c.topics.map(t=>[t,c.questions.filter(q=>q.topic===t.id).length]).filter(x=>x[1]);
+  openModal(`<h3>Choose topics</h3><p class="small mute" style="margin:0">Tick the topics you want in one quiz.</p>
+    <div class="row" style="gap:8px;margin:10px 0"><button class="btn ghost sm" id="ptAll" type="button">Select all</button><button class="btn ghost sm" id="ptNone" type="button">Clear</button></div>
+    <div class="pt-list">${ts.map(([t,n])=>`<label class="pt-row"><input type="checkbox" value="${esc(t.id)}"><span>${esc(t.name)}</span><small>${n}</small></label>`).join("")}</div>
+    <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="ptGo">Start quiz (0 questions)</button></div>`);
+  const boxes=[...document.querySelectorAll(".pt-row input")];const upd=()=>{const n=boxes.filter(b=>b.checked).reduce((a,b)=>a+ts.find(x=>x[0].id===b.value)[1],0);$("ptGo").textContent=`Start quiz (${n} questions)`;$("ptGo").disabled=!n};
+  boxes.forEach(b=>b.onchange=upd);$("ptAll").onclick=()=>{boxes.forEach(b=>b.checked=true);upd()};$("ptNone").onclick=()=>{boxes.forEach(b=>b.checked=false);upd()};upd();
+  $("ptGo").onclick=()=>{const sel=boxes.filter(b=>b.checked).map(b=>b.value);if(!sel.length)return;closeModal();go("setup",{scope:{type:"topics",p:p.id,c:c.id,ts:sel}})}}
+function aiBank(c,p){const all=c.questions.filter(q=>q.ai),web=all.filter(q=>q.src==="web").length,ai=all.length-web;
+  if(!all.length)return openModal(`<h3>AI question bank</h3><p style="margin:0">No AI questions for this course yet. Tap <b>New AI questions</b> when you're online. Every question you make is saved here and works offline.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
+  openModal(`<h3>AI question bank</h3><p class="small mute" style="margin:0">${plural(all.length,"question")} saved on this device. They work offline.</p>
+    <div class="ab-list"><button class="ab-row" data-ab="ai" ${ai?"":"disabled"}><span class="tag tag-ai">✨ AI-written</span><b>${ai}</b></button><button class="ab-row" data-ab="web" ${web?"":"disabled"}><span class="tag tag-web">🌐 From the internet</span><b>${web}</b></button><button class="ab-row" data-ab="all"><span class="tag">All AI questions</span><b>${all.length}</b></button></div>
+    <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  document.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{closeModal();go("setup",{scope:{type:"aibank",p:p.id,c:c.id,src:b.dataset.ab}})})}
+const _vCourseF=VIEWS.course;VIEWS.course=st=>{_vCourseF(st);const[p,c]=courseById(st.c);if(!c)return;const app=$("app");
+  const grids=[...app.querySelectorAll(".lx-grid")];const prac=grids[0];
+  if(prac){const b=document.createElement("button");b.className="act c-blue";b.type="button";b.innerHTML=`<span class="ico">${ic("grid")}</span><span>Choose topics<small>Mix the topics you pick</small></span>`;b.onclick=()=>pickTopics(c,p);prac.prepend(b);prac.classList.remove("lx-g3");prac.classList.add("lx-g2")}
+  const aiGrid=grids.find(g=>g.querySelector('[data-go="ai"]'));const n=c.questions.filter(q=>q.ai).length;
+  if(aiGrid){const b=document.createElement("button");b.className="act c-ai";b.type="button";b.innerHTML=`<span class="ico">🗂</span><span>AI question bank<small>${n?plural(n,"saved question"):"Works offline"}</small></span>`;b.onclick=()=>aiBank(c,p);aiGrid.appendChild(b);
+    const ph=aiGrid.querySelector('[data-xf="photo"]');if(ph){aiGrid.appendChild(ph)}}};
+
+/* ---------- quiz screen: keep AI output, add drag and drop ---------- */
+const _vQuizF=VIEWS.quiz;VIEWS.quiz=st=>{_vQuizF(st);try{const it=S&&S.items[S.i];if(it&&it._aiHTML&&$("aiExOut"))aiPaint(it);dndQuiz()}catch(e){}};
 
 })();</script>
 </body>
