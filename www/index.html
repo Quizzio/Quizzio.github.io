@@ -591,6 +591,9 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 @media (prefers-color-scheme:dark){.tag.tag-ai{background:#2d2550;color:#c9bcff}.tag.tag-web{background:#16324d;color:#9ccaff}}
 .pm-bar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--bg,#fff);border:1px solid var(--line,#ddd);box-shadow:0 10px 30px #0003;max-width:560px;margin:0 auto;animation:tIn .25s ease both}
 .pm-ic{font-size:26px}.pm-tx{flex:1;min-width:180px}.pm-tx b{display:block}.pm-tx small{color:var(--mute,#8e8e93)}.pm-bt{display:flex;gap:8px;margin-left:auto}.pm-bt .btn{width:auto}
+.acc-gate{position:fixed;inset:0;z-index:24;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.ag-card{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.ag-card h1{margin:6px 0 0;font-size:1.8rem}.ag-card p{margin:0 0 8px}.ag-logo{width:84px;height:84px;border-radius:22px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -3005,6 +3008,23 @@ const _vBrandA=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrandA(st);const out=$("stOut");
     try{const s=settings();const r=await http("POST",new URL("/acct/adminreset",s.aiProxy).href,{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({user}),20000);const j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
       $("arOut").innerHTML=`<div class="ac-code" style="margin-top:10px">${esc(j.temp)}</div><p class="small">Temporary password for <b>${esc(j.user)}</b>. They are signed out on every device until they sign in with it.</p>`}
     catch(e){$("arOut").innerHTML=`<p class="small" style="color:#e0304b">${esc(e.message)}</p>`}}};
+
+/* ---- An account is required before using the app (when the Quizzio server is set up) ---- */
+let gateSkip=false;
+function accGate(){const need=!acc()&&!!settings().aiProxy&&!gateSkip;let g=document.getElementById("accGate");
+  if(!need){if(g)g.remove();return}
+  if(g)return;g=document.createElement("div");g.id="accGate";g.className="acc-gate";
+  g.innerHTML=`<div class="ag-card">${settings().logo?`<img class="ag-logo" src="${esc(settings().logo)}" alt="">`:""}<h1>Welcome to Quizzio</h1>
+    <p class="mute">Create your free account to start. Your progress is saved to it, so you can sign in on any phone or laptop and carry on where you stopped.</p>
+    <button class="btn" id="agNew" type="button">Create account</button><button class="btn ghost" id="agIn" type="button">I already have an account</button>
+    <p class="msg err" id="agMsg" style="margin-top:10px"></p><p class="tiny mute" style="margin-top:14px">Created by Christian Avaworgbe</p></div>`;
+  document.body.appendChild(g);
+  const check=async()=>{if(!navigator.onLine){$("agMsg").textContent="Connect to the internet to create your account. You only need internet for this first step.";return false}return true};
+  $("agNew").onclick=async()=>{if(await check())accSignUp()};$("agIn").onclick=async()=>{if(await check())accSignIn()};
+  /* if the server can't be reached at all, don't lock students out: let them in for now and ask again next time */
+  if(navigator.onLine)http("GET",settings().aiProxy,{},null,15000).then(r=>{if(r.status===0||r.status>=500)throw 0}).catch(()=>{const m=$("agMsg");if(!m)return;
+    m.innerHTML=`The account server isn't answering right now. <a href="#" id="agLater">Continue for now</a> and we'll ask again next time.`;$("agLater").onclick=e=>{e.preventDefault();gateSkip=true;accGate()}})}
+setInterval(accGate,800);setTimeout(accGate,50);
 
 /* ---- 15-fixes.js ---- */
 /* ================= Batch of fixes: topics picker, no copy/paste, permissions, camera, AI explanations + chat,
