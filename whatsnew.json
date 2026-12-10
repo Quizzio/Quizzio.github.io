@@ -1,8 +1,13 @@
 {
   "notes": [
-    "New learning games on every course page: Speed Round, True or False Blitz and Memory Match.",
-    "A real calculator with sin, cos, √, powers, logs and more.",
-    "The quiz buttons now have names: Calculator, Music, Back and Flag.",
-    "Brighter buttons under each answer: Explain more with AI, My note and Report error."
+    "Choose topics: tick several topics and mix them into one quiz.",
+    "AI explanations are now clear and colour-coded: the correct answer in green, common mistakes in red, plus examples, exam tricks and a hidden trick. You can ask the AI follow-up questions.",
+    "Maths in AI answers now shows as proper formulas.",
+    "Drag and drop for matching and ordering questions, and new Venn diagram questions in Discrete Mathematics.",
+    "Photo a question now opens the camera inside the app.",
+    "Quizzio asks before playing music or using the camera.",
+    "Create an account with your email. Codes are sent to your email to confirm it and to reset your password.",
+    "Your AI questions are saved in an AI question bank on each course and work offline.",
+    "Copying and pasting is turned off during quizzes and exams, and strict exams now notice when you switch apps or windows."
   ]
 }
