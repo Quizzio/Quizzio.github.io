@@ -3704,28 +3704,35 @@ const pkLabel=()=>/iPhone/.test(navigator.userAgent)?"iPhone":/iPad/.test(naviga
 const pkErr=e=>e&&e.name==="NotAllowedError"?"Cancelled, or the face / fingerprint wasn't recognised.":e&&e.name==="InvalidStateError"?"This phone is already set up.":(e&&e.message)||"Something went wrong.";
 async function pkSetup(){const a=acc();if(!a)return;if(!pkSupported())return toast("Face ID / fingerprint sign-in works in the Quizzio web app on your phone.");
   try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast("This phone has no Face ID or fingerprint set up. Turn it on in your phone's settings first.")}catch(e){}
-  try{const j=await accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token);
+  try{const j=await pkChallenge("reg");
     const cred=await navigator.credentials.create({publicKey:{challenge:pkUnb64(j.challenge),rp:{name:"Quizzio",id:j.rpId},user:{id:pkUnb64(j.userId),name:j.name,displayName:j.name},
       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},attestation:"none",timeout:60000}});
     const r=await accReq("POST","/acct/pk/regfinish",{rpId:j.rpId,clientDataJSON:pkB64(cred.response.clientDataJSON),attestationObject:pkB64(cred.response.attestationObject),label:pkLabel()},a.token);
     KV.set("pk",{id:r.id,user:a.user});openModal(`<div class="dlg-ic">🔐</div><h3>${esc(pkShort())} sign-in is on</h3><p class="dlg-sub">Next time, sign in with ${esc(pkName())} instead of typing your password. Your face or fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
   catch(e){toast(pkErr(e))}}
-async function pkSignIn(){if(!pkSupported())return;const pk=KV.get("pk",null);
-  try{const j=await accReq("POST","/acct/pk/loginstart",{rpId:location.hostname});
+let pkPre=null;
+function pkPrefetch(kind){const a=acc();const p=kind==="reg"?(a?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):null):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname});
+  if(!p)return;pkPre={kind,t:Date.now(),p:p.catch(()=>null)}}
+async function pkChallenge(kind){if(pkPre&&pkPre.kind===kind&&Date.now()-pkPre.t<150000){const j=await pkPre.p;pkPre=null;if(j)return j}
+  const a=acc();return kind==="reg"?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname})}
+async function pkSignIn(){if(!pkSupported())return;const pk=KV.get("pk",null);const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Waiting for "+pkShort()+"…"}
+  try{const j=await pkChallenge("login");
     const as=await navigator.credentials.get({publicKey:{challenge:pkUnb64(j.challenge),rpId:j.rpId,userVerification:"required",timeout:60000,allowCredentials:pk?[{type:"public-key",id:pkUnb64(pk.id)}]:[]}});
     const r=await accReq("POST","/acct/pk/loginfinish",{rpId:j.rpId,id:pkB64(as.rawId),clientDataJSON:pkB64(as.response.clientDataJSON),authenticatorData:pkB64(as.response.authenticatorData),signature:pkB64(as.response.signature)});
-    KV.set("pk",{id:pkB64(as.rawId),user:r.user});closeModal();accDone(r)}
-  catch(e){const m=$("acMsg");if(m)m.textContent=pkErr(e);else toast(pkErr(e));if(/isn't set up/.test(e.message||""))KV.del("pk")}}
+    KV.set("pk",{id:pkB64(as.rawId),user:r.user});closeModal();document.getElementById("accGate")?.remove();
+    stack=[{v:"home",p:{}}];render();accDone(r);setTimeout(()=>{document.getElementById("accGate")?.remove();if(cur()?.v!=="home"){stack=[{v:"home",p:{}}];render()}},1500)}
+  catch(e){const m=$("acMsg");if(m)m.textContent=pkErr(e);else toast(pkErr(e));if(/isn't set up/.test(e.message||""))KV.del("pk");
+    const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="🔐 Sign in with "+pkShort()}pkPrefetch("login")}}
 /* sign-in screen: a big Face ID / fingerprint button when this phone is set up */
 const _accSignIn=accSignIn;
 accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);if(!pkSupported()||!pk)return;
   const h=document.querySelector("#modal h3");if(!h)return;
   h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">🔐 Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
-  $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user};
+  $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;pkPrefetch("login")};
 /* account page: turn it on / off */
 const _accDialogPk=accDialog;
 accDialog=function(){_accDialogPk();const a=acc();if(!a||!pkSupported())return;const list=document.querySelector("#modal .acc-list");if(!list)return;
-  const on=KV.get("pk",null)?.user===a.user;
+  const on=KV.get("pk",null)?.user===a.user;if(!on)pkPrefetch("reg");
   list.insertAdjacentHTML("beforeend",`<button id="acBioT"><span class="i">🔐</span>${esc(pkShort())} sign-in<span class="go">${on?"On":"Off"} ›</span></button>`);
   $("acBioT").onclick=()=>{if(!on)return pkSetup();sheetConfirm({icon:"🔐",title:"Turn off "+pkShort()+" sign-in?",text:"You'll sign in with your password on this phone.",ok:"Turn off",cls:"danger"},async()=>{
     try{await accReq("POST","/acct/pk/remove",{id:KV.get("pk").id},a.token)}catch(e){}KV.del("pk");toast("Turned off.")})}};
@@ -3733,7 +3740,7 @@ accDialog=function(){_accDialogPk();const a=acc();if(!a||!pkSupported())return;c
 const _accDonePk=accDone;
 accDone=function(j,isNew){_accDonePk(j,isNew);if(!pkSupported()||KV.get("pk",null)?.user===j.user||KV.get("pkAsked","")===j.user)return;
   setTimeout(async()=>{try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}
-    if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);
+    if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);pkPrefetch("reg");
     sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
 
 })();</script>
