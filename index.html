@@ -2779,7 +2779,7 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)retu
     if($("vLater"))$("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
     $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
 setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in Quizzio "+verLabel())}verCheck()},2500);
-setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
+setInterval(()=>{if(!document.hidden)verCheck()},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
 const SONGS={mix:["Mix (changes by itself)",""],adv:["Your Academic Advantage","music/academic-advantage.mp3"],blue:["The Revision Blueprint","music/revision-blueprint.mp3"],off:["Off",""]};
@@ -3444,7 +3444,7 @@ const meInfo=()=>KV.get("me",null);
 const isAdminFull=()=>!!KV.get("adminFull",false);
 /* every account call carries this phone's ID (phone lock) */
 const _accReq=accReq;
-accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me|admin)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
+accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me|admin|pk\/loginfinish)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
 
 /* ---- which courses may live on this phone ---- */
 function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach(({c})=>all.add(c.id));return all}
@@ -3472,7 +3472,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
       else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
     for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
     KV.set("cH",hs);persist();
-    if(manual||got)toast(got?`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""):"Your courses are up to date.");
+    if(got)toast(`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""));
     if(["home","program","course","settings"].includes(cur()?.v))render();return true}
   catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
 const _checkUpd=checkUpdates;
@@ -3683,9 +3683,79 @@ appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Con
   let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
   if(latest&&latest===APP_VER){try{await cloudSync(false)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
-  try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.filter(k=>/^quizzio-/.test(k)).map(k=>caches.delete(k)));
-    await fetch("index.html?u="+Date.now(),{cache:"reload"}).catch(()=>{})}catch(e){}
+  /* download the new app file straight from the network (skipping every cache), check it really is the new version,
+     then put it where the phone opens the app from, so the very next start is the new version */
+  let txt="";for(let i=0;i<8;i++){try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(r.ok){txt=await r.text();if(!latest||txt.includes(latest))break}}catch(e){}
+    ov.querySelector("span").textContent="Waiting for the new version to be published… ("+(i+1)+"/8)";await new Promise(r=>setTimeout(r,5000))}
+  if(!txt||(latest&&!txt.includes(latest))){ov.remove();return toast("The new version isn't ready yet. Try again in a few minutes.")}
+  try{const ks=(await caches.keys()).filter(k=>/^quizzio-/.test(k));const names=ks.length?ks:["quizzio-manual"];
+    for(const n of names){const c=await caches.open(n);const resp=()=>new Response(txt,{headers:{"Content-Type":"text/html; charset=utf-8"}});await c.put("./index.html",resp());await c.put("./",resp())}
+    const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}catch(e){}
   location.replace(location.pathname+"?v="+Date.now())};
+
+
+/* ===== Face ID / Touch ID / fingerprint sign-in (passkeys) ===== */
+const pkB64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const pkUnb64=s=>Uint8Array.from(atob(String(s).replace(/-/g,"+").replace(/_/g,"/")+"===".slice((String(s).length+3)%4)),c=>c.charCodeAt(0));
+const pkSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&location.protocol==="https:"&&/github\.io$/.test(location.hostname));
+const pkName=()=>/iPhone|iPad/.test(navigator.userAgent)?"Face ID / Touch ID":/Android/.test(navigator.userAgent)?"fingerprint / face unlock":"Windows Hello or Touch ID";
+const bioNative=()=>{try{return !!(window.AndroidBridge&&AndroidBridge.bioAvailable&&AndroidBridge.bioAvailable())}catch(e){return false}};
+const canBio=()=>bioNative()||pkSupported();
+function bioCall(fn,arg){return new Promise(res=>{window.__bio=(ok,text)=>{window.__bio=null;res({ok,text})};try{arg===undefined?AndroidBridge[fn]():AndroidBridge[fn](arg)}catch(e){res({ok:false,text:e.message})}})}
+const pkShort=()=>/iPhone|iPad/.test(navigator.userAgent)?"Face ID":(/Android/.test(navigator.userAgent)||bioNative())?"Fingerprint":"Device";
+const pkLabel=()=>/iPhone/.test(navigator.userAgent)?"iPhone":/iPad/.test(navigator.userAgent)?"iPad":/Android/.test(navigator.userAgent)?"Android phone":"Computer";
+const pkErr=e=>e&&e.name==="NotAllowedError"?"Cancelled, or the face / fingerprint wasn't recognised.":e&&e.name==="InvalidStateError"?"This phone is already set up.":(e&&e.message)||"Something went wrong.";
+async function pkSetup(){const a=acc();if(!a)return;
+  if(bioNative()){try{const j=await accReq("POST","/acct/bio/enable",{},a.token);const r=await bioCall("bioSave",j.secret);
+      if(!r.ok){accReq("POST","/acct/bio/remove",{id:j.id},a.token).catch(()=>{});return r.text==="cancel"?null:toast(r.text||"Couldn't turn it on.")}
+      KV.set("pk",{native:true,id:j.id,user:a.user});return openModal(`<div class="dlg-ic">🔐</div><h3>Fingerprint sign-in is on</h3><p class="dlg-sub">Next time, just touch the sensor (or look at your phone, if it has secure face unlock). Your fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
+    catch(e){return toast(pkErr(e))}}
+  if(!pkSupported())return toast("Face ID / fingerprint sign-in works in the Quizzio web app on your phone.");
+  try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast("This phone has no Face ID or fingerprint set up. Turn it on in your phone's settings first.")}catch(e){}
+  try{const j=await pkChallenge("reg");
+    const cred=await navigator.credentials.create({publicKey:{challenge:pkUnb64(j.challenge),rp:{name:"Quizzio",id:j.rpId},user:{id:pkUnb64(j.userId),name:j.name,displayName:j.name},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},attestation:"none",timeout:60000}});
+    const r=await accReq("POST","/acct/pk/regfinish",{rpId:j.rpId,clientDataJSON:pkB64(cred.response.clientDataJSON),attestationObject:pkB64(cred.response.attestationObject),label:pkLabel()},a.token);
+    KV.set("pk",{id:r.id,user:a.user});openModal(`<div class="dlg-ic">🔐</div><h3>${esc(pkShort())} sign-in is on</h3><p class="dlg-sub">Next time, sign in with ${esc(pkName())} instead of typing your password. Your face or fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
+  catch(e){toast(pkErr(e))}}
+let pkPre=null;
+function pkPrefetch(kind){const a=acc();const p=kind==="reg"?(a?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):null):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname});
+  if(!p)return;pkPre={kind,t:Date.now(),p:p.catch(()=>null)}}
+async function pkChallenge(kind){if(pkPre&&pkPre.kind===kind&&Date.now()-pkPre.t<150000){const j=await pkPre.p;pkPre=null;if(j)return j}
+  const a=acc();return kind==="reg"?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname})}
+async function pkSignIn(){const pk=KV.get("pk",null);
+  if(pk&&pk.native){if(!bioNative())return toast("Fingerprint isn't available on this phone right now.");const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Touch the sensor…"}
+    const r=await bioCall("bioLoad");if(btn){btn.disabled=false;btn.textContent="🔐 Sign in with "+pkShort()}
+    if(!r.ok){if(r.text!=="cancel"){const m=$("acMsg");if(m)m.textContent=r.text;else toast(r.text);if(/isn't set up|changed/.test(r.text))KV.del("pk")}return}
+    try{const j=await accReq("POST","/acct/bio/login",{id:pk.id,secret:r.text});closeModal();document.getElementById("accGate")?.remove();stack=[{v:"home",p:{}}];render();accDone(j)}
+    catch(e){const m=$("acMsg");if(m)m.textContent=e.message;else toast(e.message);if(/isn't set up/.test(e.message)){KV.del("pk");try{AndroidBridge.bioClear()}catch(x){}}}return}
+  if(!pkSupported())return;const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Waiting for "+pkShort()+"…"}
+  try{const j=await pkChallenge("login");
+    const as=await navigator.credentials.get({publicKey:{challenge:pkUnb64(j.challenge),rpId:j.rpId,userVerification:"required",timeout:60000,allowCredentials:pk?[{type:"public-key",id:pkUnb64(pk.id)}]:[]}});
+    const r=await accReq("POST","/acct/pk/loginfinish",{rpId:j.rpId,id:pkB64(as.rawId),clientDataJSON:pkB64(as.response.clientDataJSON),authenticatorData:pkB64(as.response.authenticatorData),signature:pkB64(as.response.signature)});
+    KV.set("pk",{id:pkB64(as.rawId),user:r.user});closeModal();document.getElementById("accGate")?.remove();
+    stack=[{v:"home",p:{}}];render();accDone(r);setTimeout(()=>{document.getElementById("accGate")?.remove();if(cur()?.v!=="home"){stack=[{v:"home",p:{}}];render()}},1500)}
+  catch(e){const m=$("acMsg");if(m)m.textContent=pkErr(e);else toast(pkErr(e));if(/isn't set up/.test(e.message||""))KV.del("pk");
+    const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="🔐 Sign in with "+pkShort()}pkPrefetch("login")}}
+/* sign-in screen: a big Face ID / fingerprint button when this phone is set up */
+const _accSignIn=accSignIn;
+accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);if(!pk||!(pk.native?bioNative():pkSupported()))return;
+  const h=document.querySelector("#modal h3");if(!h)return;
+  h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">🔐 Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
+  $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;if(!pk.native)pkPrefetch("login")};
+/* account page: turn it on / off */
+const _accDialogPk=accDialog;
+accDialog=function(){_accDialogPk();const a=acc();if(!a||!canBio())return;const list=document.querySelector("#modal .acc-list");if(!list)return;
+  const on=KV.get("pk",null)?.user===a.user;if(!on&&!bioNative())pkPrefetch("reg");
+  list.insertAdjacentHTML("beforeend",`<button id="acBioT"><span class="i">🔐</span>${esc(pkShort())} sign-in<span class="go">${on?"On":"Off"} ›</span></button>`);
+  $("acBioT").onclick=()=>{if(!on)return pkSetup();sheetConfirm({icon:"🔐",title:"Turn off "+pkShort()+" sign-in?",text:"You'll sign in with your password on this phone.",ok:"Turn off",cls:"danger"},async()=>{
+    const pk=KV.get("pk");try{await accReq("POST",pk.native?"/acct/bio/remove":"/acct/pk/remove",{id:pk.id},a.token)}catch(e){}if(pk.native){try{AndroidBridge.bioClear()}catch(e){}}KV.del("pk");toast("Turned off.")})}};
+/* after a password sign-in, offer it once */
+const _accDonePk=accDone;
+accDone=function(j,isNew){_accDonePk(j,isNew);if(!canBio()||KV.get("pk",null)?.user===j.user||KV.get("pkAsked","")===j.user)return;
+  setTimeout(async()=>{if(!bioNative()){try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}}
+    if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);if(!bioNative())pkPrefetch("reg");
+    sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
 
 })();</script>
 </body>
