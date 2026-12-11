@@ -2811,9 +2811,9 @@ async function statsShow(){const s=settings();if(!s.aiProxy)return toast("Add th
     const pl=Object.fromEntries((j.plat||[]).map(x=>[x.plat,x.n])),mx=Math.max(1,...(j.days||[]).map(x=>x.n));
     box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">
       ${[["All users",j.total],["Used today",j.today],["Last 7 days",j.week],["Last 30 days",j.month],["New this week",j.newWeek]].map(([a,b])=>`<div class="card" style="padding:12px"><div class="small mute">${a}</div><b style="font-size:1.6rem">${b??0}</b></div>`).join("")}</div>
-      <p class="small" style="margin-top:12px">Android: <b>${pl.android||0}</b> · iPhone: <b>${pl.iphone||0}</b> · Browser: <b>${pl.web||0}</b></p>
-      ${(j.days||[]).length?`<p class="small mute" style="margin:10px 0 4px">New users per day (last 14 days)</p>${j.days.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem"><span style="width:44px">${esc(x.d.slice(5))}</span><span style="height:10px;border-radius:5px;background:var(--accent,#e8a900);width:${Math.max(4,90*x.n/mx)}%"></span><span>${x.n}</span></div>`).join("")}`:""}
-      <p class="small mute" style="margin-top:10px">Counts phones that opened Quizzio online. Each phone counts once, however often it is used.</p>`}
+      <p class="small" style="margin-top:12px">${(j.plat||[]).map(x=>`${esc(x.plat)}: <b>${x.n}</b>`).join(" · ")}</p>
+      ${(j.days||[]).length?`<p class="small mute" style="margin:10px 0 4px">New accounts per day (last 14 days)</p>${j.days.map(x=>`<div style="display:flex;align-items:center;gap:8px;font-size:.8rem"><span style="width:44px">${esc(x.d.slice(5))}</span><span style="height:10px;border-radius:5px;background:var(--accent,#e8a900);width:${Math.max(4,90*x.n/mx)}%"></span><span>${x.n}</span></div>`).join("")}`:""}
+      <p class="small mute" style="margin-top:10px">Counts accounts. One person on several phones or tabs counts once.</p>`}
   catch(e){box.innerHTML=`<p class="small" style="color:#e0304b">Couldn't load: ${esc(e.message)}</p>`}}
 
 /* Friendly version number: 2.<GitHub build number>, e.g. 2.57 */
@@ -3383,7 +3383,7 @@ function uniForm(u){const isNew=!u;u=u||{};openModal(`<h3>${isNew?"Add universit
   <div class="two-col"><label class="field">Short name<input id="unS" placeholder="UG" value="${esc(u.short)}"></label><label class="field">Country<input id="unC" placeholder="Ghana" value="${esc(u.country)}"></label></div>
   ${isNew?"":`<label class="field">Website<input id="unW" value="${esc(u.site)}"></label>`}
   <label class="field">Student email ending(s), comma separated<input id="unE" placeholder="st.ug.edu.gh" value="${esc((u.email||u.emailGuess||[]).join(", "))}"></label>
-  <label class="chk"><input type="checkbox" id="unOk" ${u.email?.length?"checked":""}> I checked this is the <b>student</b> email ending (not staff). Approve it.</label>
+  <label class="chk"><input type="checkbox" id="unOk" ${u.email?.length?"checked":""}><span>I checked this is the student email ending (not staff). Approve it.</span></label>
   <div id="unProgs"></div>${mbtns(isNew?"Save university":"Save")}`);
   let found=[];
   if(isNew)$("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);if(!urls.length)return $("mMsg").textContent="Paste a website link first.";
@@ -3414,7 +3414,7 @@ function aiScan(u){openModal(`<h3>Import programmes · ${esc(u.short||u.name)}</
   let found=[];const have=progsOf(u.id).map(p=>p.name.toLowerCase());
   $("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);$("mMsg").textContent="Reading with AI… (up to a minute)";
     try{const r=await uniScan(urls);found=r.programmes||[];$("unProgs").innerHTML=progChecklist(found,have);if(r.emailEndings?.length&&!u.email?.length){u.emailGuess=r.emailEndings;persist()}
-      $("mMsg").textContent=`Found ${plural(found.length,"programme")}. Untick any that are wrong.`}catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
+      $("mMsg").textContent=found.length?`Found ${plural(found.length,"programme")}. Untick any that are wrong.`:"No programmes found on that page. Paste the page that lists the programmes (e.g. the Admissions or Undergraduate programmes page)."}catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
   $("mYes").onclick=()=>{const n=addCheckedProgs(u,found);persist();closeModal();toast(`${plural(n,"programme")} added.`);render()}}
 
 /* ---- programme view: "Add course here" in every Level/Semester slot ---- */
@@ -3681,7 +3681,7 @@ const _appUpdate=appUpdate;
 appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
   let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
-  if(latest&&latest===APP_VER){try{await cloudSync(true)}catch(e){}return sheetConfirm({icon:"✅",title:"You have the latest version",text:"Quizzio "+APP_VER+" is up to date. If you just uploaded a new version on GitHub, wait for the green ✓ in Actions (about 5 minutes) and try again.",ok:"OK",cancel:"Close"},()=>{})}
+  if(latest&&latest===APP_VER){try{await cloudSync(true)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
   try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.filter(k=>/^quizzio-/.test(k)).map(k=>caches.delete(k)));
     await fetch("index.html?u="+Date.now(),{cache:"reload"}).catch(()=>{})}catch(e){}
