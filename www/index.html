@@ -739,8 +739,8 @@ const SRS_DAYS=[0,0,1,3,7,16,35];
 
 /* ---- state ---- */
 let DATA,PREFS,PROFILES,ACTIVE,U,ADMIN=null;
-const defaultSettings=()=>({school:"",appName:"Quizzio",color:"#c4161c",logo:"",grading:DEFAULT_GRADING.map(x=>({...x})),online:{url:"",key:"",enabled:false},updateUrl:""});
-function settings(){const d=defaultSettings();if(!DATA)return d;if(!DATA.settings||typeof DATA.settings!=="object")DATA.settings=d;else for(const k in d)if(!(k in DATA.settings))DATA.settings[k]=d[k];return DATA.settings}
+const defaultSettings=()=>({school:"",appName:"Quizzio",color:"#c4161c",logo:"",grading:DEFAULT_GRADING.map(x=>({...x})),online:{url:"",key:"",enabled:false},updateUrl:"",aiProxy:"https://quizzio-ai.mpaipaghanata.workers.dev"});
+function settings(){const d=defaultSettings();if(!DATA)return d;if(!DATA.settings||typeof DATA.settings!=="object")DATA.settings=d;else for(const k in d)if(!(k in DATA.settings)||(k==="aiProxy"&&!DATA.settings.aiProxy))DATA.settings[k]=d[k];return DATA.settings}
 const persist=()=>KV.set("data",stripRemote(DATA));
 const savePrefs=()=>{KV.set("prefs",PREFS);try{localStorage.setItem("quizzio-theme",PREFS.theme||"")}catch(e){}};
 const saveProfiles=()=>{KV.set("profiles",PROFILES);KV.set("active",ACTIVE)};
