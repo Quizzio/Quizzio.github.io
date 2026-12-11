@@ -48,5 +48,5 @@ fs.writeFileSync(p("site/sw.js"), sw);
 if (content) fs.writeFileSync(p("site/content.json"), content);
 if (fs.existsSync(p("www/tour.mp4"))) fs.copyFileSync(p("www/tour.mp4"), p("site/tour.mp4"));   // the "automatic question updates" link
 fs.writeFileSync(p("site/.nojekyll"), "");
-fs.writeFileSync(p("site/version.json"), JSON.stringify({ v: VER, notes, date: new Date().toISOString() }));
+fs.writeFileSync(p("site/version.json"), JSON.stringify({ v: VER, notes, required: (() => { try { return !!JSON.parse(fs.readFileSync(p("whatsnew.json"), "utf8")).required; } catch (e) { return false; } })(), date: new Date().toISOString() }));
 console.log("Ready: android/ (Android app) and site/ (web + iPhone app).");
