@@ -3245,7 +3245,7 @@ function coursePlain(p,c){const{dirty,...rest}=c;
 function cloudManifest(hashes){
   return {format:"quizzio-manifest-1",v:Date.now(),app:APP_VERSION,unis:ensureUnis().map(u=>({id:u.id,name:u.name,short:u.short||"",country:u.country||"",email:u.email||[]})),
     programs:DATA.programs.map(p=>({id:p.id,name:p.name,levels:p.levels||null,uni:p.uni||null,
-      courses:p.courses.map(c=>({id:c.id,f:cloudId(c.id),code:c.code||"",title:c.title||"",level:c.level||null,semester:c.semester||null,n:(c.questions||[]).filter(q=>!q.ai).length,v:c.version||1}))})),
+      courses:p.courses.map(c=>({id:c.id,f:cloudId(c.id),code:c.code||"",title:c.title||"",level:c.level||null,semester:c.semester||null,n:c.remote&&!c.questions.length?(c.qn||0):(c.questions||[]).filter(q=>!q.ai).length,v:c.version||1}))})),
     courses:hashes}}
 async function cloudPut(path,txt,key){const r=await http("PUT",cloudBase()+path,{"Content-Type":"application/json","X-Stats-Key":key},txt,60000);
   let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}if(r.status!==200)throw new Error(j.error||"Server said "+r.status);return j}
@@ -3253,8 +3253,13 @@ async function cloudPublish(msgEl,force){
   if(!cloudReady()){msgEl.textContent="Add the server link in Admin › Branding first.";return false}
   let key=KV.get("statsKey","");
   if(!key){key=(prompt("Admin password for the question server (your STATS_KEY on Cloudflare):")||"").trim();if(!key)return false;KV.set("statsKey",key)}
+  try{await cloudManifestGet()}catch(e){}
   const old=force?{}:KV.get("cloudH",{}),hashes={},todo=[];
-  for(const{p,c}of allCourses()){const plain=coursePlain(p,c),h=fnv(plain),f=cloudId(c.id);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain])}
+  const srv=(cloudMem.man&&cloudMem.man.courses)||{};let skipped=0;
+  for(const{p,c}of allCourses()){const f=cloudId(c.id);
+    /* a course that is only a name on this phone (questions never downloaded) is never uploaded: it would wipe the cloud copy */
+    if(c.remote&&!c.questions.length&&!c.dirty){const k=old[f]||srv[f];if(k)hashes[f]=k;skipped++;continue}
+    const plain=coursePlain(p,c),h=fnv(plain);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain])}
   let done=0,fail=null;msgEl.textContent=todo.length?`Uploading ${todo.length} changed course${todo.length>1?"s":""}…`:"Checking…";
   const worker=async()=>{while(todo.length&&!fail){const[f,plain]=todo.shift();
       try{await cloudPut("/pack/c/"+f,await lockText(plain),key);old[f]=hashes[f];done++;msgEl.textContent=`Uploaded ${done} course${done>1?"s":""}…`}
@@ -3263,7 +3268,7 @@ async function cloudPublish(msgEl,force){
   KV.set("cloudH",old);
   if(fail){if(/password/i.test(fail.message))KV.set("statsKey","");msgEl.textContent="Upload stopped: "+fail.message;return false}
   try{await cloudPut("/pack/manifest",JSON.stringify(cloudManifest(hashes)),key)}catch(e){msgEl.textContent="Course list not saved: "+e.message;return false}
-  KV.set("adminFull",true);msgEl.textContent=`Cloud updated: ${done} course${done===1?"":"s"} uploaded.`;return true}
+  msgEl.textContent=`Cloud updated: ${done} course${done===1?"":"s"} uploaded.`;return true}
 /* publishing now goes to the cloud first, GitHub second (only if set up) */
 const _ghPublish=publishGitHub;
 publishGitHub=async function(txt,msgEl){let ok=true;
@@ -3426,7 +3431,7 @@ function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach((
   const p=findP(me.prog);if(p)for(const c of p.courses)if(c.level===me.level||(me.resits||[]).includes(c.id))all.add(c.id);return all}
 /* courses that are online-only are never written to the phone's storage */
 function stripRemote(d){if(!d||!d.programs||!d.programs.some(p=>p.courses.some(c=>c.remote)))return d;
-  return{...d,programs:d.programs.map(p=>({...p,courses:p.courses.map(c=>c.remote?{...c,questions:[],papers:[]}:c)}))}}
+  return{...d,programs:d.programs.map(p=>({...p,courses:p.courses.map(c=>c.remote&&!c.dirty?{...c,questions:[],papers:[]}:c)}))}}
 
 /* ---- download / remove courses to match the rules ---- */
 let cSyncing=false;
@@ -3505,7 +3510,7 @@ function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU
   <label class="field">Programme<select id="clP">${progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label><label class="field">Level<select id="clL"></select></label>${mbtns("Save")}`);
   const fl=()=>{$("clL").innerHTML=levelsFor(findP($("clP").value)).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};$("clP").onchange=fl;fl();
   $("mYes").onclick=async()=>{try{const me2=await accReq("POST","/acct/level",{prog:$("clP").value,level:+$("clL").value},acc().token);KV.set("me",me2);await refreshMe();closeModal();toast("Saved. Downloading your courses…");cloudSync(true)}catch(e){$("mMsg").textContent=e.message}}}
-setInterval(()=>{const me=meInfo();if(acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
+setInterval(()=>{const me=meInfo();if(acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&cur()?.v!=="onboard"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
 
 /* ---- opening a course that isn't stored on this phone ---- */
 const _vCourse18=VIEWS.course;
@@ -3549,8 +3554,7 @@ profileForm=function(p){let h=_pForm(p);const me=meInfo();if(acc()&&me&&me.prog)
 /* ---- admin: level requests + download every course ---- */
 const _vAdm2=VIEWS.admin;
 VIEWS.admin=st=>{_vAdm2(st);if(!ADMIN)return;const set=[...$("app").querySelectorAll("h3")].find(h=>h.textContent==="Settings");if(!set)return;
-  set.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Students</h3><div class="list"><button class="item" id="aLvReq"><span class="main"><b>Level change requests</b><span class="meta">Approve or decline students' fixes</span></span><span aria-hidden="true">›</span></button>
-    <button class="item" id="aAllDl"><span class="main"><b>Download every course (admin)</b><span class="meta">${isAdminFull()?"On: this phone keeps all courses for editing":"Keep all courses on this phone so you can edit them"}</span></span><span aria-hidden="true">›</span></button></div>`)};
+  set.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Students</h3><div class="list"><button class="item" id="aLvReq"><span class="main"><b>Level change requests</b><span class="meta">Approve or decline students' fixes</span></span><span aria-hidden="true">›</span></button></div>`)};
 document.addEventListener("click",async e=>{const t=e.target.closest("#aLvReq, #aAllDl");if(!t||!ADMIN||cur()?.v!=="admin")return;e.stopImmediatePropagation();
   const key=KV.get("statsKey","");if(!key)return toast("Type your admin (stats) password in Branding › App users first.");
   if(t.id==="aAllDl"){KV.set("adminFull",true);toast("Downloading every course…");await cloudSync(true);return render()}
@@ -3572,7 +3576,7 @@ adminGate=async function(){if(ADMIN)return go("admin");const a=acc();if(!a||!nav
    <label class="field">Admin password<input id="adPw" type="password" autocomplete="current-password"></label>${mbtns("Sign in")}`);
   const go2=async()=>{const code=$("adCode").value.trim(),key=$("adPw").value;if(!code||!key)return $("mMsg").textContent="Enter the code and your admin password.";$("mMsg").textContent="Checking…";
     try{await accReq("POST","/acct/admin",{step:"verify",code,key},a.token)}catch(e){return $("mMsg").textContent=e.message}
-    KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;KV.set("adminFull",true);closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
+    KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
   $("mYes").onclick=go2;$("adPw").onkeydown=e=>{if(e.key==="Enter")go2()}};
 
 /* ===== professional dialogs: confirm sheet, account page, sign-out and delete account ===== */
@@ -3613,6 +3617,22 @@ function accWipeLocal(){/* remove every trace on this phone: progress, profiles,
   for(const k of Object.keys(KV.cache||{}))if(k!=="data"&&k!=="uid"&&k!=="launches"&&k!=="shellVer")KV.del(k);
   for(const{c}of allCourses()){c.questions=[];c.papers=[];c.remote=true}persist();
   try{PROFILES.length=0;ACTIVE=null}catch(e){}}
+
+/* ===== the admin is treated like any student on the phone: only their own level offline =====
+   The admin password is kept in memory only (never saved on the phone), so a friend's phone keeps nothing after the app closes. */
+KV.del("adminFull");KV.del("statsKey");
+{const _g=KV.get,_s=KV.set,_d=KV.del;let mem="";
+ KV.get=function(k,d){return k==="statsKey"?(mem||d):_g.call(this,k,d)};
+ KV.set=function(k,v){if(k==="statsKey"){mem=v||"";return}return _s.call(this,k,v)};
+ KV.del=function(k){if(k==="statsKey"){mem="";return}return _d.call(this,k)};
+ setTimeout(()=>{try{_d.call(KV,"statsKey");_d.call(KV,"adminFull")}catch(e){}},3000)}
+/* admin editing a course that isn't stored on this phone: load it online first */
+const _vACourse=VIEWS.aCourse;
+VIEWS.aCourse=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote||c.questions.length||!ADMIN)return _vACourse(st);
+  setTitle(cName(c));if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to edit this course. It isn't stored on this phone.</div>`;return}
+  $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading the course online…</div>`;
+  cloudCourse(c.id,false).then(pr=>{const ic=pr.courses[0];c.topics=ic.topics||[];c.questions=ic.questions||[];c.papers=ic.papers||[];c.version=ic.version||c.version;if(cur()?.v==="aCourse")render()})
+    .catch(e=>{$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
 
 })();</script>
 </body>
