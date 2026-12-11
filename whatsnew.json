@@ -7,5 +7,6 @@
   "Other levels and programmes are available online",
   "Sign up with your student email: one account per student",
   "Faster, safer question storage built to hold millions of questions"
- ]
+ ],
+ "required": true
 }
