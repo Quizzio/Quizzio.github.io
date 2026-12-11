@@ -594,6 +594,12 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 .acc-gate{position:fixed;inset:0;z-index:24;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .ag-card{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .ag-card h1{margin:6px 0 0;font-size:1.8rem}.ag-card p{margin:0 0 8px}.ag-logo{width:84px;height:84px;border-radius:22px;margin:0 auto}
+/* Slimmer bottom bar */
+.tabbar{padding:3px 8px max(4px,calc(env(safe-area-inset-bottom) * .55))!important}
+.tabbar button{min-height:46px!important;gap:1px!important;font-size:.7rem!important}
+.tabbar button .pill{width:50px!important;height:26px!important;border-radius:13px!important}
+.tabbar button svg{width:20px!important;height:20px!important}
+.tabbar .dot{top:0!important}
 </style>
 </head>
 <body>
@@ -724,7 +730,8 @@ const KV={cache:{},db:null,
   del(k){delete this.cache[k];if(this.db){try{this.db.transaction("kv","readwrite").objectStore("kv").delete(k)}catch(e){}}else localStorage.removeItem("quizzio:"+k)}};
 
 /* ---- constants ---- */
-const LEVELS=[100,200,300,400];
+const LEVELS=[100,200,300,400,500,600,700];
+function levelsFor(p){const n=clamp(+(p&&p.levels)||Math.max(4,...((p&&p.courses)||[]).map(c=>Math.ceil((+c.level||100)/100))),1,7);return LEVELS.slice(0,n)}
 const TYPES={mcq:"Multiple choice",multi:"Multi-select",tf:"True / False",fill:"Fill in the blank",code:"Code output",match:"Matching",order:"Ordering",written:"Written answer"};
 const DIFF=["easy","medium","hard"];
 const DEFAULT_GRADING=[{g:"A",min:70,pt:5},{g:"B",min:60,pt:4},{g:"C",min:50,pt:3},{g:"D",min:45,pt:2},{g:"E",min:40,pt:1},{g:"F",min:0,pt:0}];
@@ -733,8 +740,8 @@ const SRS_DAYS=[0,0,1,3,7,16,35];
 /* ---- state ---- */
 let DATA,PREFS,PROFILES,ACTIVE,U,ADMIN=null;
 const defaultSettings=()=>({school:"",appName:"Quizzio",color:"#c4161c",logo:"",grading:DEFAULT_GRADING.map(x=>({...x})),online:{url:"",key:"",enabled:false},updateUrl:""});
-function settings(){DATA.settings=Object.assign(defaultSettings(),DATA.settings||{});return DATA.settings}
-const persist=()=>KV.set("data",DATA);
+function settings(){const d=defaultSettings();if(!DATA)return d;if(!DATA.settings||typeof DATA.settings!=="object")DATA.settings=d;else for(const k in d)if(!(k in DATA.settings))DATA.settings[k]=d[k];return DATA.settings}
+const persist=()=>KV.set("data",stripRemote(DATA));
 const savePrefs=()=>{KV.set("prefs",PREFS);try{localStorage.setItem("quizzio-theme",PREFS.theme||"")}catch(e){}};
 const saveProfiles=()=>{KV.set("profiles",PROFILES);KV.set("active",ACTIVE)};
 const blankUser=()=>({best:{},hist:[],srs:{},marks:[],daily:{last:"",streak:0,bestStreak:0,done:{}},badges:{},outbox:[],answered:0,right:0});
@@ -1301,7 +1308,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
 VIEWS.program=st=>{const p=findP(st.p);if(!p)return back();setTitle(p.name);
   const list=p.courses.filter(c=>c.level===st.lv&&c.semester===st.sm).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title));
   $("app").innerHTML=`<h1>${esc(p.name)}</h1>
-  <div class="chips" role="group" aria-label="Level">${LEVELS.map(l=>`<button data-lv="${l}" aria-pressed="${l===st.lv}">Level ${l}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Level">${levelsFor(p).map(l=>`<button data-lv="${l}" aria-pressed="${l===st.lv}">Level ${l}</button>`).join("")}</div>
   <div class="tabs two" role="group" aria-label="Semester">${[1,2].map(s=>`<button data-sm="${s}" aria-pressed="${s===st.sm}">Semester ${s}</button>`).join("")}</div>
   ${list.length?`<div class="list">${list.map(c=>courseItem(c,`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}${credOf(c)?`, ${plural(credOf(c),"credit hour")}`:""}`)).join("")}</div>
   ${list.length>1?`<button class="item mt" id="semMix"><span class="badge-c" style="background:var(--gold);color:#17181c">${ic("grid")}</span><span class="main"><b>Mixed semester paper</b><span class="meta">Questions from all ${list.length} courses</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`:""}`
@@ -1638,7 +1645,7 @@ function exportDialog(){const progs=DATA.programs;
   $("mYes").onclick=async()=>{const v=$("xScope").value;let ps;
     if(v==="all")ps=progs;else if(v.startsWith("p:"))ps=[findP(v.slice(2))];else{const[p,c]=courseById(v.slice(2));ps=[{...p,courses:[c]}]}
     for(const p of ps)for(const c of p.courses)if(c.dirty||!c.version){c.version=(c.version||0)+1;c.updated=today();delete c.dirty}persist();
-    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,courses:p.courses.map(c=>{const{dirty,...rest}=c;return{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}})}))};
+    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,levels:p.levels,uni:p.uni,degree:p.degree,courses:p.courses.map(c=>{const{dirty,...rest}=c;return{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}})}))};
     if($("xSet").checked)pack.settings=settings();
     let txt=JSON.stringify(pack);if($("xLock").checked){try{txt=await lockText(txt)}catch(e){return $("mMsg").textContent="Could not lock: "+e.message}}
     if(window.__pub){window.__pub=false;const ok=await publishGitHub(txt,$("mMsg"));if(ok){closeModal();openModal(`<h3>Published</h3><p style="margin:0">Your questions are on GitHub. In about 6 minutes every student's app downloads them the next time it is online.</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}return}
@@ -1654,12 +1661,12 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
 function courseForm(c,fn){openModal(`<h3>${c?"Edit course":"Add course"}</h3>
   <div class="two-col"><label class="field">Code<input id="cCode" placeholder="CSC 101" value="${esc(c?.code)}"></label><label class="field">Units<input id="cUnits" type="number" min="0" max="12" inputmode="numeric" value="${esc(c?.units??3)}"></label></div>
   <label class="field">Title<input id="cTitle" placeholder="Introduction to Computing" value="${esc(c?.title)}"></label>
-  <div class="two-col"><label class="field">Level<select id="cLv">${LEVELS.map(l=>`<option value="${l}" ${c?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label>
+  <div class="two-col"><label class="field">Level<select id="cLv">${levelsFor(findP(window.__curP)).map(l=>`<option value="${l}" ${c?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label>
   <label class="field">Semester<select id="cSm"><option value="1">Semester 1</option><option value="2" ${c?.semester===2?"selected":""}>Semester 2</option></select></label></div>${mbtns()}`);
   $("mYes").onclick=()=>{const v={code:$("cCode").value.trim(),title:$("cTitle").value.trim(),units:clamp(+$("cUnits").value||0,0,12),level:+$("cLv").value,semester:+$("cSm").value};if(!v.title)return $("mMsg").textContent="Enter a title.";fn(v);closeModal()}}
-VIEWS.aProgram=st=>{if(needAdmin())return;const p=findP(st.p);if(!p)return back();setTitle(p.name);
+VIEWS.aProgram=st=>{if(needAdmin())return;const p=findP(st.p);if(!p)return back();setTitle(p.name);window.__curP=p.id;
   $("app").innerHTML=`<h1>${esc(p.name)}</h1><div class="row" style="margin:14px 0"><button class="btn" id="aAddC">Add course</button></div>
-  ${LEVELS.map(l=>`<h3 class="mt">Level ${l}</h3>${[1,2].map(s=>{const cs=p.courses.filter(c=>c.level===l&&c.semester===s);return `<div class="small mute" style="margin-top:8px">Semester ${s}</div>
+  ${levelsFor(p).map(l=>`<h3 class="mt">Level ${l}</h3>${[1,2].map(s=>{const cs=p.courses.filter(c=>c.level===l&&c.semester===s);return `<div class="small mute" style="margin-top:8px">Semester ${s}</div>
     ${cs.length?`<div class="list" style="margin:6px 0">${cs.map(c=>`<div class="item static"><span class="main"><b>${esc(c.code?c.code+" · ":"")}${esc(c.title)}</b><span class="meta">${plural(c.topics.length,"topic")} · ${plural(c.questions.length,"question")} · v${c.version||0}${c.dirty?" · changed":""}</span></span>
      <span class="row"><button class="btn sm" data-open="${esc(c.id)}">Manage</button><button class="btn ghost sm" data-edit="${esc(c.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(c.id)}">Delete</button></span></div>`).join("")}</div>`:`<div class="small mute">None</div>`}`}).join("")}`).join("")}`;
   $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -2039,6 +2046,7 @@ async function importPack(txt,opts={}){
     let p=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase());
     if(!p){p={id:ip.id||uid(),name:String(ip.name),courses:[]};DATA.programs.push(p)}else if(ip.name)p.name=String(ip.name);
     if(ip.sample)p.sample=true;else delete p.sample;
+    if(ip.levels)p.levels=clamp(+ip.levels||4,1,7);if(ip.uni)p.uni=String(ip.uni).slice(0,60);if(ip.degree)p.degree=String(ip.degree).slice(0,40);
     for(const ic of ip.courses||[]){if(!ic||!ic.title)continue;const lv=+ic.level,sm=+ic.semester;if(!LEVELS.includes(lv)||![1,2].includes(sm))continue;
       let c=p.courses.find(x=>x.id===ic.id)||p.courses.find(x=>x.code&&x.code===ic.code&&x.level===lv&&x.semester===sm);
       const iv=+ic.version||0;
@@ -3202,6 +3210,335 @@ const _vCourseF=VIEWS.course;VIEWS.course=st=>{_vCourseF(st);const[p,c]=courseBy
 
 /* ---------- quiz screen: keep AI output, add drag and drop ---------- */
 const _vQuizF=VIEWS.quiz;VIEWS.quiz=st=>{_vQuizF(st);try{const it=S&&S.items[S.i];if(it&&it._aiHTML&&$("aiExOut"))aiPaint(it);dndQuiz()}catch(e){}};
+
+/* ---- 16-cloud.js ---- */
+/* ===== 16 · Cloud question storage (Cloudflare R2 through the Worker) =====
+   Admin publish uploads one locked file per changed course + a small manifest.
+   Students download single courses on demand (cloudCourse). */
+const cloudId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80);
+function cloudBase(){const s=settings();return s.aiProxy?s.aiProxy.replace(/\/+$/,""):""}
+function cloudReady(){return !!cloudBase()}
+function coursePlain(p,c){const{dirty,...rest}=c;
+  return JSON.stringify({format:"quizpack-2",programs:[{id:p.id,name:p.name,levels:p.levels,uni:p.uni,degree:p.degree,courses:[{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}]}]})}
+function cloudManifest(hashes){
+  return {format:"quizzio-manifest-1",v:Date.now(),app:APP_VERSION,unis:ensureUnis().map(u=>({id:u.id,name:u.name,short:u.short||"",country:u.country||"",email:u.email||[]})),
+    programs:DATA.programs.map(p=>({id:p.id,name:p.name,levels:p.levels||null,uni:p.uni||null,
+      courses:p.courses.map(c=>({id:c.id,f:cloudId(c.id),code:c.code||"",title:c.title||"",level:c.level||null,semester:c.semester||null,n:(c.questions||[]).filter(q=>!q.ai).length,v:c.version||1}))})),
+    courses:hashes}}
+async function cloudPut(path,txt,key){const r=await http("PUT",cloudBase()+path,{"Content-Type":"application/json","X-Stats-Key":key},txt,60000);
+  let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}if(r.status!==200)throw new Error(j.error||"Server said "+r.status);return j}
+async function cloudPublish(msgEl,force){
+  if(!cloudReady()){msgEl.textContent="Add the server link in Admin › Branding first.";return false}
+  let key=KV.get("statsKey","");
+  if(!key){key=(prompt("Admin password for the question server (your STATS_KEY on Cloudflare):")||"").trim();if(!key)return false;KV.set("statsKey",key)}
+  const old=force?{}:KV.get("cloudH",{}),hashes={},todo=[];
+  for(const{p,c}of allCourses()){const plain=coursePlain(p,c),h=fnv(plain),f=cloudId(c.id);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain])}
+  let done=0,fail=null;msgEl.textContent=todo.length?`Uploading ${todo.length} changed course${todo.length>1?"s":""}…`:"Checking…";
+  const worker=async()=>{while(todo.length&&!fail){const[f,plain]=todo.shift();
+      try{await cloudPut("/pack/c/"+f,await lockText(plain),key);old[f]=hashes[f];done++;msgEl.textContent=`Uploaded ${done} course${done>1?"s":""}…`}
+      catch(e){fail=e}}};
+  await Promise.all([worker(),worker(),worker()]);
+  KV.set("cloudH",old);
+  if(fail){if(/password/i.test(fail.message))KV.set("statsKey","");msgEl.textContent="Upload stopped: "+fail.message;return false}
+  try{await cloudPut("/pack/manifest",JSON.stringify(cloudManifest(hashes)),key)}catch(e){msgEl.textContent="Course list not saved: "+e.message;return false}
+  KV.set("adminFull",true);msgEl.textContent=`Cloud updated: ${done} course${done===1?"":"s"} uploaded.`;return true}
+/* publishing now goes to the cloud first, GitHub second (only if set up) */
+const _ghPublish=publishGitHub;
+publishGitHub=async function(txt,msgEl){let ok=true;
+  if(cloudReady()){ok=await cloudPublish(msgEl);if(!ok)return false}
+  const g=KV.get("gh",null);if(g&&g.token){const m=msgEl.textContent;const gh=await _ghPublish(txt,msgEl);if(gh&&ok)msgEl.textContent=m;return ok&&gh}
+  return ok};
+/* ---- student side: download one course ---- */
+const cloudMem={};
+async function cloudGet(path){const r=await http("GET",cloudBase()+path,{"X-Device":appUid()},null,45000);
+  let j=null;try{j=JSON.parse(r.text||"null")}catch(e){}
+  if(r.status!==200)throw new Error((j&&j.error)||"Download failed ("+r.status+")");return{text:r.text,json:j}}
+async function cloudManifestGet(){if(cloudMem.man&&Date.now()-cloudMem.manT<600e3)return cloudMem.man;
+  const{json}=await cloudGet("/pack/manifest");cloudMem.man=json;cloudMem.manT=Date.now();return json}
+/* keep=true stores the course on the phone (offline); false = online-only session copy */
+async function cloudCourse(id,keep){const{text}=await cloudGet("/pack/c/"+cloudId(id));
+  if(keep)return importPack(text,{keepSettings:true});
+  const o=JSON.parse(await unlockText(JSON.parse(text)));return o.programs[0]}
+/* ---- admin: show storage use with the user numbers ---- */
+const _statsShow=statsShow;
+statsShow=async function(){await _statsShow();const key=KV.get("statsKey","");if(!cloudReady()||!key)return;
+  try{const r=await http("GET",cloudBase()+"/pack/usage",{"X-Stats-Key":key},null,20000);if(r.status!==200)return;const u=JSON.parse(r.text);
+    const pct=(a,b)=>Math.min(100,Math.round(a/b*1000)/10),gb=x=>(x/1024**3).toFixed(x>1024**3?2:4);
+    $("stOut").insertAdjacentHTML("beforeend",`<h3 class="mt2">Question storage (${esc(u.month)})</h3><p class="small mute" style="margin:0">Stops automatically at 90% of Cloudflare's free plan, so you are never charged.</p>
+      <div class="card" style="padding:12px;margin-top:8px">${[["Downloads",u.downloads,u.limits.B,""],["Saves",u.saves,u.limits.A,""],["Storage",u.bytes,u.limits.bytes,"GB"]].map(([n,a,b,unit])=>
+        `<div class="small" style="margin:6px 0">${n}: <b>${unit?gb(a)+" GB":a.toLocaleString()}</b> of ${unit?gb(b)+" GB":b.toLocaleString()} (${pct(a,b)}%)<div style="height:6px;border-radius:3px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:3px;width:${pct(a,b)}%;background:${pct(a,b)>80?"#d33":"var(--brand)"}"></div></div></div>`).join("")}</div>
+      <button class="btn ghost sm mt" id="cloudAll" type="button">Upload every course again</button><p class="small mute" id="cloudMsg"></p>`);
+    $("cloudAll").onclick=()=>cloudPublish($("cloudMsg"),true)}catch(e){}};
+
+/* ---- 17-unis.js ---- */
+/* ===== 17 · Universities: one blueprint for every school, admin search, AI import =====
+   University → Programme (1–7 levels) → Level → Semester 1/2 → Course → Questions.
+   Universities live in settings().unis so they travel to every phone with Publish. */
+function ensureUnis(){const s=settings();
+  if(!Array.isArray(s.unis)||!s.unis.length)s.unis=[{id:"knust",name:"Kwame Nkrumah University of Science and Technology",short:"KNUST",country:"Ghana",site:"https://www.knust.edu.gh",email:["st.knust.edu.gh"]}];
+  for(const p of DATA.programs){if(!p.uni)p.uni=s.unis[0].id;if(!p.levels)p.levels=levelsFor(p).length}
+  return s.unis}
+const findU=id=>ensureUnis().find(u=>u.id===id);
+const uniLabel=u=>u?(u.short?u.short+" · ":"")+u.name:"No university";
+const progsOf=uid_=>DATA.programs.filter(p=>p.uni===uid_);
+const cleanDomain=d=>String(d||"").trim().toLowerCase().replace(/^.*@/,"").replace(/^https?:\/\//,"").replace(/[^a-z0-9.-]/g,"");
+const lvSelect=(id,val)=>`<select id="${id}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===(val||4)?"selected":""}>${n} level${n>1?"s":""} (Level 100–${n*100})</option>`).join("")}</select>`;
+
+/* ---- admin home: universities + search replace the flat programme list ---- */
+const _vAdmin=VIEWS.admin;
+VIEWS.admin=st=>{_vAdmin(st);if(!ADMIN)return;const unis=ensureUnis();
+  const addP=$("aAddP");if(addP){addP.textContent="Add university";addP.id="aAddU"}
+  const oldList=[...$("app").querySelectorAll(".list, .empty")].find(x=>x.querySelector("[data-open]")||x.classList.contains("empty"));
+  const html=`<label class="field" style="margin-top:4px">Search<input id="aSearch" type="search" placeholder="University, programme or course code…" autocomplete="off"></label><div id="aRes"></div>
+   <div class="list" id="uniList">${unis.map(u=>{const ps=progsOf(u.id);return `<div class="item static"><span class="main"><b>${esc(uniLabel(u))}</b><span class="meta">${plural(ps.length,"programme")} · ${plural(ps.reduce((a,p)=>a+p.courses.reduce((b,c)=>b+c.questions.length,0),0),"question")}${u.email?.length?" · "+esc(u.email.join(", ")):" · email ending not approved"}</span></span>
+     <span class="row"><button class="btn sm" data-uni="${esc(u.id)}">Open</button></span></div>`}).join("")}</div>`;
+  if(oldList)oldList.outerHTML=html;
+  const run=()=>{const q=$("aSearch").value.trim().toLowerCase(),box=$("aRes");if(q.length<2){box.innerHTML="";return}
+    const out=[];for(const u of unis)if((u.name+" "+(u.short||"")+" "+(u.country||"")).toLowerCase().includes(q))out.push(`<button class="item" data-uni="${esc(u.id)}"><span class="main"><b>${esc(uniLabel(u))}</b><span class="meta">University</span></span></button>`);
+    for(const p of DATA.programs){const u=findU(p.uni);if(p.name.toLowerCase().includes(q))out.push(`<button class="item" data-prog="${esc(p.id)}"><span class="main"><b>${esc(p.name)}</b><span class="meta">Programme · ${esc(u?.short||u?.name||"")}</span></span></button>`);
+      for(const c of p.courses)if(((c.code||"")+" "+c.title).toLowerCase().includes(q))out.push(`<button class="item" data-crs="${esc(p.id)}|${esc(c.id)}"><span class="main"><b>${esc(cName(c))} · ${esc(c.title)}</b><span class="meta">${esc(u?.short||"")} · ${esc(p.name)} · Level ${c.level} · Sem ${c.semester} · ${plural(c.questions.length,"question")}</span></span></button>`)}
+    box.innerHTML=out.length?`<div class="list" style="margin:6px 0 12px">${out.slice(0,40).join("")}</div>`:`<p class="small mute">Nothing matches “${esc(q)}”.</p>`};
+  $("aSearch").oninput=run;
+};
+
+/* ---- university view ---- */
+VIEWS.aUni=st=>{if(needAdmin())return;const u=findU(st.u);if(!u)return back();setTitle(u.short||u.name);const ps=progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name));
+  $("app").innerHTML=`<h1>${esc(u.name)}</h1><p class="mute" style="margin:0">${esc([u.short,u.country].filter(Boolean).join(" · "))}${u.site?` · ${esc(u.site)}`:""}</p>
+  <p class="small" style="margin:6px 0 0">Student email: ${u.email?.length?`<b>${esc(u.email.map(x=>"…@"+x).join(", "))}</b>`:`<span style="color:#c33">not approved yet</span>`}${u.emailGuess?.length&&!u.email?.length?` · AI found: ${esc(u.emailGuess.join(", "))}`:""}</p>
+  <div class="row" style="margin:14px 0"><button class="btn" id="uAddP">Add programme</button><button class="btn ghost" id="uAI">Import programmes with AI</button><button class="btn ghost sm" id="uEdit">Edit university</button><button class="btn ghost sm" id="uDel">Delete</button></div>
+  <label class="field">Search this university<input id="uFind" type="search" placeholder="Programme name…"></label>
+  ${ps.length?`<div class="list" id="uProgs">${ps.map(p=>`<div class="item static" data-name="${esc(p.name.toLowerCase())}"><span class="main"><b>${esc(p.name)}</b><span class="meta">${esc(p.degree||"Bachelor")} · ${plural(levelsFor(p).length,"level")} · ${plural(p.courses.length,"course")} · ${plural(p.courses.reduce((a,c)=>a+c.questions.length,0),"question")}</span></span>
+    <span class="row"><button class="btn sm" data-open="${esc(p.id)}">Open</button><button class="btn ghost sm" data-ed="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(p.id)}">Delete</button></span></div>`).join("")}</div>`:`<div class="empty">No programmes yet. Add one, or import them with AI from the university website.</div>`}`;
+  const f=$("uFind");f.oninput=()=>{const q=f.value.trim().toLowerCase();$$("#uProgs .item").forEach(x=>x.classList.toggle("hide",!!q&&!x.dataset.name.includes(q)))};
+  $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+    if(t.id==="uAddP")progForm(u,null);
+    else if(t.id==="uAI")aiScan(u);
+    else if(t.id==="uEdit")uniForm(u);
+    else if(t.id==="uDel"){const n=progsOf(u.id).length;confirmBox(n?`Delete ${u.short||u.name} and its ${plural(n,"programme")} with all their courses and questions?`:`Delete ${u.short||u.name}?`,"Delete",()=>{DATA.programs=DATA.programs.filter(p=>p.uni!==u.id);const s=settings();s.unis=s.unis.filter(x=>x!==u);persist();back()})}
+    else if(d.open)go("aProgram",{p:d.open});
+    else if(d.ed)progForm(u,findP(d.ed));
+    else if(d.del){const p=findP(d.del);confirmBox(`Delete ${p.name} and its ${plural(p.courses.length,"course")}?`,"Delete",()=>{DATA.programs=DATA.programs.filter(x=>x!==p);persist();render()})}}};
+
+function progForm(u,p){openModal(`<h3>${p?"Edit programme":"Add programme"} · ${esc(u.short||u.name)}</h3>
+  <label class="field">Programme name<input id="pgN" placeholder="BSc Computer Science" value="${esc(p?.name)}"></label>
+  <div class="two-col"><label class="field">Degree<input id="pgD" placeholder="Bachelor" value="${esc(p?.degree||"Bachelor")}"></label><label class="field">How many years / levels${lvSelect("pgL",p?levelsFor(p).length:4)}</label></div>
+  <p class="small mute" style="margin:0">Every level automatically gets Semester 1 and Semester 2. Just add courses and questions.</p>${mbtns(p?"Save":"Add")}`);
+  $("mYes").onclick=()=>{const name=$("pgN").value.trim(),levels=+$("pgL").value,degree=$("pgD").value.trim()||"Bachelor";if(!name)return $("mMsg").textContent="Enter a name.";
+    if(DATA.programs.some(x=>x!==p&&x.uni===u.id&&x.name.toLowerCase()===name.toLowerCase()))return $("mMsg").textContent="That programme already exists here.";
+    const hidden=p?p.courses.filter(c=>c.level>levels*100).length:0;if(hidden)return $("mMsg").textContent=`${plural(hidden,"course")} are above Level ${levels*100}. Move or delete them first.`;
+    if(p){Object.assign(p,{name,levels,degree});p.courses.forEach(touch)}else DATA.programs.push({id:uid(),name,degree,levels,uni:u.id,courses:[]});persist();closeModal();render()}}
+
+function uniForm(u){const isNew=!u;u=u||{};openModal(`<h3>${isNew?"Add university":"Edit university"}</h3>
+  ${isNew?`<p class="small mute" style="margin:0">Paste the university's website (its programmes page works best), tap <b>Fill in with AI</b>, check the result, then Save.</p>
+  <label class="field">Website link(s) — up to 3, one per line<textarea id="unUrl" rows="2" placeholder="https://www.ug.edu.gh/academics/programmes">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Fill in with AI</button>`:""}
+  <label class="field">Full name<input id="unN" value="${esc(u.name)}"></label>
+  <div class="two-col"><label class="field">Short name<input id="unS" placeholder="UG" value="${esc(u.short)}"></label><label class="field">Country<input id="unC" placeholder="Ghana" value="${esc(u.country)}"></label></div>
+  ${isNew?"":`<label class="field">Website<input id="unW" value="${esc(u.site)}"></label>`}
+  <label class="field">Student email ending(s), comma separated<input id="unE" placeholder="st.ug.edu.gh" value="${esc((u.email||u.emailGuess||[]).join(", "))}"></label>
+  <label class="chk"><input type="checkbox" id="unOk" ${u.email?.length?"checked":""}> I checked this is the <b>student</b> email ending (not staff). Approve it.</label>
+  <div id="unProgs"></div>${mbtns(isNew?"Save university":"Save")}`);
+  let found=[];
+  if(isNew)$("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);if(!urls.length)return $("mMsg").textContent="Paste a website link first.";
+    $("mMsg").textContent="Reading the website with AI… (up to a minute)";try{const r=await uniScan(urls);
+      if(r.name&&!$("unN").value)$("unN").value=r.name;if(r.short&&!$("unS").value)$("unS").value=r.short;if(r.country&&!$("unC").value)$("unC").value=r.country;
+      if(r.emailEndings?.length&&!$("unE").value)$("unE").value=r.emailEndings.join(", ");found=r.programmes||[];
+      $("unProgs").innerHTML=progChecklist(found,[]);$("mMsg").textContent=`Found ${plural(found.length,"programme")}. Untick any that are wrong.`+(r.emailEndings?.length?" Check the email ending before approving it.":" No student email ending found — ask a student and type it in.")}
+    catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
+  $("mYes").onclick=()=>{const name=$("unN").value.trim();if(!name)return $("mMsg").textContent="Enter the university name.";
+    const ends=$("unE").value.split(",").map(cleanDomain).filter(x=>/\.[a-z]{2,}$/.test(x)),ok=$("unOk").checked;
+    if(ok&&!ends.length)return $("mMsg").textContent="Type the student email ending, e.g. st.ug.edu.gh";
+    const s=settings();ensureUnis();
+    if(isNew){if(s.unis.some(x=>x.name.toLowerCase()===name.toLowerCase()))return $("mMsg").textContent="That university is already added.";
+      u={id:uid(),name,short:$("unS").value.trim(),country:$("unC").value.trim(),site:($("unUrl").value.split(/\s+/)[0]||"").trim(),email:ok?ends:[],emailGuess:ok?[]:ends};s.unis.push(u);
+      addCheckedProgs(u,found)}
+    else Object.assign(u,{name,short:$("unS").value.trim(),country:$("unC").value.trim(),site:$("unW").value.trim(),email:ok?ends:[],emailGuess:ok?[]:ends});
+    persist();closeModal();isNew?go("aUni",{u:u.id}):render()}}
+
+const progChecklist=(found,have)=>found.length?`<h3 class="mt">Programmes found</h3><div class="list" style="max-height:40vh;overflow:auto">${found.map((p,i)=>{const dup=have.includes(p.name.toLowerCase());
+  return `<label class="item static" style="gap:8px"><input type="checkbox" class="ucp" data-i="${i}" ${dup?"disabled":"checked"}><span class="main"><b>${esc(p.name)}</b><span class="meta">${esc(p.degree||"Bachelor")}${dup?" · already added":""}</span></span>
+  <select class="ucl" data-i="${i}" aria-label="Levels">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===(p.levels||4)?"selected":""}>${n} yrs</option>`).join("")}</select></label>`}).join("")}</div>`:"";
+function addCheckedProgs(u,found){let n=0;$$(".ucp").forEach(cb=>{if(!cb.checked||cb.disabled)return;const p=found[+cb.dataset.i],lv=+document.querySelector(`.ucl[data-i="${cb.dataset.i}"]`).value;
+  if(DATA.programs.some(x=>x.uni===u.id&&x.name.toLowerCase()===p.name.toLowerCase()))return;DATA.programs.push({id:uid(),name:p.name,degree:p.degree||"Bachelor",levels:clamp(lv,1,7),uni:u.id,courses:[]});n++});return n}
+async function uniScan(urls){const s=settings(),key=KV.get("statsKey","");if(!s.aiProxy)throw new Error("add the server link in Branding first");if(!key)throw new Error("type your admin (stats) password in Branding › App users first");
+  const r=await http("POST",cloudBase()+"/uni/scan",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({urls}),120000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+  if(r.status!==200)throw new Error(j.error||"server said "+r.status);return j}
+function aiScan(u){openModal(`<h3>Import programmes · ${esc(u.short||u.name)}</h3><label class="field">Programmes page link(s), one per line<textarea id="unUrl" rows="2">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Read with AI</button><div id="unProgs"></div>${mbtns("Add ticked programmes")}`);
+  let found=[];const have=progsOf(u.id).map(p=>p.name.toLowerCase());
+  $("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);$("mMsg").textContent="Reading with AI… (up to a minute)";
+    try{const r=await uniScan(urls);found=r.programmes||[];$("unProgs").innerHTML=progChecklist(found,have);if(r.emailEndings?.length&&!u.email?.length){u.emailGuess=r.emailEndings;persist()}
+      $("mMsg").textContent=`Found ${plural(found.length,"programme")}. Untick any that are wrong.`}catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
+  $("mYes").onclick=()=>{const n=addCheckedProgs(u,found);persist();closeModal();toast(`${plural(n,"programme")} added.`);render()}}
+
+/* ---- programme view: "Add course here" in every Level/Semester slot ---- */
+const _vAProg17=VIEWS.aProgram;
+VIEWS.aProgram=st=>{_vAProg17(st);const p=findP(st.p);if(!p||!ADMIN)return;const u=findU(p.uni);
+  $("app").querySelector("h1")?.insertAdjacentHTML("afterend",`<p class="mute" style="margin:0">${esc(u?.short||u?.name||"")} · ${esc(p.degree||"Bachelor")} · ${plural(levelsFor(p).length,"level")} <button class="btn ghost sm" id="pgLv" type="button">Change levels</button></p>`);
+  let lv=null;[...$("app").children].forEach(el=>{if(el.tagName==="H3"&&/^Level \d+/.test(el.textContent))lv=+el.textContent.match(/\d+/)[0];
+    else if(lv&&el.classList.contains("small")&&/^Semester [12]$/.test(el.textContent.trim())){const sm=+el.textContent.trim().slice(-1);el.insertAdjacentHTML("beforeend",` <button class="btn ghost sm" data-here="${lv}|${sm}" type="button" style="margin-left:6px">+ Add course here</button>`)}});
+};
+
+/* one click handler for the new admin buttons (capture, so it runs before the view's own handler) */
+document.addEventListener("click",e=>{const t=e.target.closest("#app button");if(!t||!ADMIN)return;const d=t.dataset,v=cur()?.v,st=cur()?.p||{};
+  if(v==="admin"){
+    if(t.id==="aAddU"){e.stopImmediatePropagation();uniForm(null)}
+    else if(d.uni){e.stopImmediatePropagation();go("aUni",{u:d.uni})}
+    else if(d.prog){e.stopImmediatePropagation();go("aProgram",{p:d.prog})}
+    else if(d.crs){e.stopImmediatePropagation();const[p,c]=d.crs.split("|");go("aCourse",{p,c,t:"all",ty:"all"})}}
+  else if(v==="aProgram"){const p=findP(st.p);if(!p)return;
+    if(t.id==="pgLv"){e.stopImmediatePropagation();progForm(findU(p.uni)||ensureUnis()[0],p)}
+    else if(d.here){e.stopImmediatePropagation();const[l,sm]=d.here.split("|").map(Number);
+      courseForm({level:l,semester:sm,units:3},val=>{const c={id:uid(),...val,topics:[],questions:[],papers:[]};touch(c);p.courses.push(c);persist();render()});
+      const h=document.querySelector("#modal h3");if(h)h.textContent="Add course"}}},true);
+
+/* ---- 18-study.js ---- */
+/* ===== 18 · Study rules: university sign-up, my programme & level, offline only for my level (+5 resits) ===== */
+const meInfo=()=>KV.get("me",null);
+const isAdminFull=()=>!!KV.get("adminFull",false);
+/* every account call carries this phone's ID (phone lock) */
+const _accReq=accReq;
+accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
+
+/* ---- which courses may live on this phone ---- */
+function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach(({c})=>all.add(c.id));return all}
+  const me=meInfo();if(!acc()||!me||!me.offline||me.basic||!me.prog)return all;
+  const p=findP(me.prog);if(p)for(const c of p.courses)if(c.level===me.level||(me.resits||[]).includes(c.id))all.add(c.id);return all}
+/* courses that are online-only are never written to the phone's storage */
+function stripRemote(d){if(!d||!d.programs||!d.programs.some(p=>p.courses.some(c=>c.remote)))return d;
+  return{...d,programs:d.programs.map(p=>({...p,courses:p.courses.map(c=>c.remote?{...c,questions:[],papers:[]}:c)}))}}
+
+/* ---- download / remove courses to match the rules ---- */
+let cSyncing=false;
+async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)return false;cSyncing=true;
+  try{let man;try{man=await cloudManifestGet()}catch(e){if(/Not found|404/.test(e.message))return false;throw e}
+    if(!man||!man.programs)return false;
+    if(!ADMIN&&!isAdminFull()&&Array.isArray(man.unis)&&man.unis.length){const s=settings();s.unis=man.unis}
+    /* course shells for everything (names only, no questions) */
+    for(const mp of man.programs){let p=findP(mp.id);if(!p){p={id:mp.id,name:mp.name,courses:[]};DATA.programs.push(p)}
+      p.name=mp.name;if(mp.levels)p.levels=mp.levels;if(mp.uni)p.uni=mp.uni;
+      for(const mc of mp.courses){let c=p.courses.find(x=>x.id===mc.id);
+        if(!c){c={id:mc.id,code:mc.code,title:mc.title,level:mc.level,semester:mc.semester,units:3,topics:[],questions:[],papers:[],remote:true};p.courses.push(c)}
+        c.qn=mc.n}}
+    const own=ownedIds(),hs=KV.get("cH",{});let got=0,fail=0;
+    const want=[];for(const{c}of allCourses()){const f=cloudId(c.id),h=man.courses?.[f]?.h;
+      if(own.has(c.id)){if(h&&(c.remote||!c.questions.length||hs[f]!==h))want.push([c,f,h])}
+      else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
+    for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
+    KV.set("cH",hs);persist();
+    if(manual||got)toast(got?`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""):"Your courses are up to date.");
+    if(["home","program","course","settings"].includes(cur()?.v))render();return true}
+  catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
+const _checkUpd=checkUpdates;
+checkUpdates=async function(manual){if(cloudReady()&&await cloudSync(manual))return;if(!acc()||isAdminFull()||ADMIN)return _checkUpd(manual)};
+
+async function refreshMe(){const a=acc();if(!a||!navigator.onLine)return meInfo();
+  try{const me=await accReq("POST","/acct/me",{},a.token);KV.set("me",me);
+    if(me.prog){const pr=profile();if(pr&&(pr.program!==me.prog||pr.level!==me.level)){pr.program=me.prog;pr.level=me.level;saveProfiles()}KV.set("lv",me.level)}
+    return me}catch(e){return meInfo()}}
+setTimeout(async()=>{if(acc()){await refreshMe();cloudSync(false)}},2500);
+
+/* ---- sign-up with university, programme, level and index number ---- */
+const uniOpts=sel=>ensureUnis().map(u=>`<option value="${esc(u.id)}" ${u.id===sel?"selected":""}>${esc(uniLabel(u))}</option>`).join("")+`<option value="other" ${sel==="other"?"selected":""}>My university isn't listed</option>`;
+function signupFields(pre){return `<label class="field">University<input id="suUF" type="search" placeholder="Search your university…" autocomplete="off"><select id="suUni" size="1">${uniOpts(pre.uni||ensureUnis()[0]?.id)}</select></label>
+  <div id="suStd"><div class="two-col"><label class="field">Programme<select id="suProg"></select></label><label class="field">Level<select id="suLv"></select></label></div>
+  <label class="field">Index number<input id="suIdx" autocomplete="off" autocapitalize="characters" placeholder="e.g. 1234567" value="${esc(pre.idx||"")}"></label></div>
+  <p class="small mute" id="suNote" style="margin:0"></p>`}
+function wireSignupFields(){const uSel=$("suUni"),pSel=$("suProg"),lSel=$("suLv"),note=$("suNote");
+  const fillP=()=>{const u=findU(uSel.value),ps=u?progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)):[];
+    const std=u&&u.email?.length;$("suStd").classList.toggle("hide",!std);
+    pSel.innerHTML=`<option value="">Choose…</option>`+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");fillL();
+    const em=$("suE");if(em)em.placeholder=std?"you@"+u.email[0]:"you@gmail.com";
+    note.innerHTML=uSel.value==="other"?"You'll get a <b>Basic account</b>: every course online only. When your university is added, sign up with your student email for offline use.":
+      std?`Use your <b>${esc(u.short||u.name)} student email</b> (…@${esc(u.email[0])}). One account per student.`:`${esc(u?.short||"This university")} isn't fully set up yet, so you'll get a <b>Basic account</b> (online only).`};
+  const fillL=()=>{const p=findP(pSel.value);lSel.innerHTML=(p?levelsFor(p):[100,200,300,400]).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};
+  uSel.onchange=fillP;pSel.onchange=fillL;
+  $("suUF").oninput=()=>{const q=$("suUF").value.trim().toLowerCase();for(const o of uSel.options)o.hidden=!!q&&o.value!=="other"&&!o.textContent.toLowerCase().includes(q);
+    const first=[...uSel.options].find(o=>!o.hidden);if(first&&uSel.selectedOptions[0]?.hidden){uSel.value=first.value;fillP()}};
+  fillP()}
+function readSignupFields(){const u=findU($("suUni").value),std=u&&u.email?.length;
+  const v={uni:$("suUni").value,prog:std?$("suProg").value:"",level:std?+$("suLv").value:0,idx:std?$("suIdx").value.trim():""};
+  if(std&&!v.prog)return"Choose your programme.";if(std&&v.idx.length<4)return"Enter your index number.";
+  if(std){const em=($("suE").value||"").trim().toLowerCase();if(!u.email.some(d=>em.endsWith("@"+d)))return`Use your ${u.short||u.name} student email (…@${u.email[0]}).`}
+  return v}
+accSignUp=function(pre){openModal(`<h3>Create your account</h3>
+    ${signupFields({})}
+    <label class="field">Email<input id="suE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="suP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+    <div id="suCodeBox" class="hide"><label class="field">Code from your email<input id="suC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label><p class="tiny mute" style="margin:-4px 0 6px">Can't see it? Check your <b>Junk/Spam</b> folder, or <a href="#" id="suAgain">send a new code</a>.</p></div>
+    <div class="msg err" id="suMsg"></div>
+    <div class="row end"><button class="btn ghost" id="suBack">Back</button><button class="btn" id="suGo">Send code</button></div>`);
+  wireSignupFields();let sent=false,info=null;const msg=t=>$("suMsg").textContent=t;
+  const lock=on=>["suUni","suUF","suProg","suLv","suIdx","suE"].forEach(i=>{const x=$(i);if(x){x.disabled=on}});
+  const send=async()=>{msg("");info=readSignupFields();if(typeof info==="string")return msg(info);const em=$("suE").value.trim(),pw=$("suP").value;
+    if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))return msg("Use at least 8 characters with letters and numbers.");
+    accBusyBtns(["suGo"],true);try{await accReq("POST","/acct/code",{email:em,purpose:"signup",...info});sent=true;lock(true);$("suCodeBox").classList.remove("hide");$("suGo").textContent="Create account";toast("Code sent to "+em);$("suC").focus()}catch(e){msg(e.message)}accBusyBtns(["suGo"],false)};
+  $("suGo").onclick=async()=>{if(!sent)return send();msg("");accBusyBtns(["suGo"],true);
+    try{const j=await accReq("POST","/acct/signup",{email:$("suE").value.trim(),pass:$("suP").value,code:$("suC").value.trim(),...info},null);accDone(j,true)}catch(e){msg(e.message);accBusyBtns(["suGo"],false)}};
+  $("suAgain").onclick=e=>{e.preventDefault();sent=false;lock(false);send()};$("suBack").onclick=()=>accSignIn($("suE").value.trim())};
+const _accDone=accDone;
+accDone=function(j,isNew){_accDone(j,isNew);setTimeout(async()=>{await refreshMe();await cloudSync(false)},1200)};
+
+/* ---- accounts made before these rules: choose programme & level once ---- */
+function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU(uniId);if(!u||document.getElementById("chLv"))return;
+  openModal(`<h3 id="chLv">Your programme and level</h3><p class="small mute" style="margin:0">Quizzio keeps your level's courses on your phone for offline use. Choose carefully: you can move up one level each year.</p>
+  <label class="field">Programme<select id="clP">${progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label><label class="field">Level<select id="clL"></select></label>${mbtns("Save")}`);
+  const fl=()=>{$("clL").innerHTML=levelsFor(findP($("clP").value)).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};$("clP").onchange=fl;fl();
+  $("mYes").onclick=async()=>{try{const me2=await accReq("POST","/acct/level",{prog:$("clP").value,level:+$("clL").value},acc().token);KV.set("me",me2);await refreshMe();closeModal();toast("Saved. Downloading your courses…");cloudSync(true)}catch(e){$("mMsg").textContent=e.message}}}
+setInterval(()=>{const me=meInfo();if(acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
+
+/* ---- opening a course that isn't stored on this phone ---- */
+const _vCourse18=VIEWS.course;
+VIEWS.course=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote)return _vCourse18(st);
+  const me=meInfo(),why=me&&me.basic?"Your Basic account uses every course online.":me&&p.id===me.prog?`You didn't select Level ${c.level}. You can practise it online only. To keep it offline, change your level in Settings › My level.`:"This programme isn't yours, so it's online only and can't be downloaded.";
+  if(c.questions.length){_vCourse18(st);$("app").insertAdjacentHTML("afterbegin",`<div class="issue" style="margin-bottom:10px">🌐 Online only. ${esc(why)}</div>`);return}
+  setTitle(cName(c));
+  if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to use this course.<br><span class="small">${esc(why)}</span></div>`;return}
+  $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading questions online…</div>`;
+  cloudCourse(c.id,false).then(prog=>{const ic=prog.courses[0];c.topics=ic.topics||[];c.questions=(ic.questions||[]).map(q=>({...q}));c.papers=ic.papers||[];if(cur()?.v==="course"&&cur().p.c===c.id)render()})
+    .catch(e=>{if(cur()?.v==="course")$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
+
+/* ---- Settings › My level ---- */
+function myLevelDialog(){const me=meInfo(),a=acc();if(!a)return accSignIn();if(!me)return toast("Connect to the internet once to load your account.");
+  if(me.basic)return openModal(`<h3>My level</h3><p style="margin:0">You have a <b>Basic account</b>, so every course is online only. When your university is on Quizzio, create an account with your student email to keep your level offline.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
+  if(!me.prog)return chooseLevelDialog();
+  const p=findP(me.prog),u=findU(me.uni||"knust"),maxL=levelsFor(p).slice(-1)[0],next=me.level+100,wait=me.nextChange&&Date.now()<me.nextChange;
+  const lower=p?p.courses.filter(c=>c.level<me.level).sort((a,b)=>a.level-b.level||(a.code||"").localeCompare(b.code||"")):[];
+  openModal(`<h3>My level</h3><p style="margin:0"><b>${esc(p?.name||"")}</b> · Level ${me.level}<br><span class="small mute">${esc(u?.short||u?.name||"")}${me.offline?" · your level's courses work offline on this phone":" · this phone stores another account's level, so yours is online only here"}</span></p>
+   ${next<=maxL?`<button class="btn mt" id="mlUp" ${wait?"disabled":""}>Move up to Level ${next}</button><p class="tiny mute" style="margin:4px 0 0">${wait?"You can move up again from "+new Date(me.nextChange).toLocaleDateString()+".":"Your Level "+me.level+" offline questions will be removed and Level "+next+" downloaded. Your scores and history are kept."}</p>`:`<p class="small mute">You're in the final level of your programme.</p>`}
+   ${lower.length?`<h3 class="mt2">Resit courses (up to 5 offline)</h3><div class="list" style="max-height:32vh;overflow:auto">${lower.map(c=>`<label class="item static" style="gap:8px"><input type="checkbox" class="mlR" value="${esc(c.id)}" ${(me.resits||[]).includes(c.id)?"checked":""}><span class="main"><b>${esc(cName(c))}</b><span class="meta">Level ${c.level} · Sem ${c.semester} · ${esc(c.title)}</span></span></label>`).join("")}</div><button class="btn ghost sm mt" id="mlRs">Save resit courses</button>`:""}
+   <h3 class="mt2">Made a mistake?</h3>${me.request?`<p class="small">Your request for Level ${me.request.toL} is waiting for the admin.</p>`:`<button class="btn ghost sm" id="mlReq">Ask the admin to fix my programme or level</button>`}
+   <div class="msg err" id="mlMsg"></div><div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  const m=t=>$("mlMsg").textContent=t;
+  $("mlUp")&&($("mlUp").onclick=()=>confirmBox(`Move up to Level ${next}? You can't move up again for 9 months, and going back down needs the admin.`,"Move up",async()=>{
+    try{const me2=await accReq("POST","/acct/level",{level:next},a.token);KV.set("me",me2);await refreshMe();toast("Moving to Level "+next+"…");await cloudSync(true);render()}catch(e){toast(e.message)}}));
+  $("mlRs")&&($("mlRs").onclick=async()=>{const ids=$$(".mlR").filter(x=>x.checked).map(x=>x.value);if(ids.length>5)return m("Choose up to 5 resit courses.");
+    try{await accReq("POST","/acct/resits",{resits:ids},a.token);await refreshMe();closeModal();toast("Resit courses saved.");cloudSync(true)}catch(e){m(e.message)}});
+  $("mlReq")&&($("mlReq").onclick=()=>{const ps=progsOf(me.uni||"knust");openModal(`<h3>Ask the admin</h3><label class="field">Correct programme<select id="rqP">${ps.map(x=>`<option value="${esc(x.id)}" ${x.id===me.prog?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label><label class="field">Correct level<select id="rqL"></select></label><label class="field">Why? (short)<input id="rqW" maxlength="300" placeholder="I chose the wrong level by mistake"></label>${mbtns("Send request")}`);
+    const fl=()=>{$("rqL").innerHTML=levelsFor(findP($("rqP").value)).map(l=>`<option value="${l}" ${l===me.level?"selected":""}>Level ${l}</option>`).join("")};$("rqP").onchange=fl;fl();
+    $("mYes").onclick=async()=>{try{await accReq("POST","/acct/levelreq",{prog:$("rqP").value,level:+$("rqL").value,reason:$("rqW").value},a.token);await refreshMe();closeModal();toast("Request sent to the admin.")}catch(e){$("mMsg").textContent=e.message}}})}
+const _vSetS=VIEWS.settings;
+VIEWS.settings=st=>{_vSetS(st);const box=$("app").querySelector(".lx-set")||$("app");if(!acc())return;const me=meInfo(),p=me&&findP(me.prog);
+  const row=document.createElement("button");row.className="item";row.id="sMyLv";
+  row.innerHTML=`<span class="main"><b>My level</b><span class="meta">${me?.basic?"Basic account · online only":p?esc(p.name)+" · Level "+me.level:"Choose your programme and level"}</span></span><span aria-hidden="true">›</span>`;
+  const first=box.querySelector(".item");first&&first.parentNode?first.parentNode.insertBefore(row,first.nextSibling):box.prepend(row);row.onclick=myLevelDialog};
+/* the profile can't be used to change programme/level any more */
+const _pForm=profileForm;
+profileForm=function(p){let h=_pForm(p);const me=meInfo();if(acc()&&me&&me.prog)h=h.replace('<select id="pfProg"','<select id="pfProg" disabled title="Change in Settings › My level"').replace('<select id="pfLv"','<select id="pfLv" disabled title="Change in Settings › My level"');return h};
+
+/* ---- admin: level requests + download every course ---- */
+const _vAdm2=VIEWS.admin;
+VIEWS.admin=st=>{_vAdm2(st);if(!ADMIN)return;const set=[...$("app").querySelectorAll("h3")].find(h=>h.textContent==="Settings");if(!set)return;
+  set.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Students</h3><div class="list"><button class="item" id="aLvReq"><span class="main"><b>Level change requests</b><span class="meta">Approve or decline students' fixes</span></span><span aria-hidden="true">›</span></button>
+    <button class="item" id="aAllDl"><span class="main"><b>Download every course (admin)</b><span class="meta">${isAdminFull()?"On: this phone keeps all courses for editing":"Keep all courses on this phone so you can edit them"}</span></span><span aria-hidden="true">›</span></button></div>`)};
+document.addEventListener("click",async e=>{const t=e.target.closest("#aLvReq, #aAllDl");if(!t||!ADMIN||cur()?.v!=="admin")return;e.stopImmediatePropagation();
+  const key=KV.get("statsKey","");if(!key)return toast("Type your admin (stats) password in Branding › App users first.");
+  if(t.id==="aAllDl"){KV.set("adminFull",true);toast("Downloading every course…");await cloudSync(true);return render()}
+  try{const r=await http("POST",cloudBase()+"/acct/levelreqs",{"Content-Type":"application/json","X-Stats-Key":key},"{}",20000),j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
+    const nm=(pid)=>findP(pid)?.name||pid||"—";
+    openModal(`<h3>Level change requests</h3>${j.requests.length?`<div class="list">${j.requests.map(q=>`<div class="item static"><span class="main"><b>${esc(q.user)}</b><span class="meta">${esc(nm(q.fromP))} L${q.fromL||"?"} → ${esc(nm(q.toP))} L${q.toL}${q.reason?" · “"+esc(q.reason)+"”":""}</span></span><span class="row"><button class="btn sm" data-ok="${q.id}">Approve</button><button class="btn ghost sm" data-no="${q.id}">Decline</button></span></div>`).join("")}</div>`:`<p class="mute">No requests waiting.</p>`}<div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+    $("modal").onclick=async ev=>{const b=ev.target.closest("[data-ok],[data-no]");if(!b)return;const ok=!!b.dataset.ok;
+      const r2=await http("POST",cloudBase()+"/acct/levelreq/decide",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({id:+(b.dataset.ok||b.dataset.no),ok}),20000);
+      if(r2.status===200){b.closest(".item").remove();toast(ok?"Approved.":"Declined.")}else toast("Couldn't save: HTTP "+r2.status)}}
+  catch(er){toast(er.message)}},true);
 
 })();</script>
 </body>
