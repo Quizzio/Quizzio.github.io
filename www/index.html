@@ -2912,7 +2912,7 @@ const ACC_KEYS=["dailyGoal","dayCount","exams","qnotes","bgSong","music","tourSe
 const acc=()=>{const a=KV.get("acct",null);return a&&a.token?a:null};
 const accUrl=p=>{const s=settings();return s.aiProxy?new URL(p,s.aiProxy).href:""};
 async function accReq(method,path,body,token){const u=accUrl(path);if(!u)throw new Error("Accounts are not set up yet. Ask the admin to add the Quizzio server link.");
-  const h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+  const h={"Content-Type":"application/json","X-Device":appUid()};if(token)h.Authorization="Bearer "+token;
   const r=await http(method,u,h,body?JSON.stringify(body):null,30000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
   if(r.status!==200){const e=new Error(j.error||("Couldn't reach the server (HTTP "+r.status+")."));e.status=r.status;throw e}return j}
 function accBlob(){const users={};for(const p of PROFILES)users[p.id]=KV.get("u:"+p.id,blankUser());const extra={};
@@ -3245,7 +3245,7 @@ async function cloudPublish(msgEl,force){
 /* publishing now goes to the cloud first, GitHub second (only if set up) */
 const _ghPublish=publishGitHub;
 publishGitHub=async function(txt,msgEl){let ok=true;
-  if(cloudReady()){ok=await cloudPublish(msgEl);if(!ok)return false}
+  if(cloudReady()){ok=await cloudPublish(msgEl);return ok} /* questions go only to Cloudflare now; GitHub keeps just the app */
   const g=KV.get("gh",null);if(g&&g.token){const m=msgEl.textContent;const gh=await _ghPublish(txt,msgEl);if(gh&&ok)msgEl.textContent=m;return ok&&gh}
   return ok};
 /* ---- student side: download one course ---- */
@@ -3396,7 +3396,7 @@ const meInfo=()=>KV.get("me",null);
 const isAdminFull=()=>!!KV.get("adminFull",false);
 /* every account call carries this phone's ID (phone lock) */
 const _accReq=accReq;
-accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
+accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me|admin)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
 
 /* ---- which courses may live on this phone ---- */
 function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach(({c})=>all.add(c.id));return all}
@@ -3539,6 +3539,19 @@ document.addEventListener("click",async e=>{const t=e.target.closest("#aLvReq, #
       const r2=await http("POST",cloudBase()+"/acct/levelreq/decide",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({id:+(b.dataset.ok||b.dataset.no),ok}),20000);
       if(r2.status===200){b.closest(".item").remove();toast(ok?"Approved.":"Declined.")}else toast("Couldn't save: HTTP "+r2.status)}}
   catch(er){toast(er.message)}},true);
+
+/* ---- admin sign-in: only the owner's account gets any response; everyone else, 7 taps do nothing ---- */
+let admTry=false;
+adminGate=async function(){if(ADMIN)return go("admin");const a=acc();if(!a||!navigator.onLine||admTry)return;
+  admTry=true;let r;try{r=await accReq("POST","/acct/admin",{step:"start"},a.token)}catch(e){admTry=false;if(e.status!==404&&e.status!==401)toast(e.message);return}
+  admTry=false;
+  openModal(`<h3>Admin sign-in</h3><p class="small mute" style="margin:0">We emailed a 6-digit code to <b>${esc(a.user)}</b>. Check Junk/Spam if you can't see it.</p>
+   <label class="field">Code from your email<input id="adCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+   <label class="field">Admin password<input id="adPw" type="password" autocomplete="current-password"></label>${mbtns("Sign in")}`);
+  const go2=async()=>{const code=$("adCode").value.trim(),key=$("adPw").value;if(!code||!key)return $("mMsg").textContent="Enter the code and your admin password.";$("mMsg").textContent="Checking…";
+    try{await accReq("POST","/acct/admin",{step:"verify",code,key},a.token)}catch(e){return $("mMsg").textContent=e.message}
+    KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;KV.set("adminFull",true);closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
+  $("mYes").onclick=go2;$("adPw").onkeydown=e=>{if(e.key==="Enter")go2()}};
 
 })();</script>
 </body>
