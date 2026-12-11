@@ -622,6 +622,20 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 .del-list{margin:0;padding-left:20px;line-height:1.7;color:var(--ink)}
 .toast{border-radius:999px;padding:12px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .pm-bar{z-index:22!important}
+/* ===== in-app camera: live sheet with round shutter ===== */
+.cam-sheet{position:fixed;left:0;right:0;bottom:0;height:min(70vh,640px);z-index:40;background:#000;border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:up .25s ease-out}
+.cam-dim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45)}
+.cam-sheet video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-grab{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:2}
+.cam-btn{position:absolute;top:18px;width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:1.4rem;display:grid;place-items:center;cursor:pointer;z-index:2}
+.cam-x{left:18px}.cam-more{right:18px;font-size:1.3rem;letter-spacing:1px}
+.cam-shot{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#fff;background-clip:content-box;padding:4px;cursor:pointer;z-index:2}
+.cam-shot:active{transform:translateX(-50%) scale(.93)}
+.cam-menu{position:absolute;top:78px;right:18px;background:rgba(20,20,22,.92);border-radius:16px;overflow:hidden;z-index:3;min-width:190px}
+.cam-menu button{display:block;width:100%;padding:14px 16px;background:none;border:0;color:#fff;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.cam-menu button+button{border-top:1px solid rgba(255,255,255,.12)}
+.cam-tip{position:absolute;left:0;right:0;bottom:calc(122px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:.85rem;text-shadow:0 1px 4px #000;z-index:2}
+@media(min-width:700px){.cam-sheet{left:50%;transform:translateX(-50%);width:520px;bottom:20px;border-radius:28px}}
 </style>
 </head>
 <body>
@@ -3505,12 +3519,12 @@ const _accDone=accDone;
 accDone=function(j,isNew){_accDone(j,isNew);setTimeout(async()=>{await refreshMe();await cloudSync(false)},1200)};
 
 /* ---- accounts made before these rules: choose programme & level once ---- */
-function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU(uniId);if(!u||document.getElementById("chLv"))return;
+function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU(uniId);if(!u||document.getElementById("chLv"))return;lvAsked=true;
   openModal(`<h3 id="chLv">Your programme and level</h3><p class="small mute" style="margin:0">Quizzio keeps your level's courses on your phone for offline use. Choose carefully: you can move up one level each year.</p>
   <label class="field">Programme<select id="clP">${progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label><label class="field">Level<select id="clL"></select></label>${mbtns("Save")}`);
   const fl=()=>{$("clL").innerHTML=levelsFor(findP($("clP").value)).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};$("clP").onchange=fl;fl();
   $("mYes").onclick=async()=>{try{const me2=await accReq("POST","/acct/level",{prog:$("clP").value,level:+$("clL").value},acc().token);KV.set("me",me2);await refreshMe();closeModal();toast("Saved. Downloading your courses…");cloudSync(true)}catch(e){$("mMsg").textContent=e.message}}}
-setInterval(()=>{const me=meInfo();if(acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&cur()?.v!=="onboard"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
+let lvAsked=false;setInterval(()=>{const me=meInfo();if(!lvAsked&&acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&cur()?.v!=="onboard"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
 
 /* ---- opening a course that isn't stored on this phone ---- */
 const _vCourse18=VIEWS.course;
@@ -3633,6 +3647,24 @@ VIEWS.aCourse=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote||c.qu
   $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading the course online…</div>`;
   cloudCourse(c.id,false).then(pr=>{const ic=pr.courses[0];c.topics=ic.topics||[];c.questions=ic.questions||[];c.papers=ic.papers||[];c.version=ic.version||c.version;if(cur()?.v==="aCourse")render()})
     .catch(e=>{$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
+
+/* ===== camera: opens as a live sheet with a round shutter (like a modern camera) ===== */
+cameraOpen=async function(onShot){if(!navigator.mediaDevices?.getUserMedia)return false;
+  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"📷",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
+  let facing="environment",stream=null;
+  const start=async()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1600},height:{ideal:1200}},audio:false});v.srcObject=stream;await v.play().catch(()=>{})};
+  const dim=document.createElement("div");dim.className="cam-dim";const sh=document.createElement("div");sh.className="cam-sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Camera");
+  sh.innerHTML=`<video playsinline autoplay muted></video><div class="cam-grab"></div><button class="cam-btn cam-x" aria-label="Close camera">✕</button><button class="cam-btn cam-more" aria-label="More options">•••</button><div class="cam-tip">Fit one question in the frame</div><button class="cam-shot" aria-label="Take photo"></button><input type="file" accept="image/*" class="hide">`;
+  document.body.append(dim,sh);const v=sh.querySelector("video"),file=sh.querySelector("input");
+  const close=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());dim.remove();sh.remove()};
+  try{await start()}catch(e){close();KV.set("camOK","");openModal(`<div class="dlg-ic">📷</div><h3>Camera blocked</h3><p class="dlg-sub">Allow camera access for Quizzio in your phone's settings, then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
+  dim.onclick=close;sh.querySelector(".cam-x").onclick=close;
+  sh.querySelector(".cam-more").onclick=()=>{const m=sh.querySelector(".cam-menu");if(m)return m.remove();sh.insertAdjacentHTML("beforeend",`<div class="cam-menu"><button data-c="flip">🔄 Switch camera</button><button data-c="gal">🖼️ Choose from gallery</button></div>`);
+    sh.querySelector(".cam-menu").onclick=async e=>{const c=e.target.closest("button")?.dataset.c;sh.querySelector(".cam-menu")?.remove();if(c==="flip"){facing=facing==="environment"?"user":"environment";try{await start()}catch(er){toast("Couldn't switch camera.")}}else if(c==="gal")file.click()}};
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;const url=await shrinkImage(f);close();onShot(url)};
+  sh.querySelector(".cam-shot").onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+    const url=cv.toDataURL("image/jpeg",0.82);close();onShot(url)};
+  return true};
 
 })();</script>
 </body>
