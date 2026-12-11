@@ -2779,7 +2779,7 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)retu
     if($("vLater"))$("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
     $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
 setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in Quizzio "+verLabel())}verCheck()},2500);
-setInterval(verCheck,15*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
+setInterval(()=>{if(!document.hidden)verCheck()},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
 const SONGS={mix:["Mix (changes by itself)",""],adv:["Your Academic Advantage","music/academic-advantage.mp3"],blue:["The Revision Blueprint","music/revision-blueprint.mp3"],off:["Off",""]};
@@ -3472,7 +3472,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
       else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
     for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
     KV.set("cH",hs);persist();
-    if(manual||got)toast(got?`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""):"Your courses are up to date.");
+    if(got)toast(`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""));
     if(["home","program","course","settings"].includes(cur()?.v))render();return true}
   catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
 const _checkUpd=checkUpdates;
@@ -3681,10 +3681,16 @@ const _appUpdate=appUpdate;
 appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
   let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
-  if(latest&&latest===APP_VER){try{await cloudSync(true)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
+  if(latest&&latest===APP_VER){try{await cloudSync(false)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
-  try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.filter(k=>/^quizzio-/.test(k)).map(k=>caches.delete(k)));
-    await fetch("index.html?u="+Date.now(),{cache:"reload"}).catch(()=>{})}catch(e){}
+  /* download the new app file straight from the network (skipping every cache), check it really is the new version,
+     then put it where the phone opens the app from, so the very next start is the new version */
+  let txt="";for(let i=0;i<8;i++){try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(r.ok){txt=await r.text();if(!latest||txt.includes(latest))break}}catch(e){}
+    ov.querySelector("span").textContent="Waiting for the new version to be published… ("+(i+1)+"/8)";await new Promise(r=>setTimeout(r,5000))}
+  if(!txt||(latest&&!txt.includes(latest))){ov.remove();return toast("The new version isn't ready yet. Try again in a few minutes.")}
+  try{const ks=(await caches.keys()).filter(k=>/^quizzio-/.test(k));const names=ks.length?ks:["quizzio-manual"];
+    for(const n of names){const c=await caches.open(n);const resp=()=>new Response(txt,{headers:{"Content-Type":"text/html; charset=utf-8"}});await c.put("./index.html",resp());await c.put("./",resp())}
+    const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}catch(e){}
   location.replace(location.pathname+"?v="+Date.now())};
 
 })();</script>
