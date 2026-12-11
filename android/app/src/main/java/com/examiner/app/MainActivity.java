@@ -1,6 +1,17 @@
 package com.examiner.app;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -179,5 +190,76 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             }).start();
         }
+        /* ===== Fingerprint / face sign-in: the sign-in key is locked inside the phone's secure chip
+           (Android Keystore) and can only be unlocked by the owner's fingerprint or face. ===== */
+        @android.annotation.SuppressLint("NewApi")
+        @JavascriptInterface public boolean bioAvailable() {
+            if (Build.VERSION.SDK_INT < 30) return false;
+            BiometricManager bm = getSystemService(BiometricManager.class);
+            return bm != null && bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS;
+        }
+        @JavascriptInterface public boolean bioHas() { return bioPrefs().contains("ct"); }
+        @android.annotation.SuppressLint("NewApi")
+        @JavascriptInterface public void bioClear() {
+            bioPrefs().edit().clear().apply();
+            try { KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null); ks.deleteEntry(BIO_KEY); } catch (Exception e) { }
+        }
+        @android.annotation.SuppressLint("NewApi")
+        @JavascriptInterface public void bioSave(String secret) {
+            if (Build.VERSION.SDK_INT < 30) { bioReply(false, "Needs Android 11 or newer."); return; }
+            runOnUiThread(() -> {
+                try {
+                    bioClear();
+                    KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+                    kg.init(new KeyGenParameterSpec.Builder(BIO_KEY, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .setUserAuthenticationRequired(true).setInvalidatedByBiometricEnrollment(true)
+                        .setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG).build());
+                    SecretKey key = kg.generateKey();
+                    Cipher c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, key);
+                    bioPrompt("Turn on fingerprint sign-in", c, cipher -> {
+                        byte[] ct = cipher.doFinal(secret.getBytes(StandardCharsets.UTF_8));
+                        bioPrefs().edit().putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP)).putString("ct", Base64.encodeToString(ct, Base64.NO_WRAP)).apply();
+                        return "";
+                    });
+                } catch (Exception e) { bioReply(false, String.valueOf(e.getMessage())); }
+            });
+        }
+        @android.annotation.SuppressLint("NewApi")
+        @JavascriptInterface public void bioLoad() {
+            if (Build.VERSION.SDK_INT < 30 || !bioHas()) { bioReply(false, "Fingerprint sign-in isn't set up on this phone."); return; }
+            runOnUiThread(() -> {
+                try {
+                    KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+                    SecretKey key = (SecretKey) ks.getKey(BIO_KEY, null);
+                    if (key == null) { bioClear(); bioReply(false, "Fingerprint sign-in isn't set up on this phone."); return; }
+                    Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                    c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, Base64.decode(bioPrefs().getString("iv", ""), Base64.NO_WRAP)));
+                    bioPrompt("Sign in to Quizzio", c, cipher -> new String(cipher.doFinal(Base64.decode(bioPrefs().getString("ct", ""), Base64.NO_WRAP)), StandardCharsets.UTF_8));
+                } catch (android.security.keystore.KeyPermanentlyInvalidatedException e) {
+                    bioClear(); bioReply(false, "Your fingerprints changed. Sign in with your password and turn fingerprint sign-in on again.");
+                } catch (Exception e) { bioReply(false, String.valueOf(e.getMessage())); }
+            });
+        }
+    }
+    private static final String BIO_KEY = "quizzio_bio";
+    private SharedPreferences bioPrefs() { return getSharedPreferences("quizzio_bio", MODE_PRIVATE); }
+    interface BioStep { String run(Cipher c) throws Exception; }
+    private void bioReply(boolean ok, String text) {
+        final String js = "window.__bio&&window.__bio(" + ok + "," + JSONObject.quote(text == null ? "" : text) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+    @android.annotation.SuppressLint("NewApi")
+    private void bioPrompt(String title, Cipher cipher, BioStep step) {
+        if (Build.VERSION.SDK_INT < 30) { bioReply(false, "Needs Android 11 or newer."); return; }
+        BiometricPrompt p = new BiometricPrompt.Builder(this).setTitle(title).setSubtitle("Use your fingerprint or face")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .setNegativeButton("Use password", getMainExecutor(), (d, w) -> bioReply(false, "cancel")).build();
+        p.authenticate(new BiometricPrompt.CryptoObject(cipher), new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
+                try { bioReply(true, step.run(r.getCryptoObject().getCipher())); } catch (Exception e) { bioReply(false, String.valueOf(e.getMessage())); }
+            }
+            @Override public void onAuthenticationError(int code, CharSequence msg) { bioReply(false, code == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED || code == BiometricPrompt.BIOMETRIC_ERROR_CANCELED ? "cancel" : String.valueOf(msg)); }
+        });
     }
 }
