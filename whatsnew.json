@@ -1,13 +1,11 @@
 {
-  "notes": [
-    "Choose topics: tick several topics and mix them into one quiz.",
-    "AI explanations are now clear and colour-coded: the correct answer in green, common mistakes in red, plus examples, exam tricks and a hidden trick. You can ask the AI follow-up questions.",
-    "Maths in AI answers now shows as proper formulas.",
-    "Drag and drop for matching and ordering questions, and new Venn diagram questions in Discrete Mathematics.",
-    "Photo a question now opens the camera inside the app.",
-    "Quizzio asks before playing music or using the camera.",
-    "Everyone now signs in with an email account before using Quizzio, so your progress is safe and follows you to any phone or laptop.",
-    "Your AI questions are saved in an AI question bank on each course and work offline.",
-    "Copying and pasting is turned off during quizzes and exams, and strict exams now notice when you switch apps or windows."
-  ]
+ "notes": [
+  "Choose your university, programme and level when you sign up",
+  "Your level's courses download once and work offline",
+  "Move up a level in Settings \u203a My level; your scores are kept",
+  "Keep up to 5 resit courses offline",
+  "Other levels and programmes are available online",
+  "Sign up with your student email: one account per student",
+  "Faster, safer question storage built to hold millions of questions"
+ ]
 }
