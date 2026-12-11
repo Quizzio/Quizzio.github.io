@@ -21,8 +21,10 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("content.json")) return; // updates always come from the network
   // Opening the app: always answer from the saved copy first, so it opens with no data.
   if (e.request.mode === "navigate") {
-    e.respondWith(caches.match("./index.html").then(r => r || caches.match("./")).then(r => r || fetch(e.request)));
-    e.waitUntil(fetch("./index.html", { cache: "no-cache" }).then(res => res.ok && caches.open(CACHE).then(c => c.put("./index.html", res))).catch(() => {}));
+    /* online: get the newest app (wait at most 4 s); offline or slow: open the saved copy */
+    const net = fetch("./index.html", { cache: "no-store" }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; });
+    const saved = () => caches.match("./index.html").then(r => r || caches.match("./"));
+    e.respondWith(Promise.race([net, new Promise(r => setTimeout(r, 4000))]).then(res => (res && res.ok) ? res : saved().then(r => r || net)).catch(() => saved()));
     return;
   }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
