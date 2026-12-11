@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: mediastream:; connect-src 'self' https: data: blob:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -537,24 +539,67 @@ body.dark .xb.xrep,html.dark .xb.xrep{background:#4a1f1f;color:#ffb4ab}
 .calc-dock .cl-scr{padding:6px 12px;margin-bottom:6px;border-radius:12px}.calc-dock .cl-scr input{font-size:16px}.calc-dock .cl-out{font-size:22px;min-height:28px}
 .calc-dock .cl-keys{gap:5px}.calc-dock .ck{min-height:34px;border-radius:10px;font-size:.9rem}.calc-dock .ck.n{font-size:1rem}
 body.calc-on #app{padding-bottom:calc(520px + env(safe-area-inset-bottom))!important}
-/* Colourful topic rings: each row gets its own colour */
-.list>:nth-child(8n+1){--rc:#e8590c}.list>:nth-child(8n+2){--rc:#1c7ed6}.list>:nth-child(8n+3){--rc:#2f9e44}.list>:nth-child(8n+4){--rc:#ae3ec9}
-.list>:nth-child(8n+5){--rc:#f08c00}.list>:nth-child(8n+6){--rc:#0c8599}.list>:nth-child(8n+7){--rc:#e03131}.list>:nth-child(8n+8){--rc:#5f3dc4}
-.list .ring{border-radius:50%;background:color-mix(in srgb,var(--rc,#16794f) 14%,transparent)}
-.list .ring .tr{stroke:color-mix(in srgb,var(--rc,#16794f) 30%,transparent)}
+/* Colourful topic rings: each row gets its own colour (works on older phones too) */
+.list>:nth-child(8n+1){--rc:#e8590c;--rt:#e8590c99;--rb:#e8590c33}.list>:nth-child(8n+2){--rc:#1c7ed6;--rt:#1c7ed699;--rb:#1c7ed633}.list>:nth-child(8n+3){--rc:#2f9e44;--rt:#2f9e4499;--rb:#2f9e4433}.list>:nth-child(8n+4){--rc:#ae3ec9;--rt:#ae3ec999;--rb:#ae3ec933}.list>:nth-child(8n+5){--rc:#f08c00;--rt:#f08c0099;--rb:#f08c0033}.list>:nth-child(8n+6){--rc:#0c8599;--rt:#0c859999;--rb:#0c859933}.list>:nth-child(8n+7){--rc:#e03131;--rt:#e0313199;--rb:#e0313133}.list>:nth-child(8n+8){--rc:#5f3dc4;--rt:#5f3dc499;--rb:#5f3dc433}
+@media (prefers-color-scheme:dark){.list>:nth-child(8n+1){--rc:#ff922b;--rt:#ff922b99;--rb:#ff922b33}.list>:nth-child(8n+2){--rc:#4dabf7;--rt:#4dabf799;--rb:#4dabf733}.list>:nth-child(8n+3){--rc:#51cf66;--rt:#51cf6699;--rb:#51cf6633}.list>:nth-child(8n+4){--rc:#da77f2;--rt:#da77f299;--rb:#da77f233}.list>:nth-child(8n+5){--rc:#fcc419;--rt:#fcc41999;--rb:#fcc41933}.list>:nth-child(8n+6){--rc:#3bc9db;--rt:#3bc9db99;--rb:#3bc9db33}.list>:nth-child(8n+7){--rc:#ff6b6b;--rt:#ff6b6b99;--rb:#ff6b6b33}.list>:nth-child(8n+8){--rc:#9775fa;--rt:#9775fa99;--rb:#9775fa33}}
+.list .ring{border-radius:50%;background:var(--rb,transparent)}
+.list .ring .tr{stroke:var(--rt,var(--surface2))}
 .list .ring .v{stroke:var(--rc,var(--green))}
-.list .ring b{color:var(--rc,inherit)}
-@media (prefers-color-scheme:dark){.list>:nth-child(8n+1){--rc:#ff922b}.list>:nth-child(8n+2){--rc:#4dabf7}.list>:nth-child(8n+3){--rc:#51cf66}.list>:nth-child(8n+4){--rc:#da77f2}.list>:nth-child(8n+5){--rc:#fcc419}.list>:nth-child(8n+6){--rc:#3bc9db}.list>:nth-child(8n+7){--rc:#ff6b6b}.list>:nth-child(8n+8){--rc:#9775fa}}
-.list .ring{background:color-mix(in srgb,var(--rc,#16794f) 20%,transparent)}
-.list .ring .tr{stroke:color-mix(in srgb,var(--rc,#16794f) 60%,transparent)}
-.list .ring b{font-size:.85rem}
-.list>.item.static,.list>button.item:has(.ring){box-shadow:inset 4px 0 0 var(--rc,transparent)}
+.list .ring b{color:var(--rc,inherit);font-size:.85rem}
+.list>.item{box-shadow:inset 4px 0 0 var(--rc,transparent)}
 .gm-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
 .gm-pk{border:2px solid transparent;border-radius:16px;padding:14px;background:var(--surface2,#f2f2f7);color:inherit;font:inherit;cursor:pointer}
 .gm-pk b{display:block;font-size:1.6rem}.gm-pk small{color:var(--mute,#8e8e93);font-weight:700}
 .gm-pk.on{border-color:#ff7a18;background:#fff1e6}@media (prefers-color-scheme:dark){.gm-pk.on{background:#3d2614}}
 .gm-tgt{height:10px;border-radius:5px;background:var(--surface2,#eee);overflow:hidden;margin:0 0 14px}.gm-tgt i{display:block;height:100%;background:linear-gradient(90deg,#ff7a18,#ffb800);transition:width .3s}
 .gm-sub{max-width:340px;margin:4px auto 0}
+.item.lx-acct{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:18px;background:linear-gradient(120deg,#e7f0ff,#efeaff)!important;border:0}
+.lx-ai{flex:none;width:40px;height:40px;border-radius:20px;background:#2f7cf6;color:#fff;display:grid;place-items:center;font-size:1.2rem}
+@media (prefers-color-scheme:dark){.item.lx-acct{background:linear-gradient(120deg,#16324d,#2d2550)!important}}
+.ac-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;font-weight:800;letter-spacing:2px;text-align:center;background:var(--surface2,#f2f2f7);border:2px dashed #e8a900;border-radius:14px;padding:14px;margin:12px 0;user-select:all}
+/* ===== AI explanation ===== */
+.ai-box{background:var(--surface2,#f2f2f7);border-radius:18px;padding:14px;margin-top:10px}
+.ai-title{font-weight:800;margin-bottom:8px}.ai-wait{opacity:.7}
+.ai-out p{margin:6px 0;line-height:1.5}.ai-out ul,.ai-out ol{margin:6px 0;padding-left:22px}.ai-out li{margin:3px 0;line-height:1.45}.ai-h{font-weight:800;margin:10px 0 4px}
+.ai-sec{border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--bg,#fff);border-left:5px solid #8e8e93}
+.ai-st{font-size:.78rem;font-weight:800;text-transform:none;letter-spacing:.2px;margin-bottom:4px}
+.ai-ok{border-left-color:#16794f;background:#e9f7ee}.ai-ok .ai-st,.ai-ok p,.ai-ok li{color:#0f5c3a}
+.ai-bad{border-left-color:#c62828;background:#fdecec}.ai-bad .ai-st,.ai-bad p,.ai-bad li{color:#a31515}
+.ai-ex{border-left-color:#1c7ed6}.ai-ex .ai-st{color:#1c7ed6}.ai-tip{border-left-color:#7048e8}.ai-tip .ai-st{color:#7048e8}.ai-hid{border-left-color:#e8a900}.ai-hid .ai-st{color:#9a6b00}.ai-why .ai-st{color:#555}
+@media (prefers-color-scheme:dark){.ai-sec{background:#1c1c1e}.ai-ok{background:#0f2d1d}.ai-ok .ai-st,.ai-ok p,.ai-ok li{color:#8fe0a9}.ai-bad{background:#3a1616}.ai-bad .ai-st,.ai-bad p,.ai-bad li{color:#ff9b9b}.ai-ex .ai-st{color:#74c0fc}.ai-tip .ai-st{color:#b197fc}.ai-hid .ai-st{color:#ffd43b}.ai-why .ai-st{color:#aaa}}
+.ai-q{margin:12px 0 4px auto;max-width:85%;background:#2f7cf6;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;width:fit-content}
+.ai-a{margin:4px 0}.ai-ask{display:flex;gap:8px;margin-top:12px}.ai-ask input{flex:1;min-width:0}.ai-ask .btn{width:auto;flex:none;padding-left:16px;padding-right:16px}
+/* camera */
+.cam{background:#000;border-radius:14px;overflow:hidden;margin-top:8px}.cam video{width:100%;display:block;max-height:55vh;object-fit:cover}
+/* no copying in quizzes */
+body.no-copy #app,body.no-copy .calc-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user-select:text}
+/* drag and drop */
+.ord.dnd{cursor:grab;touch-action:none}.dnd-src{opacity:.35}.dnd-over{outline:3px dashed #2f7cf6;outline-offset:2px}
+.dnd-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 10px 30px #0004;border-radius:14px;background:var(--bg,#fff)}
+.dnd-bank{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;padding:10px;border-radius:14px;background:var(--surface2,#f2f2f7)}
+.dnd-chip{border:0;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:.9rem;background:#fff3d6;color:#5a4100;cursor:grab;touch-action:none}
+.dnd-chip.used{opacity:.4}.dnd-chip.on{outline:3px solid #e8a900}.dnd-ghost.chip{padding:8px 14px;background:#ffd23f;color:#2b2100;font-weight:700}
+.mrow.dnd-drop{cursor:pointer}
+@media (prefers-color-scheme:dark){.dnd-chip{background:#3d3214;color:#ffd77a}}
+/* topics picker, AI bank */
+.pt-list{max-height:50vh;overflow:auto;border-radius:14px;background:var(--surface2,#f2f2f7)}
+.pt-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line,#e5e5ea);cursor:pointer}.pt-row:first-child{border-top:0}.pt-row span{flex:1}.pt-row small{color:var(--mute,#8e8e93);font-weight:700}
+.pt-row input{width:20px;height:20px;flex:none}
+.ab-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.ab-row{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:14px;padding:14px;background:var(--surface2,#f2f2f7);font:inherit;color:inherit;cursor:pointer}.ab-row[disabled]{opacity:.5}
+.tag.tag-ai{background:#efeaff;color:#5b3fd6}.tag.tag-web{background:#e3f2ff;color:#1d5fa8}
+@media (prefers-color-scheme:dark){.tag.tag-ai{background:#2d2550;color:#c9bcff}.tag.tag-web{background:#16324d;color:#9ccaff}}
+.pm-bar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--bg,#fff);border:1px solid var(--line,#ddd);box-shadow:0 10px 30px #0003;max-width:560px;margin:0 auto;animation:tIn .25s ease both}
+.pm-ic{font-size:26px}.pm-tx{flex:1;min-width:180px}.pm-tx b{display:block}.pm-tx small{color:var(--mute,#8e8e93)}.pm-bt{display:flex;gap:8px;margin-left:auto}.pm-bt .btn{width:auto}
+.acc-gate{position:fixed;inset:0;z-index:24;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:24px calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.ag-card{width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.ag-card h1{margin:6px 0 0;font-size:1.8rem}.ag-card p{margin:0 0 8px}.ag-logo{width:84px;height:84px;border-radius:22px;margin:0 auto}
+/* Slimmer bottom bar */
+.tabbar{padding:3px 8px max(4px,calc(env(safe-area-inset-bottom) * .55))!important}
+.tabbar button{min-height:46px!important;gap:1px!important;font-size:.7rem!important}
+.tabbar button .pill{width:50px!important;height:26px!important;border-radius:13px!important}
+.tabbar button svg{width:20px!important;height:20px!important}
+.tabbar .dot{top:0!important}
 </style>
 </head>
 <body>
@@ -685,7 +730,8 @@ const KV={cache:{},db:null,
   del(k){delete this.cache[k];if(this.db){try{this.db.transaction("kv","readwrite").objectStore("kv").delete(k)}catch(e){}}else localStorage.removeItem("quizzio:"+k)}};
 
 /* ---- constants ---- */
-const LEVELS=[100,200,300,400];
+const LEVELS=[100,200,300,400,500,600,700];
+function levelsFor(p){const n=clamp(+(p&&p.levels)||Math.max(4,...((p&&p.courses)||[]).map(c=>Math.ceil((+c.level||100)/100))),1,7);return LEVELS.slice(0,n)}
 const TYPES={mcq:"Multiple choice",multi:"Multi-select",tf:"True / False",fill:"Fill in the blank",code:"Code output",match:"Matching",order:"Ordering",written:"Written answer"};
 const DIFF=["easy","medium","hard"];
 const DEFAULT_GRADING=[{g:"A",min:70,pt:5},{g:"B",min:60,pt:4},{g:"C",min:50,pt:3},{g:"D",min:45,pt:2},{g:"E",min:40,pt:1},{g:"F",min:0,pt:0}];
@@ -693,9 +739,9 @@ const SRS_DAYS=[0,0,1,3,7,16,35];
 
 /* ---- state ---- */
 let DATA,PREFS,PROFILES,ACTIVE,U,ADMIN=null;
-const defaultSettings=()=>({school:"",appName:"Quizzio",color:"#c4161c",logo:"",grading:DEFAULT_GRADING.map(x=>({...x})),online:{url:"",key:"",enabled:false},updateUrl:""});
-function settings(){DATA.settings=Object.assign(defaultSettings(),DATA.settings||{});return DATA.settings}
-const persist=()=>KV.set("data",DATA);
+const defaultSettings=()=>({school:"",appName:"Quizzio",color:"#c4161c",logo:"",grading:DEFAULT_GRADING.map(x=>({...x})),online:{url:"",key:"",enabled:false},updateUrl:"",aiProxy:"https://quizzio-ai.mpaipaghanata.workers.dev"});
+function settings(){const d=defaultSettings();if(!DATA)return d;if(!DATA.settings||typeof DATA.settings!=="object")DATA.settings=d;else for(const k in d)if(!(k in DATA.settings)||(k==="aiProxy"&&!DATA.settings.aiProxy))DATA.settings[k]=d[k];return DATA.settings}
+const persist=()=>KV.set("data",stripRemote(DATA));
 const savePrefs=()=>{KV.set("prefs",PREFS);try{localStorage.setItem("quizzio-theme",PREFS.theme||"")}catch(e){}};
 const saveProfiles=()=>{KV.set("profiles",PROFILES);KV.set("active",ACTIVE)};
 const blankUser=()=>({best:{},hist:[],srs:{},marks:[],daily:{last:"",streak:0,bestStreak:0,done:{}},badges:{},outbox:[],answered:0,right:0});
@@ -1016,7 +1062,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <div class="qmeta"><span>Question ${S.i+1} of ${n}${it._c&&S.multiCourse?", "+esc(it._c):""}</span>${clock}</div></div>
   ${secHead}<div class="card">
    <div class="timer ${S.o.timeMode==="q"?"":"hide"}" id="tBar"><i id="tFill"></i></div>
-   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag">AI</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
+   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag tag-ai">${it.src==="web"?"🌐 From the internet":"✨ AI-written"}</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
     <button class="star" id="star" aria-pressed="${isMarked(it._k)}" aria-label="Star this question">${ic("star")}</button></div>
    <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px">📝 ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
@@ -1157,7 +1203,7 @@ function profileForm(p){const progs=DATA.programs;
   <div class="two-col"><label class="field">Matric / reg. number <span class="note">(optional)</span><input id="pfMat" value="${esc(p?.matric)}" autocapitalize="characters"></label>
   <label class="field">Department <span class="note">(optional)</span><input id="pfDept" value="${esc(p?.dept)}"></label></div>
   <div class="two-col"><label class="field">Program<select id="pfProg"><option value="">Not set</option>${progs.map(x=>`<option value="${esc(x.id)}" ${p?.program===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
-  <label class="field">Level<select id="pfLv">${LEVELS.map(l=>`<option ${p?.level===l?"selected":""}>${l}</option>`).join("")}</select></label></div>`}
+  <label class="field">Level<select id="pfLv">${LEVELS.map(l=>`<option value="${l}" ${p?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label></div>`}
 function readProfileForm(){const name=$("pfName").value.trim();if(!name)return null;return{name,matric:$("pfMat").value.trim(),dept:$("pfDept").value.trim(),program:$("pfProg").value,level:+$("pfLv").value}}
 function demoQuestions(){const out=[];for(const{c}of allCourses())for(const q of c.questions)if(q.type==="mcq"&&q.q.length<90&&q.choices.length===4&&q.choices.every(x=>x.length<34))out.push({...q,_c:c});
   const pick=shuffle(out).slice(0,6);if(pick.length)return pick;
@@ -1231,7 +1277,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   const myP=pr&&pr.program&&findP(pr.program),due=dueKeys().length,doneToday=U.daily.done[today()],streak=streakNow();
   let results="";
   if(q){const hits=[];for(const p of DATA.programs){
-      for(const c of p.courses){const ct=(c.code+" "+c.title).toLowerCase();if(ct.includes(q))hits.push(courseItem(c,`${c.level} Level, Semester ${c.semester}`));
+      for(const c of p.courses){const ct=(c.code+" "+c.title).toLowerCase();if(ct.includes(q))hits.push(courseItem(c,`Level ${c.level}, Semester ${c.semester}`));
         for(const t of c.topics)if(t.name.toLowerCase().includes(q))hits.push(`<button class="item" data-c="${esc(c.id)}" data-t="${esc(t.id)}">${codeBadge(c)}<span class="main"><b>${esc(t.name)}</b><span class="meta">Topic in ${esc(cName(c))}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`)}}
     results=hits.length?`<div class="list">${hits.slice(0,40).join("")}</div>`:`<div class="empty mt">No course or topic matches “${esc(st.q)}”. Try a course code like CSM 151.</div>`}
   $("app").innerHTML=`<div class="hero">${kente()}<div class="hero-in">
@@ -1243,9 +1289,9 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   ${hasTour()&&(window.__launch||1)<=3&&!window.__tourHide?`<div class="tourcard"><button class="tc-main" id="hTour"><span class="tc-pi">${ic("play",1)}</span><span class="grow"><b>New here? Watch the 3-minute tour</b><span>See how to practise, sit mock exams and track your CWA</span></span></button><button class="tc-x" id="hTourX" aria-label="Hide the tour card">✕</button></div>`:""}
   <div class="search">${ICON_SEARCH}<input id="srch" type="search" placeholder="Search courses and topics" value="${esc(st.q||"")}" aria-label="Search courses and topics"></div>
   ${q?results:`
-  ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">${pr.level} Level</button></div>
+  ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">Level ${pr.level}</button></div>
    <div class="list">${myP.courses.filter(c=>c.level===pr.level).sort((a,b)=>a.semester-b.semester||(a.code||a.title).localeCompare(b.code||b.title)).slice(0,6).map(c=>courseItem(c,`Semester ${c.semester}, ${plural(c.questions.length,"question")}`)).join("")}</div>`:""}
-  ${recent.length?`<div class="sec-h"><h3>Continue practising</h3></div><div class="list">${recent.map(([p,c])=>courseItem(c,`${c.level} Level, Semester ${c.semester}`)).join("")}</div>`:""}
+  ${recent.length?`<div class="sec-h"><h3>Continue practising</h3></div><div class="list">${recent.map(([p,c])=>courseItem(c,`Level ${c.level}, Semester ${c.semester}`)).join("")}</div>`:""}
   <div class="sec-h"><h3>Programs</h3></div>
   ${DATA.programs.length?`<div class="list">${DATA.programs.map(p=>{const n=p.courses.reduce((a,c)=>a+c.questions.length,0);
     return `<button class="item" data-p="${esc(p.id)}"><span class="badge-c" style="background:#17181c">${ic("book")}</span><span class="main"><b>${esc(p.name)}</b><span class="meta">${plural(p.courses.length,"course")}, ${plural(n,"question")}${p.sample?", sample content":""}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`}).join("")}</div>`
@@ -1262,7 +1308,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
 VIEWS.program=st=>{const p=findP(st.p);if(!p)return back();setTitle(p.name);
   const list=p.courses.filter(c=>c.level===st.lv&&c.semester===st.sm).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title));
   $("app").innerHTML=`<h1>${esc(p.name)}</h1>
-  <div class="chips" role="group" aria-label="Level">${LEVELS.map(l=>`<button data-lv="${l}" aria-pressed="${l===st.lv}">Level ${l}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Level">${levelsFor(p).map(l=>`<button data-lv="${l}" aria-pressed="${l===st.lv}">Level ${l}</button>`).join("")}</div>
   <div class="tabs two" role="group" aria-label="Semester">${[1,2].map(s=>`<button data-sm="${s}" aria-pressed="${s===st.sm}">Semester ${s}</button>`).join("")}</div>
   ${list.length?`<div class="list">${list.map(c=>courseItem(c,`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}${credOf(c)?`, ${plural(credOf(c),"credit hour")}`:""}`)).join("")}</div>
   ${list.length>1?`<button class="item mt" id="semMix"><span class="badge-c" style="background:var(--gold);color:#17181c">${ic("grid")}</span><span class="main"><b>Mixed semester paper</b><span class="meta">Questions from all ${list.length} courses</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`:""}`
@@ -1338,7 +1384,7 @@ function buildPaper(c,pp){const used=new Set(),qs=[],sections=[];
 /* ---- setup (1, 8, 10, 15) ---- */
 VIEWS.setup=st=>{const sc=st.scope,pool=poolFor(sc);if(!pool)return back();setTitle("Set the paper");
   if(pool.paper)return paperSetup(sc,pool);
-  const pref=Object.assign({mode:"practice",timeMode:"none",perQ:"30",total:"30",pass:50,shuf:true,diff:"all",neg:"0",hints:true,strict:false},KV.get("setup",{}));
+  const pref=Object.assign({mode:"practice",timeMode:"none",perQ:"30",total:"30",pass:50,shuf:true,diff:"all",neg:"0",hints:true,strict:true},KV.get("setup",{}));
   if(pool.mode)pref.mode=pool.mode;
   const avail=d=>pool.qs.filter(q=>d==="all"||q.difficulty===d).length;
   const cc=sc.c?courseById(sc.c)[1]:null;
@@ -1483,13 +1529,13 @@ VIEWS.progress=st=>{setTitle("Progress");const pr=profile(),h=U.hist,acc=U.answe
   const weak=[];for(const{c}of allCourses())for(const s of topicStats(c))if(s.acc!=null&&s.n>=3)weak.push({c,...s});weak.sort((a,b)=>a.acc-b.acc);
   const weakIds=new Set(weak.slice(0,4).map(w=>w.c.id+w.t.id)),strong=weak.slice().reverse().filter(w=>w.acc>=60&&!weakIds.has(w.c.id+w.t.id)).slice(0,3),bl=badgeList().filter(b=>!b.course||U.badges[b.id]||U.hist.some(x=>(x.courses||[]).includes(b.id.slice(2))));
   const maxPt=Math.max(...settings().grading.map(x=>x.pt));
-  $("app").innerHTML=`<h1>${pr?esc(pr.name):"Progress"}</h1>${pr?`<div class="small mute">${[pr.matric,pr.dept,pr.level?pr.level+" Level":""].filter(Boolean).map(esc).join(" · ")}</div>`:""}
+  $("app").innerHTML=`<h1>${pr?esc(pr.name):"Progress"}</h1>${pr?`<div class="small mute">${[pr.matric,pr.dept,pr.level?"Level "+pr.level:""].filter(Boolean).map(esc).join(" · ")}</div>`:""}
   <div class="tiles"><div class="tile"><b>${U.answered}</b><span>questions answered</span></div><div class="tile"><b>${acc!=null?acc+"%":"–"}</b><span>overall accuracy</span></div>
    <div class="tile"><b>${streakNow()}</b><span>day streak (best ${U.daily.bestStreak||0})</span></div><div class="tile"><b>${dueKeys().length}</b><span>due for review</span></div></div>
   <h3 class="mt2" style="margin-bottom:8px">Score trend</h3>${lineChart(h.slice(0,20).reverse().map(x=>x.pct))}
   <h3 class="mt2" style="margin-bottom:8px">Semester summary</h3><p class="small mute" style="margin:4px 0 8px">An estimate from your best practice scores. It is not your official result.</p>
   <div class="two-col"><select id="gProg" aria-label="Program">${DATA.programs.map(p=>`<option value="${esc(p.id)}" ${p.id===sec.p?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
-   <div class="row" style="flex-wrap:nowrap"><select id="gLv" aria-label="Level">${LEVELS.map(l=>`<option ${l===sec.lv?"selected":""}>${l}</option>`).join("")}</select><select id="gSm" aria-label="Semester"><option value="1">Sem 1</option><option value="2" ${sec.sm===2?"selected":""}>Sem 2</option></select></div></div>
+   <div class="row" style="flex-wrap:nowrap"><select id="gLv" aria-label="Level">${LEVELS.map(l=>`<option value="${l}" ${l===sec.lv?"selected":""}>Level ${l}</option>`).join("")}</select><select id="gSm" aria-label="Semester"><option value="1">Sem 1</option><option value="2" ${sec.sm===2?"selected":""}>Sem 2</option></select></div></div>
   ${rows.length?`<div class="scroll mt"><table><thead><tr><th>Course</th><th class="n">Credit hours</th><th class="n">Best</th><th class="n">Grade</th><th class="n">${useCwa?"Weighted":"Points"}</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td>${esc(cName(r.c))}<div class="tiny mute">${esc(r.c.title)}</div></td><td class="n">${r.u?`<button class="linkish" data-setcr="${esc(r.c.id)}">${r.u}</button>`:`<button class="btn ghost sm" data-setcr="${esc(r.c.id)}">Set</button>`}</td><td class="n">${r.b!=null?r.b+"%":"–"}</td><td class="n"><b>${r.g?esc(r.g.g):"–"}</b></td><td class="n">${r.g&&r.u?(useCwa?r.b*r.u:r.g.pt*r.u):"–"}</td></tr>`).join("")}</tbody></table></div>
    ${noCred?`<div class="sec small" style="margin:8px 0">Credit hours are missing for ${plural(noCred,"course")} you have practised, so ${noCred>1?"they are":"it is"} left out of the estimate. Tap <b>Set</b> to add them.</div>`:""}
@@ -1521,7 +1567,7 @@ async function resultCard(rec,name){const sc=settings(),pr=profile(),W=1080,H=13
   let ss=32,sch=sc.school||"Exam practice";x.font=`${ss}px ${sans}`;while(x.measureText(sch).width>maxW&&ss>22){ss-=2;x.font=`${ss}px ${sans}`}x.globalAlpha=.75;x.fillText(sch,lx,ls.length>1?190:165);x.globalAlpha=1}
   x.fillStyle="#555";x.font=`36px ${sans}`;x.fillText("RESULT",80,300);
   x.fillStyle="#111";x.font=`700 60px ${serif}`;let y=380;for(const l of wrapLines(x,pr?pr.name:"Student",920).slice(0,2)){x.fillText(l,80,y);y+=70}
-  x.font=`34px ${sans}`;x.fillStyle="#555";const sub=[pr?.matric,pr?.dept,pr?.level?pr.level+" Level":""].filter(Boolean).join(" · ");if(sub){x.fillText(sub,80,y);y+=50}
+  x.font=`34px ${sans}`;x.fillStyle="#555";const sub=[pr?.matric,pr?.dept,pr?.level?"Level "+pr.level:""].filter(Boolean).join(" · ");if(sub){x.fillText(sub,80,y);y+=50}
   y+=20;x.fillStyle="#111";x.font=`600 40px ${sans}`;for(const l of wrapLines(x,name,920).slice(0,3)){x.fillText(l,80,y);y+=54}
   x.strokeStyle="#ddd";x.lineWidth=3;x.beginPath();x.moveTo(80,y+20);x.lineTo(1000,y+20);x.stroke();
   x.fillStyle=acc;{let ps=260;x.font=`700 ${ps}px ${serif}`;while(x.measureText(rec.pct+"%").width>620&&ps>150){ps-=10;x.font=`700 ${ps}px ${serif}`}x.fillText(rec.pct+"%",70,y+290)}
@@ -1599,7 +1645,7 @@ function exportDialog(){const progs=DATA.programs;
   $("mYes").onclick=async()=>{const v=$("xScope").value;let ps;
     if(v==="all")ps=progs;else if(v.startsWith("p:"))ps=[findP(v.slice(2))];else{const[p,c]=courseById(v.slice(2));ps=[{...p,courses:[c]}]}
     for(const p of ps)for(const c of p.courses)if(c.dirty||!c.version){c.version=(c.version||0)+1;c.updated=today();delete c.dirty}persist();
-    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,courses:p.courses.map(c=>{const{dirty,...rest}=c;return{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}})}))};
+    const pack={format:"quizpack-2",app:APP_VERSION,exported:new Date().toLocaleString(),programs:ps.map(p=>({id:p.id,name:p.name,levels:p.levels,uni:p.uni,degree:p.degree,courses:p.courses.map(c=>{const{dirty,...rest}=c;return{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}})}))};
     if($("xSet").checked)pack.settings=settings();
     let txt=JSON.stringify(pack);if($("xLock").checked){try{txt=await lockText(txt)}catch(e){return $("mMsg").textContent="Could not lock: "+e.message}}
     if(window.__pub){window.__pub=false;const ok=await publishGitHub(txt,$("mMsg"));if(ok){closeModal();openModal(`<h3>Published</h3><p style="margin:0">Your questions are on GitHub. In about 6 minutes every student's app downloads them the next time it is online.</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}return}
@@ -1615,12 +1661,12 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
 function courseForm(c,fn){openModal(`<h3>${c?"Edit course":"Add course"}</h3>
   <div class="two-col"><label class="field">Code<input id="cCode" placeholder="CSC 101" value="${esc(c?.code)}"></label><label class="field">Units<input id="cUnits" type="number" min="0" max="12" inputmode="numeric" value="${esc(c?.units??3)}"></label></div>
   <label class="field">Title<input id="cTitle" placeholder="Introduction to Computing" value="${esc(c?.title)}"></label>
-  <div class="two-col"><label class="field">Level<select id="cLv">${LEVELS.map(l=>`<option ${c?.level===l?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="two-col"><label class="field">Level<select id="cLv">${levelsFor(findP(window.__curP)).map(l=>`<option value="${l}" ${c?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label>
   <label class="field">Semester<select id="cSm"><option value="1">Semester 1</option><option value="2" ${c?.semester===2?"selected":""}>Semester 2</option></select></label></div>${mbtns()}`);
   $("mYes").onclick=()=>{const v={code:$("cCode").value.trim(),title:$("cTitle").value.trim(),units:clamp(+$("cUnits").value||0,0,12),level:+$("cLv").value,semester:+$("cSm").value};if(!v.title)return $("mMsg").textContent="Enter a title.";fn(v);closeModal()}}
-VIEWS.aProgram=st=>{if(needAdmin())return;const p=findP(st.p);if(!p)return back();setTitle(p.name);
+VIEWS.aProgram=st=>{if(needAdmin())return;const p=findP(st.p);if(!p)return back();setTitle(p.name);window.__curP=p.id;
   $("app").innerHTML=`<h1>${esc(p.name)}</h1><div class="row" style="margin:14px 0"><button class="btn" id="aAddC">Add course</button></div>
-  ${LEVELS.map(l=>`<h3 class="mt">Level ${l}</h3>${[1,2].map(s=>{const cs=p.courses.filter(c=>c.level===l&&c.semester===s);return `<div class="small mute" style="margin-top:8px">Semester ${s}</div>
+  ${levelsFor(p).map(l=>`<h3 class="mt">Level ${l}</h3>${[1,2].map(s=>{const cs=p.courses.filter(c=>c.level===l&&c.semester===s);return `<div class="small mute" style="margin-top:8px">Semester ${s}</div>
     ${cs.length?`<div class="list" style="margin:6px 0">${cs.map(c=>`<div class="item static"><span class="main"><b>${esc(c.code?c.code+" · ":"")}${esc(c.title)}</b><span class="meta">${plural(c.topics.length,"topic")} · ${plural(c.questions.length,"question")} · v${c.version||0}${c.dirty?" · changed":""}</span></span>
      <span class="row"><button class="btn sm" data-open="${esc(c.id)}">Manage</button><button class="btn ghost sm" data-edit="${esc(c.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(c.id)}">Delete</button></span></div>`).join("")}</div>`:`<div class="small mute">None</div>`}`}).join("")}`).join("")}`;
   $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -2000,6 +2046,7 @@ async function importPack(txt,opts={}){
     let p=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase());
     if(!p){p={id:ip.id||uid(),name:String(ip.name),courses:[]};DATA.programs.push(p)}else if(ip.name)p.name=String(ip.name);
     if(ip.sample)p.sample=true;else delete p.sample;
+    if(ip.levels)p.levels=clamp(+ip.levels||4,1,7);if(ip.uni)p.uni=String(ip.uni).slice(0,60);if(ip.degree)p.degree=String(ip.degree).slice(0,40);
     for(const ic of ip.courses||[]){if(!ic||!ic.title)continue;const lv=+ic.level,sm=+ic.semester;if(!LEVELS.includes(lv)||![1,2].includes(sm))continue;
       let c=p.courses.find(x=>x.id===ic.id)||p.courses.find(x=>x.code&&x.code===ic.code&&x.level===lv&&x.semester===sm);
       const iv=+ic.version||0;
@@ -2488,7 +2535,7 @@ Return JSON only: {"questions":[{"type":"mcq","topic":"<topic id from the list>"
     try{const out=await studentAI(prompt,web,$("agM").value);const r=parseQuestionsJSON(out);if(r.err)throw new Error(r.err);
       const seen=new Set(c.questions.map(q=>q.q.trim().toLowerCase()));const good=[];
       for(const raw of r.arr){if(!raw||!raw.q||seen.has(String(raw.q).trim().toLowerCase()))continue;if(!c.topics.some(x=>x.id===raw.topic))raw.topic=tid||(tops[0]?.id||"");
-        const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;good.push(q);seen.add(q.q.trim().toLowerCase())}
+        const [err,q]=cleanQ({...raw,id:undefined},c.topics);if(err||q.type!=="mcq")continue;q.id="ai"+uid();q.ai=true;q.src=web?"web":"ai";q.made=today();good.push(q);seen.add(q.q.trim().toLowerCase())}
       if(!good.length)throw new Error("The AI's answer couldn't be used. Please try again.");
       const s=aiqStore();s[c.id]=(s[c.id]||[]).concat(good.map(({ai,...q})=>q));KV.set(AIQ_KEY,s);aiMerge();persist();
       closeModal();openModal(`<h3>${good.length} new questions ready</h3><p style="margin:0">They're added to ${esc(cName(c))}${t?` › ${esc(t.name)}`:""} and marked <b>AI</b>.</p><div class="row end"><button class="btn ghost" data-close>Later</button><button class="btn" id="agGo">Practise them now</button></div>`);
@@ -2652,7 +2699,7 @@ async function appUpdate(){verAsked=false;if(!navigator.onLine)return toast("Con
 
 /* Quiz music: the advert's calm loop, made live in the browser (no file), plays only during a quiz */
 const QM={ctx:null,on:false,t:0,bar:0,timer:null,gain:null};
-const qmWanted=()=>KV.get("music","1")==="1";
+const qmWanted=()=>KV.get("music","1")==="1"&&KV.get("musicOK","")==="yes";
 function qmStart(){if(QM.on)return;try{QM.ctx=QM.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
   const c=QM.ctx;c.resume&&c.resume();QM.gain=c.createGain();QM.gain.gain.setValueAtTime(0,c.currentTime);QM.gain.gain.linearRampToValueAtTime(0.16,c.currentTime+2);QM.gain.connect(c.destination);
   QM.on=true;QM.t=c.currentTime+0.1;QM.bar=0;QM.timer=setInterval(qmTick,250);qmTick()}
@@ -2699,7 +2746,7 @@ function bgTrack(){const k=bgKey();return k==="mix"?MIX[BG.i%MIX.length]:k}
 function bgAudio(){const k=bgKey();if(k==="off")return null;if(!BG.el){BG.el=new Audio();BG.el.volume=0.05;BG.el.preload="none";
     BG.el.addEventListener("ended",()=>{if(bgKey()==="mix"){BG.i++;BG.el.src=SONGS[bgTrack()][1]}BG.el.currentTime=0;bgSync()})}
   BG.el.loop=false;const src=SONGS[bgTrack()][1];if(!BG.el.src.endsWith(src))BG.el.src=src;return BG.el}
-function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed)return false;if(document.getElementById("calcB"))return false;
+function bgShould(){if(bgKey()==="off"||document.hidden||!BG.armed||KV.get("musicOK","")!=="yes")return false;if(document.getElementById("calcB"))return false;
   for(const v of document.querySelectorAll("video"))if(!v.paused&&!v.muted)return false;return true}
 function bgSync(){const want=bgShould();if(want){const a=bgAudio();if(a&&a.paused)a.play().catch(()=>{})}else if(BG.el&&!BG.el.paused)BG.el.pause()}
 document.addEventListener("pointerdown",()=>{if(!BG.armed){BG.armed=true;bgSync()}},true);
@@ -2858,6 +2905,656 @@ const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if
   /* remove the now-empty old headings and lists */
   [...app.children].forEach(el=>{if(el===h1||el.id==="ver"||el.querySelector?.("#ver"))return;if(el.matches("h3,p.small.mute:not(.mt2)")||((el.classList.contains("list")||el.classList.contains("stack"))&&!el.querySelector("button,label,input,select")))el.remove()});
   h1.after(box)};
+
+/* ---- 14-account.js ---- */
+/* ================= Student account: the same progress on every device (needs the Quizzio server) ================= */
+const ACC_KEYS=["dailyGoal","dayCount","exams","qnotes","bgSong","music","tourSeen","aiq","musicOK"];
+const acc=()=>{const a=KV.get("acct",null);return a&&a.token?a:null};
+const accUrl=p=>{const s=settings();return s.aiProxy?new URL(p,s.aiProxy).href:""};
+async function accReq(method,path,body,token){const u=accUrl(path);if(!u)throw new Error("Accounts are not set up yet. Ask the admin to add the Quizzio server link.");
+  const h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+  const r=await http(method,u,h,body?JSON.stringify(body):null,30000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+  if(r.status!==200){const e=new Error(j.error||("Couldn't reach the server (HTTP "+r.status+")."));e.status=r.status;throw e}return j}
+function accBlob(){const users={};for(const p of PROFILES)users[p.id]=KV.get("u:"+p.id,blankUser());const extra={};
+  for(const k of ACC_KEYS){const v=KV.get(k,undefined);if(v!==undefined)extra[k]=v}
+  for(const k of Object.keys(KV.cache||{}))if(k.startsWith("gBest:"))extra[k]=KV.get(k);
+  return{format:"exm-backup-1",profiles:PROFILES,active:ACTIVE,users,prefs:PREFS,extra}}
+function accApply(o){if(!o||!Array.isArray(o.profiles)||!o.profiles.length)return false;
+  PROFILES.length=0;o.profiles.forEach(p=>PROFILES.push(p));for(const p of o.profiles)if(o.users?.[p.id])KV.set("u:"+p.id,o.users[p.id]);
+  if(o.active&&PROFILES.some(p=>p.id===o.active))ACTIVE=o.active;if(o.prefs)PREFS=Object.assign(PREFS,o.prefs,{onboarded:true});
+  for(const[k,v]of Object.entries(o.extra||{}))KV.set(k,v);saveProfiles();savePrefs();loadUser();applyPrefs();return true}
+const accHash=()=>fnv(JSON.stringify(accBlob()));
+let accBusy=false;
+async function accPush(force){const a=acc();if(!a||accBusy||!navigator.onLine)return;const h=accHash();if(!force&&h===a.hash)return;accBusy=true;
+  try{const j=await accReq("PUT","/acct/data",{data:accBlob()},a.token);KV.set("acct",{...a,hash:h,last:j.ts,synced:Date.now()})}catch(e){if(e.status===401)accSignedOut()}finally{accBusy=false}}
+async function accPull(){const a=acc();if(!a||!navigator.onLine)return;
+  try{const j=await accReq("GET","/acct/data",null,a.token);if(j.data&&j.ts>(a.last||0)){if(accApply(j.data)){KV.set("acct",{...a,last:j.ts,hash:accHash(),synced:Date.now()});stack=[{v:"home",p:{}}];render();toast("Your progress is up to date on this device.")}}
+    else await accPush()}catch(e){if(e.status===401)accSignedOut()}}
+function accSignedOut(){KV.set("acct",null);toast("You were signed out. Sign in again to keep syncing.")}
+function accAgo(t){if(!t)return"not yet";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
+
+function accDialog(){const a=acc();
+  if(a){openModal(`<h3>Your account</h3><p style="margin:0">Signed in as <b>${esc(a.user)}</b>.</p><p class="small mute">Your progress, history, notes and settings sync to every device where you sign in with this account. Last synced: ${accAgo(a.synced)}.</p>
+      <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acPw">Change password</button><button class="btn ghost" id="acCode">New recovery code</button></div>
+      <div class="row end"><button class="btn ghost" id="acOut">Sign out</button><button class="btn" id="acSync">Sync now</button></div>`);
+    $("acPw").onclick=accChangePw;$("acCode").onclick=async()=>{try{const j=await accReq("POST","/acct/newcode",null,a.token);accShowCode(j.code,"Your new recovery code")}catch(e){toast(e.message)}};
+    $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
+    $("acOut").onclick=()=>{accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);closeModal();toast("Signed out. Your progress stays on this device.");render()};return}
+  accSignIn()}
+function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});
+  (async()=>{if(j.ts>0){const d=await accReq("GET","/acct/data",null,j.token);if(d.data&&accApply(d.data))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
+    else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>toast(e.message))}
+const accBusyBtns=(ids,on)=>ids.forEach(i=>{const b=$(i);if(b)b.disabled=on});
+function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mute" style="margin:0">Use one account on your phone, laptop and tablet. Your progress follows you everywhere.</p>
+    <label class="field">Email<input id="acU" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="acP" type="password" autocomplete="current-password"></label>
+    <div class="msg err" id="acMsg"></div>
+    <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acNew">Create account</button><button class="btn" id="acIn">Sign in</button></div>
+    <p style="margin:10px 0 0;text-align:center"><a href="#" id="acForgot">Forgot your password?</a></p>`);
+  const go=async()=>{$("acMsg").textContent="";if(!navigator.onLine)return $("acMsg").textContent="Connect to the internet first.";accBusyBtns(["acIn","acNew"],true);
+    try{accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").textContent=e.message;accBusyBtns(["acIn","acNew"],false)}};
+  $("acIn").onclick=go;$("acP").onkeydown=e=>{if(e.key==="Enter")go()};$("acNew").onclick=()=>accSignUp($("acU").value.trim());
+  $("acForgot").onclick=e=>{e.preventDefault();accForgot($("acU").value.trim())}}
+function accSignUp(pre){openModal(`<h3>Create your account</h3><p class="small mute" style="margin:0">Enter your email and choose a password. We'll email you a 6-digit code to confirm it's you.</p>
+    <label class="field">Email<input id="suE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="suP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+    <div id="suCodeBox" class="hide"><label class="field">Code from your email<input id="suC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label><p class="tiny mute" style="margin:-4px 0 6px">Can't see it? Check spam, or <a href="#" id="suAgain">send a new code</a>.</p></div>
+    <div class="msg err" id="suMsg"></div>
+    <div class="row end"><button class="btn ghost" id="suBack">Back</button><button class="btn" id="suGo">Send code</button></div>`);
+  let sent=false;const msg=t=>$("suMsg").textContent=t;
+  const send=async()=>{msg("");const em=$("suE").value.trim(),pw=$("suP").value;if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))return msg("Use at least 8 characters with letters and numbers.");
+    accBusyBtns(["suGo"],true);try{await accReq("POST","/acct/code",{email:em,purpose:"signup"});sent=true;$("suCodeBox").classList.remove("hide");$("suGo").textContent="Create account";$("suE").readOnly=true;toast("Code sent to "+em);$("suC").focus()}catch(e){msg(e.message)}accBusyBtns(["suGo"],false)};
+  $("suGo").onclick=async()=>{if(!sent)return send();msg("");accBusyBtns(["suGo"],true);
+    try{accDone(await accReq("POST","/acct/signup",{email:$("suE").value.trim(),pass:$("suP").value,code:$("suC").value.trim()}),true)}catch(e){msg(e.message);accBusyBtns(["suGo"],false)}};
+  $("suAgain").onclick=e=>{e.preventDefault();sent=false;send()};$("suBack").onclick=()=>accSignIn($("suE").value.trim())}
+function accForgot(pre){openModal(`<h3>Reset your password</h3><p class="small mute" style="margin:0">We'll email a 6-digit code to the address you signed up with.</p>
+    <label class="field">Email<input id="fgE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(pre||"")}"></label>
+    <div id="fgBox" class="hide"><label class="field">Code from your email<input id="fgC" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <label class="field">New password<input id="fgP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label></div>
+    <div class="msg err" id="fgMsg"></div>
+    <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="fgRc">Use a recovery code</button><button class="btn" id="fgGo">Email me a code</button></div>`);
+  let sent=false;const msg=t=>$("fgMsg").textContent=t;
+  $("fgGo").onclick=async()=>{msg("");accBusyBtns(["fgGo"],true);
+    try{if(!sent){await accReq("POST","/acct/code",{email:$("fgE").value.trim(),purpose:"reset"});sent=true;$("fgBox").classList.remove("hide");$("fgGo").textContent="Reset password";toast("If that email has an account, a code is on its way.")}
+      else accDone(await accReq("POST","/acct/reset",{email:$("fgE").value.trim(),code:$("fgC").value.trim(),pass:$("fgP").value}))}catch(e){msg(e.message)}accBusyBtns(["fgGo"],false)};
+  $("fgRc").onclick=()=>accRecover($("fgE").value.trim())}
+
+/* keep in sync: on open, when coming back to the app, every 2 minutes, and when leaving */
+setTimeout(()=>{if(acc())accPull()},3000);
+setInterval(()=>{if(acc()&&!document.hidden)accPush()},120000);
+document.addEventListener("visibilitychange",()=>{if(!acc())return;if(document.hidden)accPush();else accPull()});
+window.addEventListener("online",()=>{if(acc())accPull()});
+
+/* Settings: account row at the very top */
+const _vSetA=VIEWS.settings;VIEWS.settings=st=>{_vSetA(st);const box=$("app").querySelector(".lx-set");if(!box)return;const a=acc();
+  const b=document.createElement("button");b.className="item lx-acct";b.id="sAcct";
+  b.innerHTML=a?`<span class="lx-ai">☁</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap to sync or sign out</span></span>`
+    :`<span class="lx-ai">☁</span><span class="main"><b>Sign in or create an account</b><span class="meta">Use the same progress on all your devices</span></span><span class="lx-badge" style="background:#2f7cf6;color:#fff">New</span>`;
+  b.onclick=accDialog;box.prepend(b)};
+
+function accShowCode(code,title){openModal(`<h3>${esc(title)}</h3><p style="margin:0">This is your <b>recovery code</b>. If you forget your password, you can use it to set a new one.</p>
+  <div class="ac-code" id="acC">${esc(code)}</div><p class="small mute" style="margin:0">Write it down or take a screenshot, and keep it private. You'll only see it this once.</p>
+  <div class="row end"><button class="btn ghost" id="acCopy">Copy code</button><button class="btn" data-close>I've saved it</button></div>`);
+  $("acCopy").onclick=()=>{navigator.clipboard?.writeText(code).then(()=>toast("Copied"),()=>toast("Couldn't copy. Write it down instead."))}}
+function accRecover(u){openModal(`<h3>Reset your password</h3><p class="small mute" style="margin:0">Enter your email, the recovery code you saved when you made your account, and a new password. Lost the code too? Ask the app admin to reset it for you.</p>
+  <label class="field">Email or username<input id="rcU" autocapitalize="none" spellcheck="false" value="${esc(u||"")}"></label>
+  <label class="field">Recovery code<input id="rcC" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+  <label class="field">New password<input id="rcP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+  <div class="msg err" id="rcMsg"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="rcGo">Reset password</button></div>`);
+  $("rcGo").onclick=async()=>{$("rcMsg").textContent="";try{const j=await accReq("POST","/acct/recover",{user:$("rcU").value.trim(),code:$("rcC").value.trim(),pass:$("rcP").value});
+      KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});await accPull();accShowCode(j.code,"Password changed. Here's your new recovery code")}catch(e){$("rcMsg").textContent=e.message}}}
+function accChangePw(){const a=acc();if(!a)return;openModal(`<h3>Change password</h3>
+  <label class="field">Current password<input id="cpO" type="password" autocomplete="current-password"></label>
+  <label class="field">New password<input id="cpN" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <div class="msg err" id="cpMsg"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="cpGo">Change password</button></div>`);
+  $("cpGo").onclick=async()=>{try{await accReq("POST","/acct/password",{old:$("cpO").value,pass:$("cpN").value},a.token);closeModal();toast("Password changed ✓")}catch(e){$("cpMsg").textContent=e.message}}}
+/* Admin: reset a student's password (uses the stats password set on Cloudflare) */
+const _vBrandA=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrandA(st);const out=$("stOut");if(!out)return;
+  out.insertAdjacentHTML("afterend",`<h3 class="mt2">Reset a student's password</h3><p class="small mute">For a student who forgot their password and lost their recovery code. Uses the stats password above. Give them the temporary password, then they can change it in Settings.</p>
+   <label class="field">Student's email or username<input id="arU" autocapitalize="none" spellcheck="false"></label><button class="btn" id="arGo" type="button">Reset password</button><div id="arOut"></div>`);
+  $("arGo").onclick=async()=>{const key=($("stKey").value||"").trim(),user=$("arU").value.trim();if(!key)return toast("Type the stats password first");if(!user)return toast("Type the username");
+    try{const s=settings();const r=await http("POST",new URL("/acct/adminreset",s.aiProxy).href,{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({user}),20000);const j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
+      $("arOut").innerHTML=`<div class="ac-code" style="margin-top:10px">${esc(j.temp)}</div><p class="small">Temporary password for <b>${esc(j.user)}</b>. They are signed out on every device until they sign in with it.</p>`}
+    catch(e){$("arOut").innerHTML=`<p class="small" style="color:#e0304b">${esc(e.message)}</p>`}}};
+
+/* ---- An account is required before using the app (when the Quizzio server is set up) ---- */
+let gateSkip=false;
+function accGate(){const need=!acc()&&!!settings().aiProxy&&!gateSkip;let g=document.getElementById("accGate");
+  if(!need){if(g)g.remove();return}
+  if(g)return;g=document.createElement("div");g.id="accGate";g.className="acc-gate";
+  g.innerHTML=`<div class="ag-card">${settings().logo?`<img class="ag-logo" src="${esc(settings().logo)}" alt="">`:""}<h1>Welcome to Quizzio</h1>
+    <p class="mute">Create your free account to start. Your progress is saved to it, so you can sign in on any phone or laptop and carry on where you stopped.</p>
+    <button class="btn" id="agNew" type="button">Create account</button><button class="btn ghost" id="agIn" type="button">I already have an account</button>
+    <p class="msg err" id="agMsg" style="margin-top:10px"></p><p class="tiny mute" style="margin-top:14px">Created by Christian Avaworgbe</p></div>`;
+  document.body.appendChild(g);
+  const check=async()=>{if(!navigator.onLine){$("agMsg").textContent="Connect to the internet to create your account. You only need internet for this first step.";return false}return true};
+  $("agNew").onclick=async()=>{if(await check())accSignUp()};$("agIn").onclick=async()=>{if(await check())accSignIn()};
+  /* if the server can't be reached at all, don't lock students out: let them in for now and ask again next time */
+  if(navigator.onLine)http("GET",settings().aiProxy,{},null,15000).then(r=>{if(r.status===0||r.status>=500)throw 0}).catch(()=>{const m=$("agMsg");if(!m)return;
+    m.innerHTML=`The account server isn't answering right now. <a href="#" id="agLater">Continue for now</a> and we'll ask again next time.`;$("agLater").onclick=e=>{e.preventDefault();gateSkip=true;accGate()}})}
+setInterval(accGate,800);setTimeout(accGate,50);
+
+/* ---- 15-fixes.js ---- */
+/* ================= Batch of fixes: topics picker, no copy/paste, permissions, camera, AI explanations + chat,
+   readable maths, strict exam, drag and drop, AI question bank ================= */
+
+/* ---------- readable AI text: no asterisks, real maths, coloured sections ---------- */
+const TEXCMD={times:"×",cdot:"·",div:"÷",pm:"±",mp:"∓",le:"≤",leq:"≤",ge:"≥",geq:"≥",ne:"≠",neq:"≠",approx:"≈",infty:"∞",to:"→",rightarrow:"→",Rightarrow:"⇒",leftrightarrow:"↔",Leftrightarrow:"⇔",
+  cup:"∪",cap:"∩",subseteq:"⊆",subset:"⊂",supseteq:"⊇",in:"∈",notin:"∉",emptyset:"∅",varnothing:"∅",forall:"∀",exists:"∃",neg:"¬",lnot:"¬",land:"∧",wedge:"∧",lor:"∨",vee:"∨",oplus:"⊕",
+  alpha:"α",beta:"β",gamma:"γ",delta:"δ",Delta:"Δ",theta:"θ",lambda:"λ",mu:"μ",pi:"π",sigma:"σ",Sigma:"Σ",omega:"ω",Omega:"Ω",degree:"°",circ:"°",ldots:"…",dots:"…",cdots:"⋯",quad:" ",qquad:"  ",left:"",right:"",displaystyle:"",text:"",mathrm:"",mathbf:""};
+function texToText(s){let t=String(s);
+  for(let k=0;k<4;k++)t=t.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,(m,a,b)=>(/^[\w.]+$/.test(a)?a:"("+a+")")+"/"+(/^[\w.]+$/.test(b)?b:"("+b+")"));
+  t=t.replace(/\\sqrt\s*\{([^{}]*)\}/g,"√($1)").replace(/\\(text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g,"$2");
+  t=t.replace(/\\([A-Za-z]+)/g,(m,c)=>c in TEXCMD?TEXCMD[c]:m).replace(/\\[,;:! ]/g," ").replace(/\^\{([^{}]*)\}/g,"^$1").replace(/_\{([^{}]*)\}/g,"_$1").replace(/[{}]/g,"");
+  return t}
+function aiClean(t){t=String(t||"").replace(/^```\w*\s*|```\s*$/gm,"").replace(/\r/g,"");
+  t=t.replace(/\\\[([\s\S]*?)\\\]/g,(m,x)=>"$"+x.trim().replace(/\n/g," ")+"$").replace(/\\\(([\s\S]*?)\\\)/g,(m,x)=>"$"+x.trim()+"$").replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>"$"+x.trim().replace(/\n/g," ")+"$");
+  /* LaTeX commands written outside $…$ become plain symbols */
+  t=t.split(/(\$[^$]*\$)/).map((part,i)=>i%2?part:texToText(part)).join("");
+  return t.trim()}
+function aiInline(line){let h=R(line);
+  h=h.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/__(.+?)__/g,"<b>$1</b>").replace(/(^|[\s(>])\*(?!\s)([^*<>]+?)\*(?=[\s).,:;!?<]|$)/g,"$1<i>$2</i>").replace(/\*{1,3}/g,"").replace(/`([^`]+)`/g,"<code>$1</code>");
+  return h}
+function aiBlocks(text){const lines=aiClean(text).split("\n");let html="",list=null;
+  const close=()=>{if(list){html+=`</${list}>`;list=null}};
+  for(let raw of lines){const l=raw.trim();if(!l){close();continue}
+    let m;if((m=l.match(/^#{1,6}\s*(.+)$/))||(m=l.match(/^\*\*([^*]{2,60})\*\*:?$/))){close();html+=`<div class="ai-h">${aiInline(m[1].replace(/:$/,""))}</div>`;continue}
+    if((m=l.match(/^[-*•]\s+(.+)$/))){if(list!=="ul"){close();html+="<ul>";list="ul"}html+=`<li>${aiInline(m[1])}</li>`;continue}
+    if((m=l.match(/^(\d+)[.)]\s+(.+)$/))){if(list!=="ol"){close();html+="<ol>";list="ol"}html+=`<li>${aiInline(m[2])}</li>`;continue}
+    close();html+=`<p>${aiInline(l)}</p>`}
+  close();return html}
+const AI_SECTIONS=[["ok","Correct answer",/^correct answer/i],["why","Why it's correct",/^(why|explanation|step|working)/i],["bad","Common mistakes",/^(common )?mistake/i],
+  ["ex","Example",/^example/i],["tip","Exam tricks",/^(exam |future |quick )?tricks?|^tips?|^remember/i],["hid","Hidden trick",/^hidden/i]];
+function aiFormat(text){const t=aiClean(text);
+  const re=/^[ \t]*(?:#{1,6}\s*)?(?:\*\*)?\s*(correct answer|why it'?s correct|why it is correct|why|explanation|step[- ]by[- ]step|working|common mistakes?|mistakes?|examples?|exam tricks?|future tricks?|quick tricks?|tricks?|tips?(?: to remember)?|hidden tricks?)\s*(?:\*\*)?\s*:?\s*(?:\*\*)?[ \t]*/gim;
+  const parts=[];let m,last=null;while((m=re.exec(t))){if(last)last.end=m.index;last={name:m[1],start:m.index+m[0].length};parts.push(last)}
+  if(parts.length<2)return`<div class="ai-out">${aiBlocks(t)}</div>`;
+  parts[parts.length-1].end=t.length;const pre=t.slice(0,parts[0].start-0).split(re)[0].trim();
+  return`<div class="ai-out">${pre&&!re.test(pre)?aiBlocks(pre):""}${parts.map(p=>{const sec=AI_SECTIONS.find(s=>s[2].test(p.name))||["why",p.name];const body=t.slice(p.start,p.end).trim();if(!body)return"";
+    return`<section class="ai-sec ai-${sec[0]}"><div class="ai-st">${esc(sec[1])}</div>${aiBlocks(body)}</section>`}).join("")}</div>`}
+
+/* ---------- AI calls that keep a conversation ---------- */
+async function aiChat(messages){if(settings().aiProxy){try{const t=await proxyAI(messages,false);if(t)return t}catch(e){if(/limit/i.test(e.message))throw e}}
+  const flat=messages.map(m=>(m.role==="user"?"Student: ":m.role==="assistant"?"Tutor: ":"")+(typeof m.content==="string"?m.content:"")).join("\n\n");return freeAI(flat+"\n\nTutor:",false,"auto")}
+const EXPLAIN_SYS=`You are a friendly university tutor. Write for students. Never use asterisks or markdown bold. Write maths in $...$ (for example $F = \\frac{9}{5}C + 32$), never with \\( \\) or \\[ \\].
+Use exactly these section headings, each on its own line, in this order:
+Correct answer:
+Why it's correct:
+Common mistakes:
+Example:
+Exam tricks:
+Hidden trick:
+Keep each section short (1 to 4 lines). Use "- " for lists.`;
+aiExplain=async function(it){const o=$("aiExOut");if(!o)return;if(!navigator.onLine)return toast("Connect to the internet for AI explanations.");
+  S&&(S.autoHold=true);o.innerHTML=`<div class="ai-box"><div class="ai-wait">Asking AI…</div></div>`;
+  const q=`Question: ${it.q}${it.choices?"\nOptions: "+it.choices.map((c,i)=>"ABCDEFGH"[i]+") "+c).join("  "):""}\nCorrect answer: ${answerText(it)}\nStudent's answer: ${pickText(it)}\n\nExplain this question.`;
+  it._chat=[{role:"system",content:EXPLAIN_SYS},{role:"user",content:q}];
+  try{const t=await aiChat(it._chat);it._chat.push({role:"assistant",content:t});it._aiHTML=aiFormat(t);aiPaint(it)}
+  catch(e){o.innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(e.message)}</div></div>`}};
+function aiPaint(it){const o=$("aiExOut");if(!o||!it._aiHTML)return;
+  const thread=(it._chat||[]).slice(3).map(m=>m.role==="user"?`<div class="ai-q">${esc(m.content)}</div>`:`<div class="ai-a">${aiFormat(m.content)}</div>`).join("");
+  o.innerHTML=`<div class="ai-box"><div class="ai-title">✨ AI explanation</div>${it._aiHTML}${thread}
+    <div class="ai-ask"><input id="aiAskIn" placeholder="Ask AI a question about this…" maxlength="400" autocomplete="off"><button class="btn" id="aiAskGo" type="button">Ask</button></div></div>`;
+  const send=async()=>{const v=$("aiAskIn").value.trim();if(!v)return;if(!navigator.onLine)return toast("Connect to the internet to ask AI.");
+    it._chat.push({role:"user",content:v+"\n\n(Answer in plain words. Maths in $...$. No asterisks. Keep it short.)"});it._chat[it._chat.length-1].show=v;
+    $("aiAskGo").disabled=true;$("aiAskIn").value="Thinking…";$("aiAskIn").disabled=true;
+    try{const t=await aiChat(it._chat.map(({show,...m})=>m));it._chat.push({role:"assistant",content:t})}catch(e){it._chat.pop();toast("Couldn't reach the AI: "+e.message)}
+    it._chat.forEach(m=>{if(m.show)m.content=m.show});aiPaint(it);$("aiAskIn")?.focus()};
+  $("aiAskGo").onclick=send;$("aiAskIn").onkeydown=e=>{if(e.key==="Enter")send()}}
+
+/* ---------- permissions: ask before music and before the camera ---------- */
+function permAsk({icon,title,text,allow,key}){return new Promise(res=>{openModal(`<div style="text-align:center"><div style="font-size:44px">${icon}</div><h3 style="margin:6px 0">${esc(title)}</h3><p class="mute" style="margin:0 0 6px">${esc(text)}</p></div>
+  <div class="row end"><button class="btn ghost" id="pmNo">Not now</button><button class="btn" id="pmYes">${esc(allow)}</button></div>`);
+  $("pmYes").onclick=()=>{KV.set(key,"yes");closeModal();res(true)};$("pmNo").onclick=()=>{KV.set(key,"no");closeModal();res(false)}})}
+let musicAsked=false;
+function musicPermission(){if(KV.get("musicOK","")||musicAsked||document.getElementById("pmBar"))return;if(!PREFS.onboarded||cur()?.v!=="home")return;musicAsked=true;
+  const bar=document.createElement("div");bar.id="pmBar";bar.className="pm-bar";bar.setAttribute("role","dialog");bar.setAttribute("aria-label","Allow music");
+  bar.innerHTML=`<span class="pm-ic">🎵</span><span class="pm-tx"><b>Allow Quizzio to play music?</b><small>Soft songs in the app and calm music in quizzes. Change it any time in Settings.</small></span><span class="pm-bt"><button class="btn ghost sm" id="pmBNo" type="button">Not now</button><button class="btn sm" id="pmBYes" type="button">Allow</button></span>`;
+  document.body.appendChild(bar);const done=ok=>{KV.set("musicOK",ok?"yes":"no");bar.remove();if(ok){BG.armed=true;bgSync()}};
+  $("pmBYes").onclick=()=>done(true);$("pmBNo").onclick=()=>done(false)}
+setInterval(musicPermission,1500);
+document.addEventListener("click",e=>{const b=e.target.closest("#musB");if(b&&KV.get("musicOK","")!=="yes"){e.stopImmediatePropagation();e.preventDefault();
+  permAsk({icon:"🎵",title:"Allow Quizzio to play music?",text:"Quiz music and background songs need your permission first.",allow:"Allow music",key:"musicOK"}).then(ok=>{if(ok){KV.set("music","1");b.innerHTML=qmIcon();toast("Music on")}})}},true);
+document.addEventListener("change",e=>{if(e.target.id==="bgSel"&&e.target.value!=="off")KV.set("musicOK","yes")},true);
+
+/* ---------- in-app camera (no switching apps) ---------- */
+function camStop(){const v=$("camV");v?.srcObject?.getTracks().forEach(t=>t.stop())}
+async function cameraOpen(onShot){if(!navigator.mediaDevices?.getUserMedia)return false;
+  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"📷",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1600},height:{ideal:1200}},audio:false})}
+  catch(e){KV.set("camOK","");openModal(`<h3>Camera blocked</h3><p style="margin:0">Quizzio couldn't open the camera. Allow camera access for this app in your phone's settings (or the browser's site settings), then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
+  openModal(`<h3>Photograph the question</h3><div class="cam"><video id="camV" playsinline autoplay muted></video></div><p class="small mute" style="margin:6px 0 0">Hold the phone steady and fit one question in the frame.</p>
+    <div class="row end"><button class="btn ghost" id="camX">Cancel</button><button class="btn" id="camShot">📸 Take photo</button></div>`);
+  const v=$("camV");v.srcObject=stream;await v.play().catch(()=>{});
+  $("camX").onclick=()=>{camStop();closeModal()};
+  $("camShot").onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+    const url=cv.toDataURL("image/jpeg",0.82);camStop();closeModal();onShot(url)};
+  const mo=new MutationObserver(()=>{if(!document.getElementById("camV")){stream.getTracks().forEach(t=>t.stop());mo.disconnect()}});mo.observe($("modal"),{childList:true,subtree:true});
+  return true}
+async function shrinkImage(file){const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+  const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const k=Math.min(1,1280/Math.max(img.width,img.height));
+  const cv=document.createElement("canvas");cv.width=img.width*k;cv.height=img.height*k;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);return cv.toDataURL("image/jpeg",0.82)}
+photoQ=function(c){if(!navigator.onLine)return toast("Connect to the internet to solve a photo.");
+  const solve=async img=>{openModal(`<h3>Photo a question</h3><img src="${img}" class="qimg" alt="Your photo" style="max-height:170px;margin:4px 0 8px"><div id="phO"><div class="ai-box"><div class="ai-wait">Reading and solving… (up to a minute)</div></div></div><div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+    const msgs=[{role:"system",content:EXPLAIN_SYS},{role:"user",content:[{type:"text",text:`This photo shows an exam question from the course ${c?cName(c):""}. Read it, then answer it using the section headings.`},{type:"image_url",image_url:{url:img}}]}];
+    let t="";try{if(settings().aiProxy)t=await proxyAI(msgs,false)}catch(e){}
+    if(!t){for(const u of["https://text.pollinations.ai/openai"]){try{const r=await http("POST",u,{"Content-Type":"application/json"},JSON.stringify({model:"openai",messages:msgs}),120000);if(r.status===200){t=JSON.parse(r.text).choices?.[0]?.message?.content||"";if(t)break}}catch(x){}}}
+    const o=$("phO");if(!o)return;o.innerHTML=t?`<div class="ai-box"><div class="ai-title">✨ AI answer</div>${aiFormat(t)}</div>`:`<div class="explain no"><div>The AI couldn't read the photo right now. Check your internet and try again with a clearer photo.</div></div>`};
+  openModal(`<h3>Photo a question</h3><p class="small mute" style="margin:0">Photograph one printed or handwritten question. AI reads it and explains the answer.</p>
+    <button class="btn mt" id="phCam" type="button" style="width:100%">📷 Open camera</button>
+    <label class="btn ghost mt" for="phF" style="cursor:pointer;text-align:center;display:block">🖼 Choose from gallery</label><input id="phF" type="file" accept="image/*" class="hide">
+    <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  $("phCam").onclick=async()=>{const ok=await cameraOpen(solve);if(!ok)$("phF").click()};
+  $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{solve(await shrinkImage(f))}catch(x){toast("Couldn't open that picture.")}}};
+
+/* ---------- no copy or paste during quizzes and exams ---------- */
+const inQuizNow=()=>!!document.getElementById("calcB");
+["copy","cut","paste","contextmenu","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{if(!inQuizNow())return;
+  if(ev==="contextmenu"&&e.target.closest("input,textarea")&&false)return;e.preventDefault();if(ev!=="dragstart")toast(ev==="paste"?"Pasting is turned off during quizzes.":"Copying is turned off during quizzes.")},true));
+document.addEventListener("keydown",e=>{if(inQuizNow()&&(e.ctrlKey||e.metaKey)&&/^[cxvaps]$/i.test(e.key)&&!(e.key.toLowerCase()==="a"&&e.target.closest("input,textarea"))){e.preventDefault()}},true);
+setInterval(()=>document.body.classList.toggle("no-copy",inQuizNow()),600);
+
+/* ---------- strict exam: also counts switching windows on a laptop ---------- */
+let blurT=0;window.addEventListener("blur",()=>{if(!S||S.done||!S.o?.strict)return;clearTimeout(blurT);blurT=setTimeout(()=>{if(!document.hasFocus())leftApp()},600)});
+window.addEventListener("focus",()=>{if(S&&S.warn&&!S.done&&cur()?.v==="quiz"){S.warn=false;openModal(`<h3>You left the exam</h3><p style="margin:0">Strict mode is on. Leaving the exam again will submit your paper automatically.</p><div class="row end"><button class="btn" data-close>Back to exam</button></div>`)}});
+
+/* ---------- drag and drop for matching and ordering questions ---------- */
+function dndQuiz(){if(!S||S.done)return;const it=S.items[S.i];if(!it||it.locked)return;const app=$("app");
+  if(it.type==="order"){const note=app.querySelector(".ord")?.parentElement?.querySelector(".note");if(note)note.textContent="Drag the items into the correct order (or use the arrows).";
+    const rows=[...app.querySelectorAll(".ord")];rows.forEach((row,pos)=>{row.classList.add("dnd");row.onpointerdown=e=>{if(e.target.closest("button"))return;e.preventDefault();
+      const ghost=row.cloneNode(true);ghost.classList.add("dnd-ghost");const r=row.getBoundingClientRect();ghost.style.width=r.width+"px";document.body.appendChild(ghost);row.classList.add("dnd-src");
+      let to=pos;const mv=ev=>{ghost.style.left=r.left+"px";ghost.style.top=(ev.clientY-r.height/2)+"px";to=rows.findIndex(x=>{const b=x.getBoundingClientRect();return ev.clientY<b.top+b.height/2});if(to<0)to=rows.length-1;
+        rows.forEach((x,i)=>x.classList.toggle("dnd-over",i===to&&i!==pos))};mv(e);
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);ghost.remove();if(to!==pos){const v=it.pick.splice(pos,1)[0];it.pick.splice(to,0,v);it.touched=true}render()};
+      addEventListener("pointermove",mv);addEventListener("pointerup",up)}})}
+  if(it.type==="match"){const mrows=[...app.querySelectorAll(".mrow")];if(!mrows.length)return;const note=mrows[0].parentElement.querySelector(".note");
+    if(note&&!it.diagram)note.textContent="Drag each answer onto the item it matches (or tap an answer, then tap the item).";
+    const used=new Set(it.pick.filter(x=>x!=null));const bank=document.createElement("div");bank.className="dnd-bank";
+    bank.innerHTML=it.ropts.map(j=>`<button type="button" class="dnd-chip${used.has(j)?" used":""}" data-j="${j}">${R(it.pairs[j][1])}</button>`).join("");mrows[0].before(bank);
+    let sel=null;const place=(i,j)=>{it.pick=it.pick.map(x=>x===j?null:x);it.pick[i]=j;render()};
+    mrows.forEach((row,i)=>{row.classList.add("dnd-drop");row.onclick=e=>{if(sel!=null&&!e.target.closest("select")){place(i,sel)}}});
+    bank.querySelectorAll(".dnd-chip").forEach(ch=>{const j=+ch.dataset.j;ch.onclick=()=>{sel=j;bank.querySelectorAll(".dnd-chip").forEach(x=>x.classList.toggle("on",x===ch))};
+      ch.onpointerdown=e=>{const sx=e.clientX,sy=e.clientY;let ghost=null;const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;ev.preventDefault();
+          if(!ghost){ghost=ch.cloneNode(true);ghost.classList.add("dnd-ghost","chip");document.body.appendChild(ghost)}ghost.style.left=(ev.clientX-40)+"px";ghost.style.top=(ev.clientY-20)+"px";
+          const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".mrow");mrows.forEach(r=>r.classList.toggle("dnd-over",r===over))};
+        const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);if(!ghost)return;ghost.remove();mrows.forEach(r=>r.classList.remove("dnd-over"));
+          const over=document.elementFromPoint(ev.clientX,ev.clientY)?.closest(".mrow");const i=mrows.indexOf(over);if(i>=0)place(i,j)};
+        addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up)}})}}
+
+/* ---------- pick several topics for one quiz; AI question bank ---------- */
+const _poolFor=poolFor;poolFor=function(sc){if(sc.type==="topics"){const p=findP(sc.p),c=p&&findC(p,sc.c);if(!c)return null;const set=new Set(sc.ts||[]);
+    const names=c.topics.filter(t=>set.has(t.id)).map(t=>t.name);return{name:`${cName(c)} · ${names.length===1?names[0]:plural(names.length,"topic")}`,key:"tp:"+c.id+":"+[...set].sort().join(","),qs:withKeys(c,c.questions.filter(q=>set.has(q.topic)))}}
+  if(sc.type==="aibank"){const p=findP(sc.p),c=p&&findC(p,sc.c);if(!c)return null;const qs=c.questions.filter(q=>q.ai&&(sc.src==="all"||(sc.src==="web"?q.src==="web":q.src!=="web")));
+    return{name:`${cName(c)} · ${sc.src==="web"?"Questions from the internet":sc.src==="ai"?"AI-written questions":"AI question bank"}`,key:"ab:"+c.id+":"+sc.src,qs:withKeys(c,qs)}}
+  return _poolFor(sc)};
+function pickTopics(c,p){const ts=c.topics.map(t=>[t,c.questions.filter(q=>q.topic===t.id).length]).filter(x=>x[1]);
+  openModal(`<h3>Choose topics</h3><p class="small mute" style="margin:0">Tick the topics you want in one quiz.</p>
+    <div class="row" style="gap:8px;margin:10px 0"><button class="btn ghost sm" id="ptAll" type="button">Select all</button><button class="btn ghost sm" id="ptNone" type="button">Clear</button></div>
+    <div class="pt-list">${ts.map(([t,n])=>`<label class="pt-row"><input type="checkbox" value="${esc(t.id)}"><span>${esc(t.name)}</span><small>${n}</small></label>`).join("")}</div>
+    <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="ptGo">Start quiz (0 questions)</button></div>`);
+  const boxes=[...document.querySelectorAll(".pt-row input")];const upd=()=>{const n=boxes.filter(b=>b.checked).reduce((a,b)=>a+ts.find(x=>x[0].id===b.value)[1],0);$("ptGo").textContent=`Start quiz (${n} questions)`;$("ptGo").disabled=!n};
+  boxes.forEach(b=>b.onchange=upd);$("ptAll").onclick=()=>{boxes.forEach(b=>b.checked=true);upd()};$("ptNone").onclick=()=>{boxes.forEach(b=>b.checked=false);upd()};upd();
+  $("ptGo").onclick=()=>{const sel=boxes.filter(b=>b.checked).map(b=>b.value);if(!sel.length)return;closeModal();go("setup",{scope:{type:"topics",p:p.id,c:c.id,ts:sel}})}}
+function aiBank(c,p){const all=c.questions.filter(q=>q.ai),web=all.filter(q=>q.src==="web").length,ai=all.length-web;
+  if(!all.length)return openModal(`<h3>AI question bank</h3><p style="margin:0">No AI questions for this course yet. Tap <b>New AI questions</b> when you're online. Every question you make is saved here and works offline.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
+  openModal(`<h3>AI question bank</h3><p class="small mute" style="margin:0">${plural(all.length,"question")} saved on this device. They work offline.</p>
+    <div class="ab-list"><button class="ab-row" data-ab="ai" ${ai?"":"disabled"}><span class="tag tag-ai">✨ AI-written</span><b>${ai}</b></button><button class="ab-row" data-ab="web" ${web?"":"disabled"}><span class="tag tag-web">🌐 From the internet</span><b>${web}</b></button><button class="ab-row" data-ab="all"><span class="tag">All AI questions</span><b>${all.length}</b></button></div>
+    <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  document.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{closeModal();go("setup",{scope:{type:"aibank",p:p.id,c:c.id,src:b.dataset.ab}})})}
+const _vCourseF=VIEWS.course;VIEWS.course=st=>{_vCourseF(st);const[p,c]=courseById(st.c);if(!c)return;const app=$("app");
+  const grids=[...app.querySelectorAll(".lx-grid")];const prac=grids[0];
+  if(prac){const b=document.createElement("button");b.className="act c-blue";b.type="button";b.innerHTML=`<span class="ico">${ic("grid")}</span><span>Choose topics<small>Mix the topics you pick</small></span>`;b.onclick=()=>pickTopics(c,p);prac.prepend(b);prac.classList.remove("lx-g3");prac.classList.add("lx-g2")}
+  const aiGrid=grids.find(g=>g.querySelector('[data-go="ai"]'));const n=c.questions.filter(q=>q.ai).length;
+  if(aiGrid){const b=document.createElement("button");b.className="act c-ai";b.type="button";b.innerHTML=`<span class="ico">🗂</span><span>AI question bank<small>${n?plural(n,"saved question"):"Works offline"}</small></span>`;b.onclick=()=>aiBank(c,p);aiGrid.appendChild(b);
+    const ph=aiGrid.querySelector('[data-xf="photo"]');if(ph){aiGrid.appendChild(ph)}}};
+
+/* ---------- quiz screen: keep AI output, add drag and drop ---------- */
+const _vQuizF=VIEWS.quiz;VIEWS.quiz=st=>{_vQuizF(st);try{const it=S&&S.items[S.i];if(it&&it._aiHTML&&$("aiExOut"))aiPaint(it);dndQuiz()}catch(e){}};
+
+/* ---- 16-cloud.js ---- */
+/* ===== 16 · Cloud question storage (Cloudflare R2 through the Worker) =====
+   Admin publish uploads one locked file per changed course + a small manifest.
+   Students download single courses on demand (cloudCourse). */
+const cloudId=id=>String(id).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80);
+function cloudBase(){const s=settings();return s.aiProxy?s.aiProxy.replace(/\/+$/,""):""}
+function cloudReady(){return !!cloudBase()}
+function coursePlain(p,c){const{dirty,...rest}=c;
+  return JSON.stringify({format:"quizpack-2",programs:[{id:p.id,name:p.name,levels:p.levels,uni:p.uni,degree:p.degree,courses:[{...rest,questions:(rest.questions||[]).filter(q=>!q.ai)}]}]})}
+function cloudManifest(hashes){
+  return {format:"quizzio-manifest-1",v:Date.now(),app:APP_VERSION,unis:ensureUnis().map(u=>({id:u.id,name:u.name,short:u.short||"",country:u.country||"",email:u.email||[]})),
+    programs:DATA.programs.map(p=>({id:p.id,name:p.name,levels:p.levels||null,uni:p.uni||null,
+      courses:p.courses.map(c=>({id:c.id,f:cloudId(c.id),code:c.code||"",title:c.title||"",level:c.level||null,semester:c.semester||null,n:(c.questions||[]).filter(q=>!q.ai).length,v:c.version||1}))})),
+    courses:hashes}}
+async function cloudPut(path,txt,key){const r=await http("PUT",cloudBase()+path,{"Content-Type":"application/json","X-Stats-Key":key},txt,60000);
+  let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}if(r.status!==200)throw new Error(j.error||"Server said "+r.status);return j}
+async function cloudPublish(msgEl,force){
+  if(!cloudReady()){msgEl.textContent="Add the server link in Admin › Branding first.";return false}
+  let key=KV.get("statsKey","");
+  if(!key){key=(prompt("Admin password for the question server (your STATS_KEY on Cloudflare):")||"").trim();if(!key)return false;KV.set("statsKey",key)}
+  const old=force?{}:KV.get("cloudH",{}),hashes={},todo=[];
+  for(const{p,c}of allCourses()){const plain=coursePlain(p,c),h=fnv(plain),f=cloudId(c.id);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain])}
+  let done=0,fail=null;msgEl.textContent=todo.length?`Uploading ${todo.length} changed course${todo.length>1?"s":""}…`:"Checking…";
+  const worker=async()=>{while(todo.length&&!fail){const[f,plain]=todo.shift();
+      try{await cloudPut("/pack/c/"+f,await lockText(plain),key);old[f]=hashes[f];done++;msgEl.textContent=`Uploaded ${done} course${done>1?"s":""}…`}
+      catch(e){fail=e}}};
+  await Promise.all([worker(),worker(),worker()]);
+  KV.set("cloudH",old);
+  if(fail){if(/password/i.test(fail.message))KV.set("statsKey","");msgEl.textContent="Upload stopped: "+fail.message;return false}
+  try{await cloudPut("/pack/manifest",JSON.stringify(cloudManifest(hashes)),key)}catch(e){msgEl.textContent="Course list not saved: "+e.message;return false}
+  KV.set("adminFull",true);msgEl.textContent=`Cloud updated: ${done} course${done===1?"":"s"} uploaded.`;return true}
+/* publishing now goes to the cloud first, GitHub second (only if set up) */
+const _ghPublish=publishGitHub;
+publishGitHub=async function(txt,msgEl){let ok=true;
+  if(cloudReady()){ok=await cloudPublish(msgEl);return ok} /* questions go only to Cloudflare now; GitHub keeps just the app */
+  const g=KV.get("gh",null);if(g&&g.token){const m=msgEl.textContent;const gh=await _ghPublish(txt,msgEl);if(gh&&ok)msgEl.textContent=m;return ok&&gh}
+  return ok};
+/* ---- student side: download one course ---- */
+const cloudMem={};
+async function cloudGet(path){const r=await http("GET",cloudBase()+path,{"X-Device":appUid()},null,45000);
+  let j=null;try{j=JSON.parse(r.text||"null")}catch(e){}
+  if(r.status!==200)throw new Error((j&&j.error)||"Download failed ("+r.status+")");return{text:r.text,json:j}}
+async function cloudManifestGet(){if(cloudMem.man&&Date.now()-cloudMem.manT<600e3)return cloudMem.man;
+  const{json}=await cloudGet("/pack/manifest");cloudMem.man=json;cloudMem.manT=Date.now();return json}
+/* keep=true stores the course on the phone (offline); false = online-only session copy */
+async function cloudCourse(id,keep){const{text}=await cloudGet("/pack/c/"+cloudId(id));
+  if(keep)return importPack(text,{keepSettings:true});
+  const o=JSON.parse(await unlockText(JSON.parse(text)));return o.programs[0]}
+/* ---- admin: show storage use with the user numbers ---- */
+const _statsShow=statsShow;
+statsShow=async function(){await _statsShow();const key=KV.get("statsKey","");if(!cloudReady()||!key)return;
+  try{const r=await http("GET",cloudBase()+"/pack/usage",{"X-Stats-Key":key},null,20000);if(r.status!==200)return;const u=JSON.parse(r.text);
+    const pct=(a,b)=>Math.min(100,Math.round(a/b*1000)/10),gb=x=>(x/1024**3).toFixed(x>1024**3?2:4);
+    $("stOut").insertAdjacentHTML("beforeend",`<h3 class="mt2">Question storage (${esc(u.month)})</h3><p class="small mute" style="margin:0">Stops automatically at 90% of Cloudflare's free plan, so you are never charged.</p>
+      <div class="card" style="padding:12px;margin-top:8px">${[["Downloads",u.downloads,u.limits.B,""],["Saves",u.saves,u.limits.A,""],["Storage",u.bytes,u.limits.bytes,"GB"]].map(([n,a,b,unit])=>
+        `<div class="small" style="margin:6px 0">${n}: <b>${unit?gb(a)+" GB":a.toLocaleString()}</b> of ${unit?gb(b)+" GB":b.toLocaleString()} (${pct(a,b)}%)<div style="height:6px;border-radius:3px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:3px;width:${pct(a,b)}%;background:${pct(a,b)>80?"#d33":"var(--brand)"}"></div></div></div>`).join("")}</div>
+      <button class="btn ghost sm mt" id="cloudAll" type="button">Upload every course again</button><p class="small mute" id="cloudMsg"></p>`);
+    $("cloudAll").onclick=()=>cloudPublish($("cloudMsg"),true)}catch(e){}};
+
+/* ---- 17-unis.js ---- */
+/* ===== 17 · Universities: one blueprint for every school, admin search, AI import =====
+   University → Programme (1–7 levels) → Level → Semester 1/2 → Course → Questions.
+   Universities live in settings().unis so they travel to every phone with Publish. */
+function ensureUnis(){const s=settings();
+  if(!Array.isArray(s.unis)||!s.unis.length)s.unis=[{id:"knust",name:"Kwame Nkrumah University of Science and Technology",short:"KNUST",country:"Ghana",site:"https://www.knust.edu.gh",email:["st.knust.edu.gh"]}];
+  for(const p of DATA.programs){if(!p.uni)p.uni=s.unis[0].id;if(!p.levels)p.levels=levelsFor(p).length}
+  return s.unis}
+const findU=id=>ensureUnis().find(u=>u.id===id);
+const uniLabel=u=>u?(u.short?u.short+" · ":"")+u.name:"No university";
+const progsOf=uid_=>DATA.programs.filter(p=>p.uni===uid_);
+const cleanDomain=d=>String(d||"").trim().toLowerCase().replace(/^.*@/,"").replace(/^https?:\/\//,"").replace(/[^a-z0-9.-]/g,"");
+const lvSelect=(id,val)=>`<select id="${id}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===(val||4)?"selected":""}>${n} level${n>1?"s":""} (Level 100–${n*100})</option>`).join("")}</select>`;
+
+/* ---- admin home: universities + search replace the flat programme list ---- */
+const _vAdmin=VIEWS.admin;
+VIEWS.admin=st=>{_vAdmin(st);if(!ADMIN)return;const unis=ensureUnis();
+  const addP=$("aAddP");if(addP){addP.textContent="Add university";addP.id="aAddU"}
+  const oldList=[...$("app").querySelectorAll(".list, .empty")].find(x=>x.querySelector("[data-open]")||x.classList.contains("empty"));
+  const html=`<label class="field" style="margin-top:4px">Search<input id="aSearch" type="search" placeholder="University, programme or course code…" autocomplete="off"></label><div id="aRes"></div>
+   <div class="list" id="uniList">${unis.map(u=>{const ps=progsOf(u.id);return `<div class="item static"><span class="main"><b>${esc(uniLabel(u))}</b><span class="meta">${plural(ps.length,"programme")} · ${plural(ps.reduce((a,p)=>a+p.courses.reduce((b,c)=>b+c.questions.length,0),0),"question")}${u.email?.length?" · "+esc(u.email.join(", ")):" · email ending not approved"}</span></span>
+     <span class="row"><button class="btn sm" data-uni="${esc(u.id)}">Open</button></span></div>`}).join("")}</div>`;
+  if(oldList)oldList.outerHTML=html;
+  const run=()=>{const q=$("aSearch").value.trim().toLowerCase(),box=$("aRes");if(q.length<2){box.innerHTML="";return}
+    const out=[];for(const u of unis)if((u.name+" "+(u.short||"")+" "+(u.country||"")).toLowerCase().includes(q))out.push(`<button class="item" data-uni="${esc(u.id)}"><span class="main"><b>${esc(uniLabel(u))}</b><span class="meta">University</span></span></button>`);
+    for(const p of DATA.programs){const u=findU(p.uni);if(p.name.toLowerCase().includes(q))out.push(`<button class="item" data-prog="${esc(p.id)}"><span class="main"><b>${esc(p.name)}</b><span class="meta">Programme · ${esc(u?.short||u?.name||"")}</span></span></button>`);
+      for(const c of p.courses)if(((c.code||"")+" "+c.title).toLowerCase().includes(q))out.push(`<button class="item" data-crs="${esc(p.id)}|${esc(c.id)}"><span class="main"><b>${esc(cName(c))} · ${esc(c.title)}</b><span class="meta">${esc(u?.short||"")} · ${esc(p.name)} · Level ${c.level} · Sem ${c.semester} · ${plural(c.questions.length,"question")}</span></span></button>`)}
+    box.innerHTML=out.length?`<div class="list" style="margin:6px 0 12px">${out.slice(0,40).join("")}</div>`:`<p class="small mute">Nothing matches “${esc(q)}”.</p>`};
+  $("aSearch").oninput=run;
+};
+
+/* ---- university view ---- */
+VIEWS.aUni=st=>{if(needAdmin())return;const u=findU(st.u);if(!u)return back();setTitle(u.short||u.name);const ps=progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name));
+  $("app").innerHTML=`<h1>${esc(u.name)}</h1><p class="mute" style="margin:0">${esc([u.short,u.country].filter(Boolean).join(" · "))}${u.site?` · ${esc(u.site)}`:""}</p>
+  <p class="small" style="margin:6px 0 0">Student email: ${u.email?.length?`<b>${esc(u.email.map(x=>"…@"+x).join(", "))}</b>`:`<span style="color:#c33">not approved yet</span>`}${u.emailGuess?.length&&!u.email?.length?` · AI found: ${esc(u.emailGuess.join(", "))}`:""}</p>
+  <div class="row" style="margin:14px 0"><button class="btn" id="uAddP">Add programme</button><button class="btn ghost" id="uAI">Import programmes with AI</button><button class="btn ghost sm" id="uEdit">Edit university</button><button class="btn ghost sm" id="uDel">Delete</button></div>
+  <label class="field">Search this university<input id="uFind" type="search" placeholder="Programme name…"></label>
+  ${ps.length?`<div class="list" id="uProgs">${ps.map(p=>`<div class="item static" data-name="${esc(p.name.toLowerCase())}"><span class="main"><b>${esc(p.name)}</b><span class="meta">${esc(p.degree||"Bachelor")} · ${plural(levelsFor(p).length,"level")} · ${plural(p.courses.length,"course")} · ${plural(p.courses.reduce((a,c)=>a+c.questions.length,0),"question")}</span></span>
+    <span class="row"><button class="btn sm" data-open="${esc(p.id)}">Open</button><button class="btn ghost sm" data-ed="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-del="${esc(p.id)}">Delete</button></span></div>`).join("")}</div>`:`<div class="empty">No programmes yet. Add one, or import them with AI from the university website.</div>`}`;
+  const f=$("uFind");f.oninput=()=>{const q=f.value.trim().toLowerCase();$$("#uProgs .item").forEach(x=>x.classList.toggle("hide",!!q&&!x.dataset.name.includes(q)))};
+  $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+    if(t.id==="uAddP")progForm(u,null);
+    else if(t.id==="uAI")aiScan(u);
+    else if(t.id==="uEdit")uniForm(u);
+    else if(t.id==="uDel"){const n=progsOf(u.id).length;confirmBox(n?`Delete ${u.short||u.name} and its ${plural(n,"programme")} with all their courses and questions?`:`Delete ${u.short||u.name}?`,"Delete",()=>{DATA.programs=DATA.programs.filter(p=>p.uni!==u.id);const s=settings();s.unis=s.unis.filter(x=>x!==u);persist();back()})}
+    else if(d.open)go("aProgram",{p:d.open});
+    else if(d.ed)progForm(u,findP(d.ed));
+    else if(d.del){const p=findP(d.del);confirmBox(`Delete ${p.name} and its ${plural(p.courses.length,"course")}?`,"Delete",()=>{DATA.programs=DATA.programs.filter(x=>x!==p);persist();render()})}}};
+
+function progForm(u,p){openModal(`<h3>${p?"Edit programme":"Add programme"} · ${esc(u.short||u.name)}</h3>
+  <label class="field">Programme name<input id="pgN" placeholder="BSc Computer Science" value="${esc(p?.name)}"></label>
+  <div class="two-col"><label class="field">Degree<input id="pgD" placeholder="Bachelor" value="${esc(p?.degree||"Bachelor")}"></label><label class="field">How many years / levels${lvSelect("pgL",p?levelsFor(p).length:4)}</label></div>
+  <p class="small mute" style="margin:0">Every level automatically gets Semester 1 and Semester 2. Just add courses and questions.</p>${mbtns(p?"Save":"Add")}`);
+  $("mYes").onclick=()=>{const name=$("pgN").value.trim(),levels=+$("pgL").value,degree=$("pgD").value.trim()||"Bachelor";if(!name)return $("mMsg").textContent="Enter a name.";
+    if(DATA.programs.some(x=>x!==p&&x.uni===u.id&&x.name.toLowerCase()===name.toLowerCase()))return $("mMsg").textContent="That programme already exists here.";
+    const hidden=p?p.courses.filter(c=>c.level>levels*100).length:0;if(hidden)return $("mMsg").textContent=`${plural(hidden,"course")} are above Level ${levels*100}. Move or delete them first.`;
+    if(p){Object.assign(p,{name,levels,degree});p.courses.forEach(touch)}else DATA.programs.push({id:uid(),name,degree,levels,uni:u.id,courses:[]});persist();closeModal();render()}}
+
+function uniForm(u){const isNew=!u;u=u||{};openModal(`<h3>${isNew?"Add university":"Edit university"}</h3>
+  ${isNew?`<p class="small mute" style="margin:0">Paste the university's website (its programmes page works best), tap <b>Fill in with AI</b>, check the result, then Save.</p>
+  <label class="field">Website link(s) — up to 3, one per line<textarea id="unUrl" rows="2" placeholder="https://www.ug.edu.gh/academics/programmes">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Fill in with AI</button>`:""}
+  <label class="field">Full name<input id="unN" value="${esc(u.name)}"></label>
+  <div class="two-col"><label class="field">Short name<input id="unS" placeholder="UG" value="${esc(u.short)}"></label><label class="field">Country<input id="unC" placeholder="Ghana" value="${esc(u.country)}"></label></div>
+  ${isNew?"":`<label class="field">Website<input id="unW" value="${esc(u.site)}"></label>`}
+  <label class="field">Student email ending(s), comma separated<input id="unE" placeholder="st.ug.edu.gh" value="${esc((u.email||u.emailGuess||[]).join(", "))}"></label>
+  <label class="chk"><input type="checkbox" id="unOk" ${u.email?.length?"checked":""}> I checked this is the <b>student</b> email ending (not staff). Approve it.</label>
+  <div id="unProgs"></div>${mbtns(isNew?"Save university":"Save")}`);
+  let found=[];
+  if(isNew)$("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);if(!urls.length)return $("mMsg").textContent="Paste a website link first.";
+    $("mMsg").textContent="Reading the website with AI… (up to a minute)";try{const r=await uniScan(urls);
+      if(r.name&&!$("unN").value)$("unN").value=r.name;if(r.short&&!$("unS").value)$("unS").value=r.short;if(r.country&&!$("unC").value)$("unC").value=r.country;
+      if(r.emailEndings?.length&&!$("unE").value)$("unE").value=r.emailEndings.join(", ");found=r.programmes||[];
+      $("unProgs").innerHTML=progChecklist(found,[]);$("mMsg").textContent=`Found ${plural(found.length,"programme")}. Untick any that are wrong.`+(r.emailEndings?.length?" Check the email ending before approving it.":" No student email ending found — ask a student and type it in.")}
+    catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
+  $("mYes").onclick=()=>{const name=$("unN").value.trim();if(!name)return $("mMsg").textContent="Enter the university name.";
+    const ends=$("unE").value.split(",").map(cleanDomain).filter(x=>/\.[a-z]{2,}$/.test(x)),ok=$("unOk").checked;
+    if(ok&&!ends.length)return $("mMsg").textContent="Type the student email ending, e.g. st.ug.edu.gh";
+    const s=settings();ensureUnis();
+    if(isNew){if(s.unis.some(x=>x.name.toLowerCase()===name.toLowerCase()))return $("mMsg").textContent="That university is already added.";
+      u={id:uid(),name,short:$("unS").value.trim(),country:$("unC").value.trim(),site:($("unUrl").value.split(/\s+/)[0]||"").trim(),email:ok?ends:[],emailGuess:ok?[]:ends};s.unis.push(u);
+      addCheckedProgs(u,found)}
+    else Object.assign(u,{name,short:$("unS").value.trim(),country:$("unC").value.trim(),site:$("unW").value.trim(),email:ok?ends:[],emailGuess:ok?[]:ends});
+    persist();closeModal();isNew?go("aUni",{u:u.id}):render()}}
+
+const progChecklist=(found,have)=>found.length?`<h3 class="mt">Programmes found</h3><div class="list" style="max-height:40vh;overflow:auto">${found.map((p,i)=>{const dup=have.includes(p.name.toLowerCase());
+  return `<label class="item static" style="gap:8px"><input type="checkbox" class="ucp" data-i="${i}" ${dup?"disabled":"checked"}><span class="main"><b>${esc(p.name)}</b><span class="meta">${esc(p.degree||"Bachelor")}${dup?" · already added":""}</span></span>
+  <select class="ucl" data-i="${i}" aria-label="Levels">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===(p.levels||4)?"selected":""}>${n} yrs</option>`).join("")}</select></label>`}).join("")}</div>`:"";
+function addCheckedProgs(u,found){let n=0;$$(".ucp").forEach(cb=>{if(!cb.checked||cb.disabled)return;const p=found[+cb.dataset.i],lv=+document.querySelector(`.ucl[data-i="${cb.dataset.i}"]`).value;
+  if(DATA.programs.some(x=>x.uni===u.id&&x.name.toLowerCase()===p.name.toLowerCase()))return;DATA.programs.push({id:uid(),name:p.name,degree:p.degree||"Bachelor",levels:clamp(lv,1,7),uni:u.id,courses:[]});n++});return n}
+async function uniScan(urls){const s=settings(),key=KV.get("statsKey","");if(!s.aiProxy)throw new Error("add the server link in Branding first");if(!key)throw new Error("type your admin (stats) password in Branding › App users first");
+  const r=await http("POST",cloudBase()+"/uni/scan",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({urls}),120000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+  if(r.status!==200)throw new Error(j.error||"server said "+r.status);return j}
+function aiScan(u){openModal(`<h3>Import programmes · ${esc(u.short||u.name)}</h3><label class="field">Programmes page link(s), one per line<textarea id="unUrl" rows="2">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Read with AI</button><div id="unProgs"></div>${mbtns("Add ticked programmes")}`);
+  let found=[];const have=progsOf(u.id).map(p=>p.name.toLowerCase());
+  $("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);$("mMsg").textContent="Reading with AI… (up to a minute)";
+    try{const r=await uniScan(urls);found=r.programmes||[];$("unProgs").innerHTML=progChecklist(found,have);if(r.emailEndings?.length&&!u.email?.length){u.emailGuess=r.emailEndings;persist()}
+      $("mMsg").textContent=`Found ${plural(found.length,"programme")}. Untick any that are wrong.`}catch(e){$("mMsg").textContent="AI could not read it: "+e.message}};
+  $("mYes").onclick=()=>{const n=addCheckedProgs(u,found);persist();closeModal();toast(`${plural(n,"programme")} added.`);render()}}
+
+/* ---- programme view: "Add course here" in every Level/Semester slot ---- */
+const _vAProg17=VIEWS.aProgram;
+VIEWS.aProgram=st=>{_vAProg17(st);const p=findP(st.p);if(!p||!ADMIN)return;const u=findU(p.uni);
+  $("app").querySelector("h1")?.insertAdjacentHTML("afterend",`<p class="mute" style="margin:0">${esc(u?.short||u?.name||"")} · ${esc(p.degree||"Bachelor")} · ${plural(levelsFor(p).length,"level")} <button class="btn ghost sm" id="pgLv" type="button">Change levels</button></p>`);
+  let lv=null;[...$("app").children].forEach(el=>{if(el.tagName==="H3"&&/^Level \d+/.test(el.textContent))lv=+el.textContent.match(/\d+/)[0];
+    else if(lv&&el.classList.contains("small")&&/^Semester [12]$/.test(el.textContent.trim())){const sm=+el.textContent.trim().slice(-1);el.insertAdjacentHTML("beforeend",` <button class="btn ghost sm" data-here="${lv}|${sm}" type="button" style="margin-left:6px">+ Add course here</button>`)}});
+};
+
+/* one click handler for the new admin buttons (capture, so it runs before the view's own handler) */
+document.addEventListener("click",e=>{const t=e.target.closest("#app button");if(!t||!ADMIN)return;const d=t.dataset,v=cur()?.v,st=cur()?.p||{};
+  if(v==="admin"){
+    if(t.id==="aAddU"){e.stopImmediatePropagation();uniForm(null)}
+    else if(d.uni){e.stopImmediatePropagation();go("aUni",{u:d.uni})}
+    else if(d.prog){e.stopImmediatePropagation();go("aProgram",{p:d.prog})}
+    else if(d.crs){e.stopImmediatePropagation();const[p,c]=d.crs.split("|");go("aCourse",{p,c,t:"all",ty:"all"})}}
+  else if(v==="aProgram"){const p=findP(st.p);if(!p)return;
+    if(t.id==="pgLv"){e.stopImmediatePropagation();progForm(findU(p.uni)||ensureUnis()[0],p)}
+    else if(d.here){e.stopImmediatePropagation();const[l,sm]=d.here.split("|").map(Number);
+      courseForm({level:l,semester:sm,units:3},val=>{const c={id:uid(),...val,topics:[],questions:[],papers:[]};touch(c);p.courses.push(c);persist();render()});
+      const h=document.querySelector("#modal h3");if(h)h.textContent="Add course"}}},true);
+
+/* ---- 18-study.js ---- */
+/* ===== 18 · Study rules: university sign-up, my programme & level, offline only for my level (+5 resits) ===== */
+const meInfo=()=>KV.get("me",null);
+const isAdminFull=()=>!!KV.get("adminFull",false);
+/* every account call carries this phone's ID (phone lock) */
+const _accReq=accReq;
+accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
+
+/* ---- which courses may live on this phone ---- */
+function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach(({c})=>all.add(c.id));return all}
+  const me=meInfo();if(!acc()||!me||!me.offline||me.basic||!me.prog)return all;
+  const p=findP(me.prog);if(p)for(const c of p.courses)if(c.level===me.level||(me.resits||[]).includes(c.id))all.add(c.id);return all}
+/* courses that are online-only are never written to the phone's storage */
+function stripRemote(d){if(!d||!d.programs||!d.programs.some(p=>p.courses.some(c=>c.remote)))return d;
+  return{...d,programs:d.programs.map(p=>({...p,courses:p.courses.map(c=>c.remote?{...c,questions:[],papers:[]}:c)}))}}
+
+/* ---- download / remove courses to match the rules ---- */
+let cSyncing=false;
+async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)return false;cSyncing=true;
+  try{let man;try{man=await cloudManifestGet()}catch(e){if(/Not found|404/.test(e.message))return false;throw e}
+    if(!man||!man.programs)return false;
+    if(!ADMIN&&!isAdminFull()&&Array.isArray(man.unis)&&man.unis.length){const s=settings();s.unis=man.unis}
+    /* course shells for everything (names only, no questions) */
+    for(const mp of man.programs){let p=findP(mp.id);if(!p){p={id:mp.id,name:mp.name,courses:[]};DATA.programs.push(p)}
+      p.name=mp.name;if(mp.levels)p.levels=mp.levels;if(mp.uni)p.uni=mp.uni;
+      for(const mc of mp.courses){let c=p.courses.find(x=>x.id===mc.id);
+        if(!c){c={id:mc.id,code:mc.code,title:mc.title,level:mc.level,semester:mc.semester,units:3,topics:[],questions:[],papers:[],remote:true};p.courses.push(c)}
+        c.qn=mc.n}}
+    const own=ownedIds(),hs=KV.get("cH",{});let got=0,fail=0;
+    const want=[];for(const{c}of allCourses()){const f=cloudId(c.id),h=man.courses?.[f]?.h;
+      if(own.has(c.id)){if(h&&(c.remote||!c.questions.length||hs[f]!==h))want.push([c,f,h])}
+      else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
+    for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
+    KV.set("cH",hs);persist();
+    if(manual||got)toast(got?`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""):"Your courses are up to date.");
+    if(["home","program","course","settings"].includes(cur()?.v))render();return true}
+  catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
+const _checkUpd=checkUpdates;
+checkUpdates=async function(manual){if(cloudReady()&&await cloudSync(manual))return;if(!acc()||isAdminFull()||ADMIN)return _checkUpd(manual)};
+
+async function refreshMe(){const a=acc();if(!a||!navigator.onLine)return meInfo();
+  try{const me=await accReq("POST","/acct/me",{},a.token);KV.set("me",me);
+    if(me.prog){const pr=profile();if(pr&&(pr.program!==me.prog||pr.level!==me.level)){pr.program=me.prog;pr.level=me.level;saveProfiles()}KV.set("lv",me.level)}
+    return me}catch(e){return meInfo()}}
+setTimeout(async()=>{if(acc()){await refreshMe();cloudSync(false)}},2500);
+
+/* ---- sign-up with university, programme, level and index number ---- */
+const uniOpts=sel=>ensureUnis().map(u=>`<option value="${esc(u.id)}" ${u.id===sel?"selected":""}>${esc(uniLabel(u))}</option>`).join("")+`<option value="other" ${sel==="other"?"selected":""}>My university isn't listed</option>`;
+function signupFields(pre){return `<label class="field">University<input id="suUF" type="search" placeholder="Search your university…" autocomplete="off"><select id="suUni" size="1">${uniOpts(pre.uni||ensureUnis()[0]?.id)}</select></label>
+  <div id="suStd"><div class="two-col"><label class="field">Programme<select id="suProg"></select></label><label class="field">Level<select id="suLv"></select></label></div>
+  <label class="field">Index number<input id="suIdx" autocomplete="off" autocapitalize="characters" placeholder="e.g. 1234567" value="${esc(pre.idx||"")}"></label></div>
+  <p class="small mute" id="suNote" style="margin:0"></p>`}
+function wireSignupFields(){const uSel=$("suUni"),pSel=$("suProg"),lSel=$("suLv"),note=$("suNote");
+  const fillP=()=>{const u=findU(uSel.value),ps=u?progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)):[];
+    const std=u&&u.email?.length;$("suStd").classList.toggle("hide",!std);
+    pSel.innerHTML=`<option value="">Choose…</option>`+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");fillL();
+    const em=$("suE");if(em)em.placeholder=std?"you@"+u.email[0]:"you@gmail.com";
+    note.innerHTML=uSel.value==="other"?"You'll get a <b>Basic account</b>: every course online only. When your university is added, sign up with your student email for offline use.":
+      std?`Use your <b>${esc(u.short||u.name)} student email</b> (…@${esc(u.email[0])}). One account per student.`:`${esc(u?.short||"This university")} isn't fully set up yet, so you'll get a <b>Basic account</b> (online only).`};
+  const fillL=()=>{const p=findP(pSel.value);lSel.innerHTML=(p?levelsFor(p):[100,200,300,400]).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};
+  uSel.onchange=fillP;pSel.onchange=fillL;
+  $("suUF").oninput=()=>{const q=$("suUF").value.trim().toLowerCase();for(const o of uSel.options)o.hidden=!!q&&o.value!=="other"&&!o.textContent.toLowerCase().includes(q);
+    const first=[...uSel.options].find(o=>!o.hidden);if(first&&uSel.selectedOptions[0]?.hidden){uSel.value=first.value;fillP()}};
+  fillP()}
+function readSignupFields(){const u=findU($("suUni").value),std=u&&u.email?.length;
+  const v={uni:$("suUni").value,prog:std?$("suProg").value:"",level:std?+$("suLv").value:0,idx:std?$("suIdx").value.trim():""};
+  if(std&&!v.prog)return"Choose your programme.";if(std&&v.idx.length<4)return"Enter your index number.";
+  if(std){const em=($("suE").value||"").trim().toLowerCase();if(!u.email.some(d=>em.endsWith("@"+d)))return`Use your ${u.short||u.name} student email (…@${u.email[0]}).`}
+  return v}
+accSignUp=function(pre){openModal(`<h3>Create your account</h3>
+    ${signupFields({})}
+    <label class="field">Email<input id="suE" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(pre||"")}"></label>
+    <label class="field">Password<input id="suP" type="password" autocomplete="new-password" placeholder="8+ characters, letters and numbers"></label>
+    <div id="suCodeBox" class="hide"><label class="field">Code from your email<input id="suC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label><p class="tiny mute" style="margin:-4px 0 6px">Can't see it? Check your <b>Junk/Spam</b> folder, or <a href="#" id="suAgain">send a new code</a>.</p></div>
+    <div class="msg err" id="suMsg"></div>
+    <div class="row end"><button class="btn ghost" id="suBack">Back</button><button class="btn" id="suGo">Send code</button></div>`);
+  wireSignupFields();let sent=false,info=null;const msg=t=>$("suMsg").textContent=t;
+  const lock=on=>["suUni","suUF","suProg","suLv","suIdx","suE"].forEach(i=>{const x=$(i);if(x){x.disabled=on}});
+  const send=async()=>{msg("");info=readSignupFields();if(typeof info==="string")return msg(info);const em=$("suE").value.trim(),pw=$("suP").value;
+    if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))return msg("Use at least 8 characters with letters and numbers.");
+    accBusyBtns(["suGo"],true);try{await accReq("POST","/acct/code",{email:em,purpose:"signup",...info});sent=true;lock(true);$("suCodeBox").classList.remove("hide");$("suGo").textContent="Create account";toast("Code sent to "+em);$("suC").focus()}catch(e){msg(e.message)}accBusyBtns(["suGo"],false)};
+  $("suGo").onclick=async()=>{if(!sent)return send();msg("");accBusyBtns(["suGo"],true);
+    try{const j=await accReq("POST","/acct/signup",{email:$("suE").value.trim(),pass:$("suP").value,code:$("suC").value.trim(),...info},null);accDone(j,true)}catch(e){msg(e.message);accBusyBtns(["suGo"],false)}};
+  $("suAgain").onclick=e=>{e.preventDefault();sent=false;lock(false);send()};$("suBack").onclick=()=>accSignIn($("suE").value.trim())};
+const _accDone=accDone;
+accDone=function(j,isNew){_accDone(j,isNew);setTimeout(async()=>{await refreshMe();await cloudSync(false)},1200)};
+
+/* ---- accounts made before these rules: choose programme & level once ---- */
+function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU(uniId);if(!u||document.getElementById("chLv"))return;
+  openModal(`<h3 id="chLv">Your programme and level</h3><p class="small mute" style="margin:0">Quizzio keeps your level's courses on your phone for offline use. Choose carefully: you can move up one level each year.</p>
+  <label class="field">Programme<select id="clP">${progsOf(u.id).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label><label class="field">Level<select id="clL"></select></label>${mbtns("Save")}`);
+  const fl=()=>{$("clL").innerHTML=levelsFor(findP($("clP").value)).map(l=>`<option value="${l}">Level ${l}</option>`).join("")};$("clP").onchange=fl;fl();
+  $("mYes").onclick=async()=>{try{const me2=await accReq("POST","/acct/level",{prog:$("clP").value,level:+$("clL").value},acc().token);KV.set("me",me2);await refreshMe();closeModal();toast("Saved. Downloading your courses…");cloudSync(true)}catch(e){$("mMsg").textContent=e.message}}}
+setInterval(()=>{const me=meInfo();if(acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&!document.getElementById("modal")?.classList.contains("open")&&!document.getElementById("accGate"))chooseLevelDialog()},4000);
+
+/* ---- opening a course that isn't stored on this phone ---- */
+const _vCourse18=VIEWS.course;
+VIEWS.course=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote)return _vCourse18(st);
+  const me=meInfo(),why=me&&me.basic?"Your Basic account uses every course online.":me&&p.id===me.prog?`You didn't select Level ${c.level}. You can practise it online only. To keep it offline, change your level in Settings › My level.`:"This programme isn't yours, so it's online only and can't be downloaded.";
+  if(c.questions.length){_vCourse18(st);$("app").insertAdjacentHTML("afterbegin",`<div class="issue" style="margin-bottom:10px">🌐 Online only. ${esc(why)}</div>`);return}
+  setTitle(cName(c));
+  if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to use this course.<br><span class="small">${esc(why)}</span></div>`;return}
+  $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading questions online…</div>`;
+  cloudCourse(c.id,false).then(prog=>{const ic=prog.courses[0];c.topics=ic.topics||[];c.questions=(ic.questions||[]).map(q=>({...q}));c.papers=ic.papers||[];if(cur()?.v==="course"&&cur().p.c===c.id)render()})
+    .catch(e=>{if(cur()?.v==="course")$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
+
+/* ---- Settings › My level ---- */
+function myLevelDialog(){const me=meInfo(),a=acc();if(!a)return accSignIn();if(!me)return toast("Connect to the internet once to load your account.");
+  if(me.basic)return openModal(`<h3>My level</h3><p style="margin:0">You have a <b>Basic account</b>, so every course is online only. When your university is on Quizzio, create an account with your student email to keep your level offline.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
+  if(!me.prog)return chooseLevelDialog();
+  const p=findP(me.prog),u=findU(me.uni||"knust"),maxL=levelsFor(p).slice(-1)[0],next=me.level+100,wait=me.nextChange&&Date.now()<me.nextChange;
+  const lower=p?p.courses.filter(c=>c.level<me.level).sort((a,b)=>a.level-b.level||(a.code||"").localeCompare(b.code||"")):[];
+  openModal(`<h3>My level</h3><p style="margin:0"><b>${esc(p?.name||"")}</b> · Level ${me.level}<br><span class="small mute">${esc(u?.short||u?.name||"")}${me.offline?" · your level's courses work offline on this phone":" · this phone stores another account's level, so yours is online only here"}</span></p>
+   ${next<=maxL?`<button class="btn mt" id="mlUp" ${wait?"disabled":""}>Move up to Level ${next}</button><p class="tiny mute" style="margin:4px 0 0">${wait?"You can move up again from "+new Date(me.nextChange).toLocaleDateString()+".":"Your Level "+me.level+" offline questions will be removed and Level "+next+" downloaded. Your scores and history are kept."}</p>`:`<p class="small mute">You're in the final level of your programme.</p>`}
+   ${lower.length?`<h3 class="mt2">Resit courses (up to 5 offline)</h3><div class="list" style="max-height:32vh;overflow:auto">${lower.map(c=>`<label class="item static" style="gap:8px"><input type="checkbox" class="mlR" value="${esc(c.id)}" ${(me.resits||[]).includes(c.id)?"checked":""}><span class="main"><b>${esc(cName(c))}</b><span class="meta">Level ${c.level} · Sem ${c.semester} · ${esc(c.title)}</span></span></label>`).join("")}</div><button class="btn ghost sm mt" id="mlRs">Save resit courses</button>`:""}
+   <h3 class="mt2">Made a mistake?</h3>${me.request?`<p class="small">Your request for Level ${me.request.toL} is waiting for the admin.</p>`:`<button class="btn ghost sm" id="mlReq">Ask the admin to fix my programme or level</button>`}
+   <div class="msg err" id="mlMsg"></div><div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  const m=t=>$("mlMsg").textContent=t;
+  $("mlUp")&&($("mlUp").onclick=()=>confirmBox(`Move up to Level ${next}? You can't move up again for 9 months, and going back down needs the admin.`,"Move up",async()=>{
+    try{const me2=await accReq("POST","/acct/level",{level:next},a.token);KV.set("me",me2);await refreshMe();toast("Moving to Level "+next+"…");await cloudSync(true);render()}catch(e){toast(e.message)}}));
+  $("mlRs")&&($("mlRs").onclick=async()=>{const ids=$$(".mlR").filter(x=>x.checked).map(x=>x.value);if(ids.length>5)return m("Choose up to 5 resit courses.");
+    try{await accReq("POST","/acct/resits",{resits:ids},a.token);await refreshMe();closeModal();toast("Resit courses saved.");cloudSync(true)}catch(e){m(e.message)}});
+  $("mlReq")&&($("mlReq").onclick=()=>{const ps=progsOf(me.uni||"knust");openModal(`<h3>Ask the admin</h3><label class="field">Correct programme<select id="rqP">${ps.map(x=>`<option value="${esc(x.id)}" ${x.id===me.prog?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label><label class="field">Correct level<select id="rqL"></select></label><label class="field">Why? (short)<input id="rqW" maxlength="300" placeholder="I chose the wrong level by mistake"></label>${mbtns("Send request")}`);
+    const fl=()=>{$("rqL").innerHTML=levelsFor(findP($("rqP").value)).map(l=>`<option value="${l}" ${l===me.level?"selected":""}>Level ${l}</option>`).join("")};$("rqP").onchange=fl;fl();
+    $("mYes").onclick=async()=>{try{await accReq("POST","/acct/levelreq",{prog:$("rqP").value,level:+$("rqL").value,reason:$("rqW").value},a.token);await refreshMe();closeModal();toast("Request sent to the admin.")}catch(e){$("mMsg").textContent=e.message}}})}
+const _vSetS=VIEWS.settings;
+VIEWS.settings=st=>{_vSetS(st);const box=$("app").querySelector(".lx-set")||$("app");if(!acc())return;const me=meInfo(),p=me&&findP(me.prog);
+  const row=document.createElement("button");row.className="item";row.id="sMyLv";
+  row.innerHTML=`<span class="main"><b>My level</b><span class="meta">${me?.basic?"Basic account · online only":p?esc(p.name)+" · Level "+me.level:"Choose your programme and level"}</span></span><span aria-hidden="true">›</span>`;
+  const first=box.querySelector(".item");first&&first.parentNode?first.parentNode.insertBefore(row,first.nextSibling):box.prepend(row);row.onclick=myLevelDialog};
+/* the profile can't be used to change programme/level any more */
+const _pForm=profileForm;
+profileForm=function(p){let h=_pForm(p);const me=meInfo();if(acc()&&me&&me.prog)h=h.replace('<select id="pfProg"','<select id="pfProg" disabled title="Change in Settings › My level"').replace('<select id="pfLv"','<select id="pfLv" disabled title="Change in Settings › My level"');return h};
+
+/* ---- admin: level requests + download every course ---- */
+const _vAdm2=VIEWS.admin;
+VIEWS.admin=st=>{_vAdm2(st);if(!ADMIN)return;const set=[...$("app").querySelectorAll("h3")].find(h=>h.textContent==="Settings");if(!set)return;
+  set.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Students</h3><div class="list"><button class="item" id="aLvReq"><span class="main"><b>Level change requests</b><span class="meta">Approve or decline students' fixes</span></span><span aria-hidden="true">›</span></button>
+    <button class="item" id="aAllDl"><span class="main"><b>Download every course (admin)</b><span class="meta">${isAdminFull()?"On: this phone keeps all courses for editing":"Keep all courses on this phone so you can edit them"}</span></span><span aria-hidden="true">›</span></button></div>`)};
+document.addEventListener("click",async e=>{const t=e.target.closest("#aLvReq, #aAllDl");if(!t||!ADMIN||cur()?.v!=="admin")return;e.stopImmediatePropagation();
+  const key=KV.get("statsKey","");if(!key)return toast("Type your admin (stats) password in Branding › App users first.");
+  if(t.id==="aAllDl"){KV.set("adminFull",true);toast("Downloading every course…");await cloudSync(true);return render()}
+  try{const r=await http("POST",cloudBase()+"/acct/levelreqs",{"Content-Type":"application/json","X-Stats-Key":key},"{}",20000),j=JSON.parse(r.text||"{}");if(r.status!==200)throw new Error(j.error||"HTTP "+r.status);
+    const nm=(pid)=>findP(pid)?.name||pid||"—";
+    openModal(`<h3>Level change requests</h3>${j.requests.length?`<div class="list">${j.requests.map(q=>`<div class="item static"><span class="main"><b>${esc(q.user)}</b><span class="meta">${esc(nm(q.fromP))} L${q.fromL||"?"} → ${esc(nm(q.toP))} L${q.toL}${q.reason?" · “"+esc(q.reason)+"”":""}</span></span><span class="row"><button class="btn sm" data-ok="${q.id}">Approve</button><button class="btn ghost sm" data-no="${q.id}">Decline</button></span></div>`).join("")}</div>`:`<p class="mute">No requests waiting.</p>`}<div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+    $("modal").onclick=async ev=>{const b=ev.target.closest("[data-ok],[data-no]");if(!b)return;const ok=!!b.dataset.ok;
+      const r2=await http("POST",cloudBase()+"/acct/levelreq/decide",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({id:+(b.dataset.ok||b.dataset.no),ok}),20000);
+      if(r2.status===200){b.closest(".item").remove();toast(ok?"Approved.":"Declined.")}else toast("Couldn't save: HTTP "+r2.status)}}
+  catch(er){toast(er.message)}},true);
+
+/* ---- admin sign-in on ANY device: checked by the server with the admin password (STATS_KEY) ---- */
+const _adminGate=adminGate;
+adminGate=function(){if(ADMIN)return go("admin");
+  openModal(`<h3>Admin sign-in</h3><p class="small mute" style="margin:0">Works on any phone or computer. Use your admin password (the <b>STATS_KEY</b> you saved on Cloudflare). Needs internet.</p>
+   <label class="field">Admin password<input id="adPw" type="password" autocomplete="current-password"></label>${mbtns("Sign in")}
+   ${adminPinRec()||KV.get("pin",null)?`<p class="tiny mute" style="margin:8px 0 0">Offline? <a href="#" id="adPin">Use this phone's PIN instead</a></p>`:""}`);
+  const go2=async()=>{const key=$("adPw").value.trim();if(!key)return $("mMsg").textContent="Type the admin password.";
+    if(!navigator.onLine||!cloudReady())return $("mMsg").textContent="Connect to the internet to sign in as admin.";
+    $("mMsg").textContent="Checking…";
+    try{const r=await http("GET",cloudBase()+"/pack/usage",{"X-Stats-Key":key},null,20000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+      if(r.status!==200)return $("mMsg").textContent=r.status===403?"Wrong admin password.":(j.error||"Server said "+r.status);
+      KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;KV.set("adminFull",true);closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")}
+    catch(e){$("mMsg").textContent="Couldn't reach the server: "+e.message}};
+  $("mYes").onclick=go2;$("adPw").onkeydown=e=>{if(e.key==="Enter")go2()};
+  const pl=$("adPin");if(pl)pl.onclick=e=>{e.preventDefault();closeModal();_adminGate()}};
 
 })();</script>
 </body>
