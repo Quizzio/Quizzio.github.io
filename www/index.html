@@ -600,6 +600,28 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 .tabbar button .pill{width:50px!important;height:26px!important;border-radius:13px!important}
 .tabbar button svg{width:20px!important;height:20px!important}
 .tabbar .dot{top:0!important}
+/* ===== professional dialogs (sheet style) ===== */
+.modal{background:rgba(10,11,14,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal>div{padding:26px 22px 22px;gap:12px;box-shadow:0 -8px 40px rgba(0,0,0,.25);border:1px solid var(--line)}
+@media(max-width:699px){.modal{padding:0;place-items:end stretch}.modal>div{max-width:none;border-radius:24px 24px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));border-bottom:0}
+ .modal>div::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-14px auto 6px}}
+.modal h3{font-size:1.25rem;margin:0;letter-spacing:-.01em;line-height:1.25}
+.modal .row.end{gap:10px;margin-top:4px}
+@media(max-width:699px){.modal .row.end{flex-direction:column-reverse}.modal .row.end>.btn{width:100%}}
+.btn.danger{background:#d92d20;color:#fff}.btn.danger:disabled{opacity:.5}
+.dlg-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;background:var(--surface);margin-bottom:2px}
+.dlg-ic.red{background:rgba(217,45,32,.12);color:#d92d20}.dlg-ic.blue{background:rgba(46,108,246,.12)}
+.dlg-sub{color:var(--mute);margin:0;line-height:1.5}
+.acc-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--surface)}
+.acc-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;background:var(--accent);color:#fff;flex:none}
+.acc-card b{display:block;word-break:break-all}.acc-card span{color:var(--mute);font-size:.85rem}
+.acc-list{border-radius:16px;background:var(--surface);overflow:hidden}
+.acc-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 16px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.acc-list button:first-child{border-top:0}.acc-list button .i{width:24px;text-align:center}.acc-list button .go{margin-left:auto;color:var(--mute)}
+.acc-list button.red{color:#d92d20}
+.del-list{margin:0;padding-left:20px;line-height:1.7;color:var(--ink)}
+.toast{border-radius:999px;padding:12px 20px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.pm-bar{z-index:22!important}
 </style>
 </head>
 <body>
@@ -3552,6 +3574,45 @@ adminGate=async function(){if(ADMIN)return go("admin");const a=acc();if(!a||!nav
     try{await accReq("POST","/acct/admin",{step:"verify",code,key},a.token)}catch(e){return $("mMsg").textContent=e.message}
     KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;KV.set("adminFull",true);closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
   $("mYes").onclick=go2;$("adPw").onkeydown=e=>{if(e.key==="Enter")go2()}};
+
+/* ===== professional dialogs: confirm sheet, account page, sign-out and delete account ===== */
+function sheetConfirm({icon="",tone="",title,text,ok="OK",cls="",cancel="Cancel"},fn){
+  openModal(`${icon?`<div class="dlg-ic ${tone}">${icon}</div>`:""}<h3>${esc(title)}</h3>${text?`<p class="dlg-sub">${esc(text)}</p>`:""}<div class="msg err" id="mMsg"></div><div class="row end"><button class="btn ghost" data-close>${esc(cancel)}</button><button class="btn ${cls}" id="mYes">${esc(ok)}</button></div>`);
+  $("mYes").onclick=()=>{closeModal();fn()}}
+confirmBox=function(text,ok,fn,cls="acc"){const red=/delete|remove|wipe/i.test(ok);sheetConfirm({icon:red?"🗑️":"",tone:red?"red":"",title:text,ok,cls:red?"danger":cls},fn)};
+accDialog=function(){const a=acc();if(!a)return accSignIn();const me=meInfo(),p=me&&findP(me.prog),u=me&&findU(me.uni||"");
+  openModal(`<h3>Your account</h3>
+   <div class="acc-card"><div class="acc-av">${esc((a.user[0]||"?").toUpperCase())}</div><div style="min-width:0"><b>${esc(a.user)}</b><span>${me?.basic?"Basic account · online only":p?esc((u?.short&&!p.name.includes(u.short)?u.short+" · ":"")+p.name+" · Level "+me.level):"Student account"}</span><br><span>Synced ${esc(accAgo(a.synced))}</span></div></div>
+   <div class="acc-list">
+    <button id="acSync"><span class="i">🔄</span>Sync now<span class="go">›</span></button>
+    <button id="acPw"><span class="i">🔑</span>Change password<span class="go">›</span></button>
+    <button id="acCode"><span class="i">🛟</span>New recovery code<span class="go">›</span></button>
+   </div>
+   <div class="acc-list"><button id="acOut"><span class="i">↪️</span>Sign out<span class="go">›</span></button><button id="acDel" class="red"><span class="i">🗑️</span>Delete account<span class="go">›</span></button></div>
+   <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
+  $("acPw").onclick=accChangePw;
+  $("acCode").onclick=async()=>{try{const j=await accReq("POST","/acct/newcode",null,a.token);accShowCode(j.code,"Your new recovery code")}catch(e){toast(e.message)}};
+  $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
+  $("acOut").onclick=()=>sheetConfirm({icon:"↪️",tone:"blue",title:"Sign out of Quizzio?",text:"Your progress is saved to your account. You'll need to sign in again to use the app on this phone.",ok:"Sign out"},async()=>{
+    try{await accPush(true)}catch(e){}accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);KV.set("me",null);render();toast("Signed out.")});
+  $("acDel").onclick=accDeleteDialog};
+function accDeleteDialog(){const a=acc();if(!a)return;
+  openModal(`<div class="dlg-ic red">🗑️</div><h3>Delete your account?</h3>
+   <p class="dlg-sub">This can't be undone. We will permanently delete:</p>
+   <ul class="del-list"><li>Your email, password and recovery code</li><li>All your progress, scores, history, notes and settings</li><li>Your offline questions on this phone</li></ul>
+   <p class="dlg-sub small">You can create a new account later, even with the same email, but it starts empty. To keep things fair, your level stays the same if you sign up again.</p>
+   <label class="field">Your password<input id="dlP" type="password" autocomplete="current-password"></label>
+   <label class="field"><span>Type <b>DELETE</b> to confirm</span><input id="dlT" autocomplete="off" autocapitalize="characters"></label>
+   <div class="msg err" id="mMsg"></div><div class="row end"><button class="btn ghost" data-close>Keep my account</button><button class="btn danger" id="mYes" disabled>Delete forever</button></div>`);
+  const chk=()=>$("mYes").disabled=!($("dlT").value.trim().toUpperCase()==="DELETE"&&$("dlP").value.length>0);$("dlT").oninput=chk;$("dlP").oninput=chk;
+  $("mYes").onclick=async()=>{$("mYes").disabled=true;$("mMsg").textContent="Deleting…";
+    try{await accReq("POST","/acct/delete",{pass:$("dlP").value,confirm:"DELETE"},a.token)}catch(e){$("mMsg").textContent=e.message;chk();return}
+    accWipeLocal();closeModal();openModal(`<div class="dlg-ic">✅</div><h3>Your account was deleted</h3><p class="dlg-sub">Everything has been removed. Thank you for using Quizzio.</p><div class="row end"><button class="btn" id="dlOk">OK</button></div>`);
+    $("dlOk").onclick=()=>location.reload()}}
+function accWipeLocal(){/* remove every trace on this phone: progress, profiles, account, offline questions */
+  for(const k of Object.keys(KV.cache||{}))if(k!=="data"&&k!=="uid"&&k!=="launches"&&k!=="shellVer")KV.del(k);
+  for(const{c}of allCourses()){c.questions=[];c.papers=[];c.remote=true}persist();
+  try{PROFILES.length=0;ACTIVE=null}catch(e){}}
 
 })();</script>
 </body>
