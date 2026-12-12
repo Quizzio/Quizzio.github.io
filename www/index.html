@@ -3378,7 +3378,7 @@ function progForm(u,p){openModal(`<h3>${p?"Edit programme":"Add programme"} · $
 
 function uniForm(u){const isNew=!u;u=u||{};openModal(`<h3>${isNew?"Add university":"Edit university"}</h3>
   ${isNew?`<p class="small mute" style="margin:0">Paste the university's website (its programmes page works best), tap <b>Fill in with AI</b>, check the result, then Save.</p>
-  <label class="field">Website link(s) — up to 3, one per line<textarea id="unUrl" rows="2" placeholder="https://www.ug.edu.gh/academics/programmes">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Fill in with AI</button>`:""}
+  <label class="field">Website link(s) — up to 3, one per line<textarea id="unUrl" rows="2" placeholder="https://www.ug.edu.gh/academics/programmes">${esc(u.site||"")}</textarea></label><label class="field">Or paste the programme list (copy all the text from the university's programmes page)<textarea id="unTxt" rows="3" placeholder="Paste here if the link doesn't work"></textarea></label><button class="btn ghost sm" id="unAI" type="button">Fill in with AI</button>`:""}
   <label class="field">Full name<input id="unN" value="${esc(u.name)}"></label>
   <div class="two-col"><label class="field">Short name<input id="unS" placeholder="UG" value="${esc(u.short)}"></label><label class="field">Country<input id="unC" placeholder="Ghana" value="${esc(u.country)}"></label></div>
   ${isNew?"":`<label class="field">Website<input id="unW" value="${esc(u.site)}"></label>`}
@@ -3386,7 +3386,7 @@ function uniForm(u){const isNew=!u;u=u||{};openModal(`<h3>${isNew?"Add universit
   <label class="chk"><input type="checkbox" id="unOk" ${u.email?.length?"checked":""}><span>I checked this is the student email ending (not staff). Approve it.</span></label>
   <div id="unProgs"></div>${mbtns(isNew?"Save university":"Save")}`);
   let found=[];
-  if(isNew)$("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);if(!urls.length)return $("mMsg").textContent="Paste a website link first.";
+  if(isNew)$("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);if(!urls.length&&!$("unTxt").value.trim())return $("mMsg").textContent="Paste a website link or the programme list first.";
     $("mMsg").textContent="Reading the website with AI… (up to a minute)";try{const r=await uniScan(urls);
       if(r.name&&!$("unN").value)$("unN").value=r.name;if(r.short&&!$("unS").value)$("unS").value=r.short;if(r.country&&!$("unC").value)$("unC").value=r.country;
       if(r.emailEndings?.length&&!$("unE").value)$("unE").value=r.emailEndings.join(", ");found=r.programmes||[];
@@ -3407,10 +3407,10 @@ const progChecklist=(found,have)=>found.length?`<h3 class="mt">Programmes found<
   <select class="ucl" data-i="${i}" aria-label="Levels">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===(p.levels||4)?"selected":""}>${n} yrs</option>`).join("")}</select></label>`}).join("")}</div>`:"";
 function addCheckedProgs(u,found){let n=0;$$(".ucp").forEach(cb=>{if(!cb.checked||cb.disabled)return;const p=found[+cb.dataset.i],lv=+document.querySelector(`.ucl[data-i="${cb.dataset.i}"]`).value;
   if(DATA.programs.some(x=>x.uni===u.id&&x.name.toLowerCase()===p.name.toLowerCase()))return;DATA.programs.push({id:uid(),name:p.name,degree:p.degree||"Bachelor",levels:clamp(lv,1,7),uni:u.id,courses:[]});n++});return n}
-async function uniScan(urls){const s=settings(),key=KV.get("statsKey","");if(!s.aiProxy)throw new Error("add the server link in Branding first");if(!key)throw new Error("type your admin (stats) password in Branding › App users first");
-  const r=await http("POST",cloudBase()+"/uni/scan",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({urls}),120000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
+async function uniScan(urls){const txt=($("unTxt")?.value||"").trim();const s=settings(),key=KV.get("statsKey","");if(!s.aiProxy)throw new Error("add the server link in Branding first");if(!key)throw new Error("type your admin (stats) password in Branding › App users first");
+  const r=await http("POST",cloudBase()+"/uni/scan",{"Content-Type":"application/json","X-Stats-Key":key},JSON.stringify({urls,text:txt}),120000);let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}
   if(r.status!==200)throw new Error(j.error||"server said "+r.status);return j}
-function aiScan(u){openModal(`<h3>Import programmes · ${esc(u.short||u.name)}</h3><label class="field">Programmes page link(s), one per line<textarea id="unUrl" rows="2">${esc(u.site||"")}</textarea></label><button class="btn ghost sm" id="unAI" type="button">Read with AI</button><div id="unProgs"></div>${mbtns("Add ticked programmes")}`);
+function aiScan(u){openModal(`<h3>Import programmes · ${esc(u.short||u.name)}</h3><label class="field">Programmes page link(s), one per line<textarea id="unUrl" rows="2">${esc(u.site||"")}</textarea></label><label class="field">Or paste the programme list (copy all the text from the university's programmes page)<textarea id="unTxt" rows="3" placeholder="Paste here if the link doesn't work"></textarea></label><button class="btn ghost sm" id="unAI" type="button">Read with AI</button><div id="unProgs"></div>${mbtns("Add ticked programmes")}`);
   let found=[];const have=progsOf(u.id).map(p=>p.name.toLowerCase());
   $("unAI").onclick=async()=>{const urls=$("unUrl").value.split(/\s+/).filter(Boolean).slice(0,3);$("mMsg").textContent="Reading with AI… (up to a minute)";
     try{const r=await uniScan(urls);found=r.programmes||[];$("unProgs").innerHTML=progChecklist(found,have);if(r.emailEndings?.length&&!u.email?.length){u.emailGuess=r.emailEndings;persist()}
@@ -3699,10 +3699,18 @@ const pkB64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g
 const pkUnb64=s=>Uint8Array.from(atob(String(s).replace(/-/g,"+").replace(/_/g,"/")+"===".slice((String(s).length+3)%4)),c=>c.charCodeAt(0));
 const pkSupported=()=>!!(window.PublicKeyCredential&&navigator.credentials&&location.protocol==="https:"&&/github\.io$/.test(location.hostname));
 const pkName=()=>/iPhone|iPad/.test(navigator.userAgent)?"Face ID / Touch ID":/Android/.test(navigator.userAgent)?"fingerprint / face unlock":"Windows Hello or Touch ID";
-const pkShort=()=>/iPhone|iPad/.test(navigator.userAgent)?"Face ID":/Android/.test(navigator.userAgent)?"Fingerprint":"Device";
+const bioNative=()=>{try{return !!(window.AndroidBridge&&AndroidBridge.bioAvailable&&AndroidBridge.bioAvailable())}catch(e){return false}};
+const canBio=()=>bioNative()||pkSupported();
+function bioCall(fn,arg){return new Promise(res=>{window.__bio=(ok,text)=>{window.__bio=null;res({ok,text})};try{arg===undefined?AndroidBridge[fn]():AndroidBridge[fn](arg)}catch(e){res({ok:false,text:e.message})}})}
+const pkShort=()=>/iPhone|iPad/.test(navigator.userAgent)?"Face ID":(/Android/.test(navigator.userAgent)||bioNative())?"Fingerprint":"Device";
 const pkLabel=()=>/iPhone/.test(navigator.userAgent)?"iPhone":/iPad/.test(navigator.userAgent)?"iPad":/Android/.test(navigator.userAgent)?"Android phone":"Computer";
 const pkErr=e=>e&&e.name==="NotAllowedError"?"Cancelled, or the face / fingerprint wasn't recognised.":e&&e.name==="InvalidStateError"?"This phone is already set up.":(e&&e.message)||"Something went wrong.";
-async function pkSetup(){const a=acc();if(!a)return;if(!pkSupported())return toast("Face ID / fingerprint sign-in works in the Quizzio web app on your phone.");
+async function pkSetup(){const a=acc();if(!a)return;
+  if(bioNative()){try{const j=await accReq("POST","/acct/bio/enable",{},a.token);const r=await bioCall("bioSave",j.secret);
+      if(!r.ok){accReq("POST","/acct/bio/remove",{id:j.id},a.token).catch(()=>{});return r.text==="cancel"?null:toast(r.text||"Couldn't turn it on.")}
+      KV.set("pk",{native:true,id:j.id,user:a.user});return openModal(`<div class="dlg-ic">🔐</div><h3>Fingerprint sign-in is on</h3><p class="dlg-sub">Next time, just touch the sensor (or look at your phone, if it has secure face unlock). Your fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
+    catch(e){return toast(pkErr(e))}}
+  if(!pkSupported())return toast("Face ID / fingerprint sign-in works in the Quizzio web app on your phone.");
   try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast("This phone has no Face ID or fingerprint set up. Turn it on in your phone's settings first.")}catch(e){}
   try{const j=await pkChallenge("reg");
     const cred=await navigator.credentials.create({publicKey:{challenge:pkUnb64(j.challenge),rp:{name:"Quizzio",id:j.rpId},user:{id:pkUnb64(j.userId),name:j.name,displayName:j.name},
@@ -3715,7 +3723,13 @@ function pkPrefetch(kind){const a=acc();const p=kind==="reg"?(a?accReq("POST","/
   if(!p)return;pkPre={kind,t:Date.now(),p:p.catch(()=>null)}}
 async function pkChallenge(kind){if(pkPre&&pkPre.kind===kind&&Date.now()-pkPre.t<150000){const j=await pkPre.p;pkPre=null;if(j)return j}
   const a=acc();return kind==="reg"?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname})}
-async function pkSignIn(){if(!pkSupported())return;const pk=KV.get("pk",null);const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Waiting for "+pkShort()+"…"}
+async function pkSignIn(){const pk=KV.get("pk",null);
+  if(pk&&pk.native){if(!bioNative())return toast("Fingerprint isn't available on this phone right now.");const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Touch the sensor…"}
+    const r=await bioCall("bioLoad");if(btn){btn.disabled=false;btn.textContent="🔐 Sign in with "+pkShort()}
+    if(!r.ok){if(r.text!=="cancel"){const m=$("acMsg");if(m)m.textContent=r.text;else toast(r.text);if(/isn't set up|changed/.test(r.text))KV.del("pk")}return}
+    try{const j=await accReq("POST","/acct/bio/login",{id:pk.id,secret:r.text});closeModal();document.getElementById("accGate")?.remove();stack=[{v:"home",p:{}}];render();accDone(j)}
+    catch(e){const m=$("acMsg");if(m)m.textContent=e.message;else toast(e.message);if(/isn't set up/.test(e.message)){KV.del("pk");try{AndroidBridge.bioClear()}catch(x){}}}return}
+  if(!pkSupported())return;const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Waiting for "+pkShort()+"…"}
   try{const j=await pkChallenge("login");
     const as=await navigator.credentials.get({publicKey:{challenge:pkUnb64(j.challenge),rpId:j.rpId,userVerification:"required",timeout:60000,allowCredentials:pk?[{type:"public-key",id:pkUnb64(pk.id)}]:[]}});
     const r=await accReq("POST","/acct/pk/loginfinish",{rpId:j.rpId,id:pkB64(as.rawId),clientDataJSON:pkB64(as.response.clientDataJSON),authenticatorData:pkB64(as.response.authenticatorData),signature:pkB64(as.response.signature)});
@@ -3725,22 +3739,22 @@ async function pkSignIn(){if(!pkSupported())return;const pk=KV.get("pk",null);co
     const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="🔐 Sign in with "+pkShort()}pkPrefetch("login")}}
 /* sign-in screen: a big Face ID / fingerprint button when this phone is set up */
 const _accSignIn=accSignIn;
-accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);if(!pkSupported()||!pk)return;
+accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);if(!pk||!(pk.native?bioNative():pkSupported()))return;
   const h=document.querySelector("#modal h3");if(!h)return;
   h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">🔐 Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
-  $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;pkPrefetch("login")};
+  $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;if(!pk.native)pkPrefetch("login")};
 /* account page: turn it on / off */
 const _accDialogPk=accDialog;
-accDialog=function(){_accDialogPk();const a=acc();if(!a||!pkSupported())return;const list=document.querySelector("#modal .acc-list");if(!list)return;
-  const on=KV.get("pk",null)?.user===a.user;if(!on)pkPrefetch("reg");
+accDialog=function(){_accDialogPk();const a=acc();if(!a||!canBio())return;const list=document.querySelector("#modal .acc-list");if(!list)return;
+  const on=KV.get("pk",null)?.user===a.user;if(!on&&!bioNative())pkPrefetch("reg");
   list.insertAdjacentHTML("beforeend",`<button id="acBioT"><span class="i">🔐</span>${esc(pkShort())} sign-in<span class="go">${on?"On":"Off"} ›</span></button>`);
   $("acBioT").onclick=()=>{if(!on)return pkSetup();sheetConfirm({icon:"🔐",title:"Turn off "+pkShort()+" sign-in?",text:"You'll sign in with your password on this phone.",ok:"Turn off",cls:"danger"},async()=>{
-    try{await accReq("POST","/acct/pk/remove",{id:KV.get("pk").id},a.token)}catch(e){}KV.del("pk");toast("Turned off.")})}};
+    const pk=KV.get("pk");try{await accReq("POST",pk.native?"/acct/bio/remove":"/acct/pk/remove",{id:pk.id},a.token)}catch(e){}if(pk.native){try{AndroidBridge.bioClear()}catch(e){}}KV.del("pk");toast("Turned off.")})}};
 /* after a password sign-in, offer it once */
 const _accDonePk=accDone;
-accDone=function(j,isNew){_accDonePk(j,isNew);if(!pkSupported()||KV.get("pk",null)?.user===j.user||KV.get("pkAsked","")===j.user)return;
-  setTimeout(async()=>{try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}
-    if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);pkPrefetch("reg");
+accDone=function(j,isNew){_accDonePk(j,isNew);if(!canBio()||KV.get("pk",null)?.user===j.user||KV.get("pkAsked","")===j.user)return;
+  setTimeout(async()=>{if(!bioNative()){try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}}
+    if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);if(!bioNative())pkPrefetch("reg");
     sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
 
 })();</script>
