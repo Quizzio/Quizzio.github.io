@@ -643,6 +643,131 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 .upd-card span{color:var(--mute);font-size:.9rem}
 .upd-spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin 0.9s linear infinite;margin-bottom:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Laptop: question map on the right side */
+@media(min-width:1100px){
+#app:has(>#sheet){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-content:start;align-items:start;padding-left:max(24px,calc((100% - 1140px)/2));padding-right:max(24px,calc((100% - 1140px)/2))}
+#app:has(>#sheet)>*{grid-column:1;min-width:0}
+#app:has(>#sheet)>#sheet{grid-column:2;grid-row:1/span 40;position:sticky;top:12px;margin-top:0;max-height:calc(100vh - 190px);overflow-y:auto}
+#app:has(>#sheet)>#sheet>summary{pointer-events:none}
+#app:has(>#sheet)>#sheet>summary::after,#app:has(>#sheet)>#sheet>summary::marker{display:none;content:""}
+#app:has(>#sheet)>#sheet .grid{grid-template-columns:repeat(5,1fr)}
+}
+/* Sign-in / create-account over the welcome screen: plain, clear background */
+body:has(#accGate) .modal{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(#accGate) #accGate{visibility:hidden}
+body:has(#accGate) .modal.hide~#accGate,body:has(#modal.hide) #accGate{visibility:visible}
+/* 19: study tools */
+.p19{padding:14px 16px}.p19 .ring{flex:none}
+.tools19{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tools19 .btn{flex:1 1 auto}
+.plan19{padding:10px 0;border-top:1px solid var(--surface2)}.plan19:first-of-type{border-top:0}.plan19>b{display:block;margin-bottom:4px}
+.foc19{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;padding:8px 14px;background:#17181c;color:#fff;font:inherit;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.cnt19{margin-left:8px;white-space:nowrap}.cnt19 i{font-style:normal;font-weight:700;margin-left:6px}.ok19{color:var(--ok,#16794f)}.no19{color:var(--bad,#c0392b)}
+/* 20: battle */
+.battle{max-width:720px;margin:0 auto}
+.bboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:#17181c;color:#fff;border-radius:var(--r-card);padding:14px 18px;margin-bottom:14px}
+.bboard>div{text-align:center}.bboard span{display:block;font-size:.85rem;opacity:.75}.bboard b{font-size:2.2rem;line-height:1.1;font-variant-numeric:tabular-nums}.bboard .lead b{color:#f5c518}.bboard .vs{opacity:.6;font-weight:700}
+.bhead{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.bbar{height:8px;border-radius:6px;background:var(--surface2);overflow:hidden}.bbar i{display:block;height:100%;background:var(--accent,#2563eb);transition:width .2s linear}
+.bq{margin:8px 0 12px}.ch .aitag{margin-left:auto;background:#17181c;color:#fff;border-radius:6px;padding:2px 7px;font-size:.75rem;font-weight:700}.ch.picked{outline:2px solid var(--accent,#2563eb)}
+.bmsg{min-height:1.6em;margin:10px 0;font-weight:600}.bmsg.done{color:var(--text)}
+.dots19::after{content:"";animation:dots19 1.2s steps(4) infinite}@keyframes dots19{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.bintro,.bend{text-align:center;padding:40px 16px}.bintro h2{font-size:1.6rem;margin:0 0 10px}.bend .stack{max-width:320px;margin:16px auto 0}
+/* ===== Battle Arena ===== */
+body.arena{background:#0b1030}
+body.arena #app{background:radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030);color:#eef0ff}
+body.arena #app .mute,body.arena #app small{color:#aab0d6}
+.arena-wrap,.battle{max-width:760px;margin:0 auto;padding-bottom:30px}
+.ahero{position:relative;overflow:hidden;border-radius:22px;padding:28px 22px;margin:4px 0 14px;background:linear-gradient(135deg,#ff3d6e,#7b2ff7 55%,#1a8cff);box-shadow:0 18px 40px #7b2ff755}
+.duelhero{background:linear-gradient(135deg,#ffb300,#ff5722 50%,#d6006b)}
+.aglow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#ffffff33,transparent 30%);animation:aspin 6s linear infinite}
+@keyframes aspin{to{transform:rotate(360deg)}}
+.atitle{position:relative;font-size:2.6rem;line-height:.95;font-weight:900;letter-spacing:.02em;text-shadow:0 4px 0 #0003;color:#fff}
+.ahero p{position:relative;margin:10px 0 0;color:#fff;opacity:.92;max-width:30ch}
+.acard{display:flex;flex-direction:column;gap:6px;background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:14px 16px;margin:10px 0;color:inherit;text-align:left;font:inherit;backdrop-filter:blur(6px)}
+button.acard{flex-direction:row;align-items:center;gap:12px;cursor:pointer;width:100%}
+.acard small{display:block}.rankcard{flex-direction:row;align-items:center;gap:14px}.rkicon{font-size:2.4rem}
+.xpbar{height:8px;border-radius:6px;background:#ffffff22;overflow:hidden;margin:6px 0 4px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd54a,#ff8a00)}
+.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin:10px 0}
+.astats>div{background:#ffffff10;border-radius:14px;padding:10px;text-align:center}.astats b{display:block;font-size:1.5rem;color:#ffd54a}
+.afield{display:block;margin:10px 0;font-weight:600}.afield select,.ainput{width:100%;margin-top:6px;background:#ffffff18;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px;font:inherit}
+.afield option{color:#111}.ainput::placeholder{color:#aab0d6}
+.ah{margin:18px 0 8px;color:#fff;font-size:1.05rem}
+.opps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px 14px;border-radius:18px;border:0;color:#fff;font:inherit;cursor:pointer;transition:transform .15s}
+.opp:hover,.opp:focus-visible{transform:translateY(-3px) scale(1.02)}
+.opp-easy{background:linear-gradient(160deg,#16a34a,#065f46)}.opp-medium{background:linear-gradient(160deg,#2563eb,#4c1d95)}.opp-hard{background:linear-gradient(160deg,#dc2626,#7c0a2b)}
+.oface{font-size:2.4rem}.opp small{color:#ffffffcc;font-size:.75rem;text-align:center}
+.ofight{margin-top:6px;background:#ffd54a;color:#1a1a1a;font-weight:900;border-radius:999px;padding:3px 12px;font-size:.8rem;letter-spacing:.06em}
+.afriend b{display:block}
+.ahist{display:flex;flex-direction:column;gap:6px}.hrow{display:flex;gap:10px;justify-content:space-between;background:#ffffff10;border-radius:12px;padding:8px 12px;font-size:.9rem}.hrow.w{border-left:4px solid #22c55e}.hrow.l{border-left:4px solid #ef4444}.hrow.d,.hrow.s{border-left:4px solid #ffd54a}
+.arules{display:grid;gap:8px}.arules>div{background:#ffffff0c;border-radius:12px;padding:10px 12px}.arules b{display:block;color:#ffd54a}
+.btn.gold{background:linear-gradient(180deg,#ffd54a,#ffb300);color:#1a1a1a;font-weight:800;border:0}
+body.arena .btn.ghost{color:#fff;border-color:#ffffff44;background:#ffffff10}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;padding:9px 4px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;font:inherit;cursor:pointer}.seg button.on{background:#ffd54a;color:#1a1a1a;font-weight:800}
+.mute2{display:block;margin-top:6px;color:#aab0d6}
+/* battle */
+.bboard{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:linear-gradient(135deg,#1e1b4b,#3b0764);border:1px solid #ffffff22;border-radius:22px;padding:14px 12px;margin-bottom:14px;box-shadow:0 12px 30px #0006}
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bav{line-height:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.3rem;background:linear-gradient(135deg,#ffd54a,#ff8a00);color:#1a1a1a;box-shadow:0 0 0 3px #ffffff33}.bav.bot{background:linear-gradient(135deg,#a78bfa,#2563eb);font-size:1.6rem}
+.pn{font-size:.8rem;color:#c9cdf0;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl b{font-size:2.3rem;line-height:1;font-variant-numeric:tabular-nums;color:#fff}.pl.lead b{color:#ffd54a;text-shadow:0 0 18px #ffd54a88}
+.vs{text-align:center;font-weight:900;font-size:1.2rem;color:#ff4d8d}.vs small{display:flex;gap:4px;justify-content:center;margin-top:6px}.vs i{width:8px;height:8px;border-radius:50%;background:#ffffff33}.vs i.d{background:#22c55e}.vs i.c{background:#ffd54a;box-shadow:0 0 8px #ffd54a}
+.pop{position:absolute;top:-6px;font-weight:900;color:#22c55e;animation:popup 1.3s ease-out forwards;pointer-events:none;white-space:nowrap}.pop.neg{color:#ef4444}
+@keyframes popup{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(-6px) scale(1.2)}100%{opacity:0;transform:translateY(-30px)}}
+.combo{font-size:.8rem;font-weight:800;color:#ff8a00;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+.bhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:4px 0 8px;color:#c9cdf0}
+.turn{padding:3px 10px;border-radius:999px;background:#ffffff1a;font-size:.85rem}.turn.me{background:#22c55e;color:#04210f}.turn.ai{background:#7c3aed;color:#fff}.turn.both{background:#ffd54a;color:#1a1a1a}
+.btimer{display:flex;align-items:center;gap:10px}.bbar{flex:1;height:10px;border-radius:6px;background:#ffffff1a;overflow:hidden}.bbar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .2s linear}.bbar i.low{background:linear-gradient(90deg,#ef4444,#f97316)}
+.btimer b{min-width:2.2em;text-align:right;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.bq{background:#fff;color:#14162b;border-radius:18px;padding:18px;margin:12px 0;font-size:1.08rem;box-shadow:0 10px 24px #0005}.bq .qimg{max-width:100%;margin-top:10px;border-radius:10px}.tfans{margin-top:12px;padding:10px 12px;border-radius:10px;background:#eef2ff;font-weight:700}
+.bch .ch{background:#ffffff14;color:#fff;border:1px solid #ffffff2a}.bch .ch .k{background:#ffffff22;color:#fff}
+.bch .ch.picked{outline:3px solid #ffd54a}.bch .ch.right{background:#16a34a;border-color:#22c55e}.bch .ch.wrong{background:#b91c1c;border-color:#ef4444}.bch .ch.gone{opacity:.15}
+.ch .aitag{margin-left:auto;background:#7c3aed;color:#fff;border-radius:8px;padding:2px 8px;font-size:.75rem;font-weight:800;white-space:nowrap}
+.bmsg{min-height:1.6em;margin:12px 0;font-weight:700;font-size:1.02rem}.think{color:#c4b5fd}
+.dots19::after{content:"";animation:dots19 1.2s steps(4) infinite}@keyframes dots19{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.lifes{display:flex;gap:8px}.life{flex:1;padding:9px;border-radius:12px;border:1px dashed #ffd54a;background:transparent;color:#ffd54a;font-weight:800;font:inherit;cursor:pointer}.life:disabled{opacity:.3;border-style:solid}
+body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
+.bquit{display:block;margin:20px auto 0;background:none;border:0;color:#aab0d6;text-decoration:underline;font:inherit;cursor:pointer}
+.bintro,.bend,.duelres{text-align:center;padding:30px 12px}.rlabel{display:inline-block;background:#ffd54a;color:#1a1a1a;font-weight:900;border-radius:999px;padding:4px 14px;letter-spacing:.12em;animation:zoomin .5s}
+.bintro h2{font-size:2.2rem;margin:14px 0 8px;color:#fff;animation:zoomin .6s}.bintro p{max-width:36ch;margin:0 auto;color:#c9cdf0}
+@keyframes zoomin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.vsbig{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:800;font-size:1.1rem;margin:10px 0}.vsbig em{font-style:normal;font-size:2rem;color:#ff4d8d;font-weight:900}
+.cdn{font-size:6rem;font-weight:900;color:#ffd54a;text-shadow:0 0 40px #ffd54a99;animation:zoomin .5s}
+.bigicon{font-size:4.5rem;animation:zoomin .6s}.bend h2,.duelres h2{font-size:2.2rem;font-weight:900;margin:6px 0;color:#ffd54a}
+.xpgain{display:inline-block;margin:10px 0;padding:6px 16px;border-radius:999px;background:#22c55e;color:#04210f;font-weight:900}
+.rankup{margin:6px auto;font-weight:900;color:#ffd54a;font-size:1.2rem;animation:pulse 1s infinite}
+.bend .stack{max-width:340px;margin:16px auto 0}
+.duelres{background:linear-gradient(135deg,#1e1b4b,#3b0764);color:#fff;border-radius:22px;margin:0 0 16px}.duelres p{color:#c9cdf0}
+.codebig{font-family:ui-monospace,monospace;font-size:1.3rem;font-weight:800;letter-spacing:.06em;background:#ffffff14;border:2px dashed #ffd54a;border-radius:14px;padding:12px;margin:12px auto;max-width:360px;color:#ffd54a;user-select:all}
+/* home banner */
+.homearena{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;width:100%;margin-top:12px;padding:16px 18px;border:0;border-radius:18px;color:#fff;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(120deg,#ff3d6e,#7b2ff7 55%,#1a8cff);box-shadow:0 10px 24px #7b2ff744;position:relative;overflow:hidden}
+.ha-t{font-weight:900;font-size:1.2rem;letter-spacing:.04em}.ha-s{grid-row:2;font-size:.85rem;opacity:.9}.ha-go{grid-row:1/3;grid-column:2;background:#ffd54a;color:#1a1a1a;font-weight:900;padding:8px 16px;border-radius:999px;animation:pulse 1.6s infinite}
+@media(prefers-reduced-motion:reduce){.aglow,.ha-go,.combo,.rankup{animation:none}}
+/* tidy dashboard */
+.dash19{display:grid;gap:12px;margin-top:14px}
+.dcard{background:var(--surface);border-radius:var(--r-card);padding:14px 16px}
+.drow{display:flex;align-items:center;gap:14px}.drow small{display:block;color:var(--muted,#666);margin-top:2px}
+.dgoal{display:flex;flex-direction:column;align-items:center;border:0;background:var(--surface2);border-radius:14px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}.dgoal b{font-size:1.1rem}.dgoal small{margin:0}
+.dbar{height:6px;border-radius:6px;background:var(--surface2);overflow:hidden;margin-top:12px}.dbar i{display:block;height:100%;background:var(--ok,#16794f)}
+.dexam{display:flex;gap:6px;align-items:center;width:100%;margin-top:10px;padding:10px 12px;border:0;border-radius:12px;background:var(--surface2);font:inherit;color:inherit;text-align:left;cursor:pointer}.dexam span{margin-left:auto;font-weight:700}
+.dash19 .homearena{margin-top:0}
+.ha-go{display:flex;flex-direction:column;align-items:center;line-height:1.1}.ha-go small{font-size:.7rem;font-weight:800}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:0;border-radius:16px;background:var(--surface);font:inherit;font-size:.8rem;font-weight:600;color:inherit;cursor:pointer}
+.tgrid button span{font-size:1.5rem}
+/* coins & leagues */
+.coinchip{position:relative;display:inline-block;margin-top:12px;background:#0006;color:#ffd54a;font-weight:900;border-radius:999px;padding:5px 14px}
+.blg{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:800;color:#c9cdf0}.blg .coinchip{margin:0}
+.opps{grid-template-columns:repeat(2,1fr)}.opp-diamond{background:linear-gradient(160deg,#06b6d4,#1e3a8a 60%,#0f172a)}
+.opp .lg{font-size:.7rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.opp.locked{filter:grayscale(.7) brightness(.7)}.opp.locked .ofight{background:#ffffff33;color:#fff}
+.life.buy{border-color:#a78bfa;color:#c4b5fd}
+.xpgain.coin{background:#ffd54a;color:#1a1a1a}
+/* Arena tab */
+.tabbar .tab-arena .pill{color:#7b2ff7}.tabbar .tab-arena[aria-current="true"] .pill{background:linear-gradient(135deg,#ff3d6e,#7b2ff7);color:#fff}
+.tabbar{grid-template-columns:repeat(5,1fr)!important}.tabbar button{min-width:0}
+.tourpop{text-align:center;display:grid;gap:10px}.tourpop h3{margin:4px 0 0}.tourpop p{margin:0;color:var(--mute)}
+.tp-icon{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#ffd54a;color:#17181c}.tp-icon svg{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -658,6 +783,7 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button data-tab="home"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h11l5 5v9H4z"/><path d="M8 10h6M8 14h8"/></svg></span>Courses</button>
   <button data-tab="review"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></span>Review<span class="dot hide" id="dueDot"></span></button>
+  <button data-tab="arena" class="tab-arena"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></span>Arena</button>
   <button data-tab="progress"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Progress</button>
   <button data-tab="settings"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></span>Settings</button>
 </nav>
@@ -742,7 +868,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 <script>(()=>{
 /* ---- 01-core.js ---- */
 /* ================= core: utils, storage, model ================= */
-const APP_VERSION="2.1";
+const APP_VERSION="2.0";
 const APP_SECRET="exm-2c7f1d9a-b4e3-4a8e-9f61-quizpack"; // used for locked packs and signed results; change before first release
 const $=id=>document.getElementById(id);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
@@ -840,13 +966,8 @@ function cleanQ(q,topics){
 
 /* ---- answers & scoring ---- */
 const normT=s=>String(s).trim().toLowerCase().replace(/\s+/g," ").replace(/[.]$/,"");
-/* numeric fill answers: accept small rounding differences */
-const numOf=s=>{const t=String(s).trim().replace(/,/g,"").replace(/\s*[a-zA-Z%°Ω·\/²³]+.*$/,"");return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)?parseFloat(t):null};
-function numEq(a,p){const x=numOf(a),y=numOf(p);if(x===null||y===null)return false;if(x===y)return true;
-  const d=Math.abs(x-y),m=Math.max(Math.abs(x),Math.abs(y));if(m>0&&d/m<=0.005)return true;
-  const dec=((String(p).trim().split(/[eE]/)[0].split(".")[1])||"").replace(/\D.*$/,"").length;
-  const sig=String(Math.abs(y)).replace(".","").replace(/^0+/,"").length;
-  return sig>=2&&Math.abs(Number(x.toFixed(dec))-y)<1e-9}
+const numOf=s=>{const m=String(s).replace(/,/g,"").replace(/−/g,"-").trim().match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*[^\d]*$/i);return m?{v:parseFloat(m[1]),d:(m[1].split(".")[1]||"").replace(/e.*/i,"").length}:null};
+const numEq=(a,p)=>{const A=numOf(a),P=numOf(p);if(!A||!P||isNaN(A.v)||isNaN(P.v))return false;const tol=Math.max(Math.abs(A.v)*0.005,A.d?0.5*Math.pow(10,-A.d)*1.0001:1e-9);return Math.abs(A.v-P.v)<=tol};
 const normC=s=>String(s).replace(/\r/g,"").split("\n").map(l=>l.trim()).join("\n").replace(/\n+$/,"").replace(/^\n+/,"");
 function answered(it){const p=it.pick;if(it.type==="written"&&(it.draft||"").trim())return true;if(p==null)return false;
   if(it.type==="fill"||it.type==="code")return String(p).trim()!=="";
@@ -951,7 +1072,7 @@ document.addEventListener("click",e=>{const z=e.target.closest("[data-zoom]");if
 
 /* ---- router ---- */
 const VIEWS={};let stack=[],lastKey="",S=null,tick=null;
-const TAB_OF={home:"home",review:"review",progress:"progress",settings:"settings"};
+const TAB_OF={home:"home",review:"review",arena:"arena",progress:"progress",settings:"settings"};
 let navDir="";
 function go(v,p={}){navDir="fwd";stack.push({v,p});render()}
 function replace(v,p={}){stack[stack.length-1]={v,p};render()}
@@ -967,9 +1088,9 @@ window.appBack=back;
 function stopTick(){clearInterval(tick);tick=null}
 function render(){const{v,p}=cur();stopTick();clearTimeout(window.__demoT);$("app").onclick=null;$("app").oninput=null;$("app").onchange=null;
   const key=stack.length+v+(v==="quiz"&&S?S.i:"")+(v==="onboard"?(p.s||0):"");
-  $("back").classList.toggle("hide",stack.length<2&&v==="home");$("bar").classList.toggle("root",stack.length<2&&["home","review","progress","settings"].includes(v));
+  $("back").classList.toggle("hide",stack.length<2&&v==="home");$("bar").classList.toggle("root",stack.length<2&&["home","review","arena","progress","settings"].includes(v));
   const root=TAB_OF[stack[0].v]||"home";const inQuiz=v==="quiz"&&S&&!S.done;
-  $("tabbar").classList.toggle("hide",inQuiz||v==="onboard");
+  $("tabbar").classList.toggle("hide",inQuiz||v==="onboard"||v==="battle");
   $$("#tabbar [data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===root));
   const pr=profile();$("profileBtn").textContent=pr?initials(pr.name):"+";$("profileBtn").classList.toggle("hide",inQuiz||v==="onboard");
   updateDue();
@@ -1126,6 +1247,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <button class="btn acc wide" id="submit" style="margin-bottom:12px">Submit paper</button></details>
   <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span class="ibl">Calculator</span></button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}<span class="ibl">Back</span></button>
    <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}<span class="ibl">${it.flag?"Flagged":"Flag"}</span></button>${primary}</div></div>`;
+  if(matchMedia("(min-width:1100px)").matches)$("sheet").open=true;
   $("sheet").ontoggle=()=>{S.sheetOpen=$("sheet").open};
   const wd=$("wDraft");if(wd&&!dis)wd.oninput=()=>{it.draft=wd.value};
   const txt=$("txt");if(txt&&!dis){txt.oninput=()=>{it.pick=txt.value;markCell()};txt.onkeydown=e=>{if(e.key==="Enter"&&(it.type==="fill"||e.ctrlKey||e.metaKey)){e.preventDefault();practice?checkIt():nextQ()}}}
@@ -1137,8 +1259,16 @@ function lockIt(it){it.locked=true;const ok=correct(it);feedback(ok);if(ok)setTi
 function checkIt(){const it=S.items[S.i];if(!answered(it)&&it.type!=="order"){toast(it.type==="match"?"Match at least one item first.":"Answer first.");return}if(it.type==="order")it.touched=true;lockIt(it);render()}
 function autoAdv(delay){if(!PREFS.autoNext||!S||S.done)return;const at=S.i;if(at>=S.items.length-1)return;setTimeout(()=>{if(S&&!S.done&&S.i===at&&S.holdAt!==at&&cur()?.v==="quiz"){S.i++;render()}},delay)}
 function choose(v){const it=S.items[S.i];if(it.locked||(S.o.timeMode==="q"&&it.left<=0))return;it.pick=v;if(S.o.mode==="practice")lockIt(it);render();if(["mcq","tf","self"].includes(it.type)||it.type===undefined)autoAdv(S.o.mode==="practice"?1400:450)}
-function nextQ(){if(S.i<S.items.length-1){S.i++;render()}else askSubmit()}
-function askSubmit(){const left=S.items.filter(x=>!answered(x)).length;if(left)confirmBox(`${plural(left,"question")} unanswered. Submit anyway?`,"Submit",finish);else finish()}
+function flagSkip(){const it=S.items[S.i];it.flag=!it.flag;
+  if(it.flag){const nx=S.items.findIndex((x,k)=>k>S.i&&!x.flag);if(nx>=0&&!S.fixFlags){S.i=nx;toast("Flagged. You'll come back to it before you submit.")}else toast("Flagged")}render()}
+function nextFlag(from){return S.items.findIndex((x,k)=>k>from&&x.flag)}
+function nextQ(){const it=S.items[S.i];
+  if(S.fixFlags){if(answered(it))it.flag=false;let k=nextFlag(S.i);if(k<0)k=S.items.findIndex((x,j)=>j!==S.i&&x.flag);if(k>=0){S.i=k;render()}else{S.fixFlags=false;askSubmit()}return}
+  if(S.i<S.items.length-1){S.i++;render()}else askSubmit()}
+function askSubmit(){const fl=S.items.filter(x=>x.flag).length;
+  if(fl&&!S.flagsSeen){openModal(`<h3>${plural(fl,"flagged question")}</h3><p style="margin:0">You flagged ${fl===1?"a question":"some questions"} to come back to. Answer ${fl===1?"it":"them"} before you submit.</p><div class="row end"><button class="btn ghost" id="fgSub">Submit anyway</button><button class="btn" id="fgGo">Go to flagged</button></div>`);
+    $("fgGo").onclick=()=>{closeModal();S.fixFlags=true;S.i=S.items.findIndex(x=>x.flag);render()};$("fgSub").onclick=()=>{closeModal();S.flagsSeen=true;askSubmit();S.flagsSeen=false};return}
+  const left=S.items.filter(x=>!answered(x)).length;if(left)confirmBox(`${plural(left,"question")} unanswered. Submit anyway?`,"Submit",finish);else finish()}
 function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)return;const it=S.items[S.i],d=t.dataset;
   if(t.id==="reveal"){it.shown=true;render()}
   else if(d.self!=null)choose(d.self==="1");
@@ -1156,7 +1286,7 @@ function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)retur
   else if(t.id==="star"){const on=toggleMark(it._k);t.setAttribute("aria-pressed",on);toast(on?"Starred":"Removed from starred")}
   else if(t.id==="next")nextQ();
   else if(t.id==="prev"){S.i--;render()}
-  else if(t.id==="flag"){it.flag=!it.flag;render()}
+  else if(t.id==="flag")flagSkip()
   else if(d.k!=null){const k=+d.k;if(S.o.mode==="practice"&&k>S.i&&!it.locked&&!(S.o.timeMode==="q"&&it.left<=0))return toast("Answer this question first.");S.i=k;render()}
   else if(t.id==="submit")askSubmit()}
 function runTimer(stopQ){const it=S.items[S.i],bar=$("tBar");
@@ -1171,7 +1301,7 @@ function runTimer(stopQ){const it=S.items[S.i],bar=$("tBar");
 document.addEventListener("keydown",e=>{if(cur()?.v!=="quiz"||!S||S.done||e.target.matches("input,textarea,select")||!$("modal").classList.contains("hide"))return;
   const k=e.key.toLowerCase(),it=S.items[S.i];let n="1234".indexOf(k);if(n<0)n="abcd".indexOf(k);
   if(it.type==="mcq"&&n>=0&&n<it.order.length)choose(it.order[n]);else if(it.type==="tf"&&(n===0||n===1))choose(n===0);
-  else if(k==="enter"&&$("next")&&!$("next").disabled)nextQ();else if(k==="f"){it.flag=!it.flag;render()}});
+  else if(k==="enter"&&$("next")&&!$("next").disabled)nextQ();else if(k==="f")flagSkip()});
 /* strict exam: leaving the app is recorded */
 let lastLeave=0;
 function leftApp(){if(!S||S.done||!S.o.strict||cur()?.v!=="quiz")return;if(Date.now()-lastLeave<2000)return;lastLeave=Date.now();S.leaves++;
@@ -1327,17 +1457,18 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   const myP=pr&&pr.program&&findP(pr.program),due=dueKeys().length,doneToday=U.daily.done[today()],streak=streakNow();
   let results="";
   if(q){const hits=[];for(const p of DATA.programs){
+      if((p.name+" "+(p.degree||"")+" "+(p.uni||"")).toLowerCase().includes(q)){const n=p.courses.reduce((a,c)=>a+c.questions.length,0);
+        hits.push(`<button class="item" data-p="${esc(p.id)}"><span class="badge-c" style="background:#17181c">${ic("book")}</span><span class="main"><b>${esc(p.name)}</b><span class="meta">Programme · ${plural(p.courses.length,"course")}, ${plural(n,"question")}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`)}
       for(const c of p.courses){const ct=(c.code+" "+c.title).toLowerCase();if(ct.includes(q))hits.push(courseItem(c,`Level ${c.level}, Semester ${c.semester}`));
         for(const t of c.topics)if(t.name.toLowerCase().includes(q))hits.push(`<button class="item" data-c="${esc(c.id)}" data-t="${esc(t.id)}">${codeBadge(c)}<span class="main"><b>${esc(t.name)}</b><span class="meta">Topic in ${esc(cName(c))}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`)}}
-    results=hits.length?`<div class="list">${hits.slice(0,40).join("")}</div>`:`<div class="empty mt">No course or topic matches “${esc(st.q)}”. Try a course code like CSM 151.</div>`}
+    results=hits.length?`<div class="list">${hits.slice(0,40).join("")}</div>`:`<div class="empty mt">No programme, course or topic matches “${esc(st.q)}”. Try a course code like CSM 151.</div>`}
   $("app").innerHTML=`<div class="hero">${kente()}<div class="hero-in">
      <div class="hi">${greet}${sc.school?"":""}</div><h1>${pr?esc(pr.name.split(" ")[0]):"Welcome"}</h1>
      <div class="streak"><span class="flame">${ic("flame",1)}</span><span class="grow"><b>${streak?plural(streak,"day")+" streak":"Start a streak today"}</b><span>${doneToday!=null?`Today's challenge: ${doneToday}%`:"10 questions from your courses"}</span></span>
       <button class="btn gold sm" id="daily" ${doneToday!=null?"disabled":""}>${doneToday!=null?"Done":"Play"}</button></div>
      ${due?`<button class="btn wide mt" id="hrv" style="background:#fff;color:#17181c">${ic("refresh")}Review ${plural(due,"question")} due</button>`:""}
    </div></div>
-  ${hasTour()&&(window.__launch||1)<=3&&!window.__tourHide?`<div class="tourcard"><button class="tc-main" id="hTour"><span class="tc-pi">${ic("play",1)}</span><span class="grow"><b>New here? Watch the 3-minute tour</b><span>See how to practise, sit mock exams and track your CWA</span></span></button><button class="tc-x" id="hTourX" aria-label="Hide the tour card">✕</button></div>`:""}
-  <div class="search">${ICON_SEARCH}<input id="srch" type="search" placeholder="Search courses and topics" value="${esc(st.q||"")}" aria-label="Search courses and topics"></div>
+  <div class="search">${ICON_SEARCH}<input id="srch" type="search" placeholder="Search programmes, courses and topics" value="${esc(st.q||"")}" aria-label="Search programmes, courses and topics"></div>
   ${q?results:`
   ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">Level ${pr.level}</button></div>
    <div class="list">${myP.courses.filter(c=>c.level===pr.level).sort((a,b)=>a.semester-b.semester||(a.code||a.title).localeCompare(b.code||b.title)).slice(0,6).map(c=>courseItem(c,`Semester ${c.semester}, ${plural(c.questions.length,"question")}`)).join("")}</div>`:""}
@@ -3763,6 +3894,331 @@ accDone=function(j,isNew){_accDonePk(j,isNew);if(!canBio()||KV.get("pk",null)?.u
   setTimeout(async()=>{if(!bioNative()){try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}}
     if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);if(!bioNative())pkPrefetch("reg");
     sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
+
+/* ---- 19-plus.js ---- */
+/* ---- 19: readiness, planner, focus timer, notes quiz, codes, counters, AI follow-up ---- */
+function myCourses(){const pr=profile(),p=pr&&pr.program&&findP(pr.program);if(!p)return[];return p.courses.filter(c=>c.level===pr.level)}
+function readyOf(c){const n=c.questions.length;if(!n)return 0;let s=0;
+  for(const q of c.questions){const r=U.srs[qkey(c,q)];if(!r)continue;s+=r.box>=3?1:r.box===2?.6:r.box===1?.15:.3}return Math.round(s/n*100)}
+function readyAll(){const cs=myCourses().filter(c=>c.questions.length);if(!cs.length)return null;return Math.round(cs.reduce((a,c)=>a+readyOf(c),0)/cs.length)}
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const codeName=c=>(c.code||c.title).replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,10);
+
+/* home dashboard: one tidy progress card, arena banner, tools */
+const _vHome19=VIEWS.home;VIEWS.home=st=>{_vHome19(st);if((st.q||"").trim())return;const app=$("app"),old=app.querySelector(".hero+.box.mt");
+  const r=readyAll(),cs=myCourses(),g=goalN(),d=doneN(),ex=nextExams();
+  const weak=cs.filter(c=>c.questions.length).sort((a,b)=>readyOf(a)-readyOf(b))[0];
+  const card=`<div class="dash19">
+   <div class="dcard"><div class="drow"><b class="grow">Today's goal</b><button class="dgoal" data-xf="goal"><b>${d}/${g}</b><small>questions</small></button></div>
+    <div class="dbar"><i style="width:${Math.min(100,d/g*100)}%"></i></div>
+    ${ex.length?ex.slice(0,2).map(x=>`<button class="dexam" data-xf="plan" data-c="${esc(x.c.id)}">📅 <b>${esc(x.c.code||x.c.title)}</b> exam ${x.n===0?"today":x.n===1?"tomorrow":"in "+x.n+" days"}<span>Plan ›</span></button>`).join(""):""}</div>
+   <div class="tgrid">${[["plan","📅","Study plan"],["flash","🃏","Flashcards"],["notes","✨","Quiz from notes"]].map(([k,e,l])=>`<button data-p19="${k}"><span>${e}</span>${l}</button>`).join("")}</div></div>`;
+  if(old)old.remove();const h=app.querySelector(".hero");if(h)h.insertAdjacentHTML("afterend",card);else app.insertAdjacentHTML("afterbegin",card)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-p19]");if(!b)return;e.stopPropagation();
+  ({plan:planDlg,focus:focusDlg,flash:flashMine,notes:notesDlg,code:codeDlg,bot:botDlg})[b.dataset.p19]()},true);
+
+/* 2. study planner: day by day until each exam */
+function planDlg(){const ex=nextExams();
+  if(!ex.length)return openModal(`<h3>Study plan</h3><p style="margin:0">Add your exam dates first. Open a course and tap <b>Exam date</b>. Quizzio then builds a day-by-day plan for you.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
+  const days=[];for(let d=0;d<7;d++){const date=addDays(today(),d),list=[];
+    for(const x of ex){const left=x.n-d;if(left<0)continue;const todo=Math.max(0,x.c.questions.length*(1-readyOf(x.c)/100));
+      const per=Math.min(40,Math.max(10,Math.ceil(todo/Math.max(1,left))));if(left<=14||list.length<2)list.push({c:x.c,per,left})}
+    days.push({date,list:list.slice(0,3)})}
+  openModal(`<h3>Your 7-day study plan</h3><p class="small mute" style="margin:0 0 8px">Built from your exam dates and how ready you are in each course.</p>
+   ${days.map((d,i)=>`<div class="plan19"><b>${i===0?"Today":i===1?"Tomorrow":new Date(d.date+"T00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})}</b>
+    ${d.list.length?d.list.map(x=>`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="small">${esc(x.c.code||x.c.title)}: ${x.per} questions${x.left===0?" (exam day: light revision)":""}</span>${i===0?`<button class="btn sm" data-pl="${esc(x.c.id)}">Start</button>`:""}</div>`).join(""):`<span class="small mute">Rest day</span>`}</div>`).join("")}
+   <div class="row end"><button class="btn ghost" data-close>Close</button></div>`,true);
+  $("modal").querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{const[,c]=courseById(b.dataset.pl);closeModal();
+    startQuiz({name:`${cName(c)} · Today's plan`,qs:withKeys(c,planPool(c)),o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:true}})})}
+
+/* 6. flashcards from my weak and due questions */
+function flashMine(){const cs=myCourses();let qs=dueKeys().map(k=>{const r=qByKey(k);return r&&{...r.q,_k:k,_c:cName(r.c)}}).filter(Boolean);
+  if(qs.length<10)for(const c of cs)qs=qs.concat(withKeys(c,mistakes(c)));
+  if(qs.length<10)for(const c of cs)qs=qs.concat(withKeys(c,shuffle(c.questions).slice(0,5)));
+  const seen=new Set();qs=qs.filter(q=>!seen.has(q._k)&&seen.add(q._k)).slice(0,30);startFlash("My flashcards",qs)}
+
+/* 8. focus timer */
+let FOC=null;
+function focusDlg(){if(FOC)return openModal(`<h3>Focus session</h3><p style="margin:0">${fmt((FOC.end-Date.now())/1000)} left. You left the app ${plural(FOC.leaves,"time")}.</p><div class="row end"><button class="btn ghost" id="fcStop">End session</button><button class="btn" data-close>Keep going</button></div>`),$("fcStop").onclick=()=>{focusEnd(false);closeModal()};
+  openModal(`<h3>Focus timer</h3><p class="small mute" style="margin:0">Study without distractions. Quizzio counts every time you leave the app.</p>
+   <div class="row" style="gap:8px;margin-top:12px">${[25,45,60].map(m=>`<button class="btn ${m===25?"":"ghost"} grow" data-fm="${m}">${m} min</button>`).join("")}</div><div class="row end"><button class="btn ghost" data-close>Cancel</button></div>`);
+  $("modal").querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{closeModal();FOC={end:Date.now()+b.dataset.fm*60000,leaves:0,min:+b.dataset.fm};focusTick();FOC.t=setInterval(focusTick,1000);toast("Focus session started. Good luck!")})}
+function focusTick(){if(!FOC)return;let p=$("focPill");if(!p){p=document.createElement("button");p.id="focPill";p.className="foc19";p.onclick=focusDlg;document.body.appendChild(p)}
+  const left=(FOC.end-Date.now())/1000;if(left<=0)return focusEnd(true);p.textContent="Focus "+fmt(left)}
+function focusEnd(done){clearInterval(FOC.t);const f=FOC;FOC=null;$("focPill")?.remove();
+  if(done){feedback(true);openModal(`<h3>Focus session done</h3><p style="margin:0">${f.min} minutes of study. ${f.leaves?`You left the app ${plural(f.leaves,"time")}. Try for zero next time.`:"You never left the app. Excellent!"}</p><div class="row end"><button class="btn" data-close>Great</button></div>`);KV.set("focusMin",KV.get("focusMin",0)+f.min)}}
+document.addEventListener("visibilitychange",()=>{if(!FOC)return;if(document.hidden)FOC.leaves++;else toast(`Back to work. ${fmt((FOC.end-Date.now())/1000)} left.`)});
+
+/* 9. quiz from my notes */
+function notesDlg(){if(!navigator.onLine)return toast("Connect to the internet to make questions from notes.");
+  openModal(`<h3>Quiz from my notes</h3><p class="small mute" style="margin:0">Paste your lecture notes, or choose a text file. AI writes practice questions from them.</p>
+   <textarea id="nt19" rows="8" placeholder="Paste notes here" style="width:100%;margin-top:10px"></textarea>
+   <label class="btn ghost sm mt" for="nf19" style="cursor:pointer">Choose a text file</label><input id="nf19" type="file" accept=".txt,.md,text/plain" class="hide">
+   <div class="row" style="gap:8px;margin-top:10px">${[5,10,20].map(n=>`<button class="btn ${n===10?"":"ghost"} grow" data-nn="${n}" aria-pressed="${n===10}">${n} questions</button>`).join("")}</div>
+   <div id="no19"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="ng19">Make my quiz</button></div>`,true);
+  let N=10;$("modal").querySelectorAll("[data-nn]").forEach(b=>b.onclick=()=>{N=+b.dataset.nn;$("modal").querySelectorAll("[data-nn]").forEach(x=>{x.classList.toggle("ghost",x!==b);x.setAttribute("aria-pressed",x===b)})});
+  $("nf19").onchange=async e=>{const f=e.target.files[0];if(f)$("nt19").value=(await f.text()).slice(0,20000)};
+  $("ng19").onclick=async()=>{const txt=$("nt19").value.trim();if(txt.length<200)return toast("Paste a bit more of your notes first (at least a paragraph).");
+    $("ng19").disabled=true;$("no19").innerHTML=`<p class="small mute">Writing ${N} questions… this can take up to a minute.</p>`;
+    const p=`From these study notes, write ${N} multiple-choice exam questions that test understanding. Use only facts in the notes.
+Reply with a JSON array only: [{"q":"question","choices":["A","B","C","D"],"answer":0,"explain":"why"}] where answer is the index of the correct choice.
+NOTES:
+${txt.slice(0,9000)}`;
+    try{const raw=await studentAI(p,false,"auto"),m=raw.match(/\[[\s\S]*\]/);const arr=JSON.parse(m?m[0]:raw);
+      const qs=arr.filter(x=>x&&x.q&&Array.isArray(x.choices)&&x.choices.length>=2&&x.answer>=0&&x.answer<x.choices.length).map((x,i)=>({id:"n"+i,type:"mcq",q:String(x.q),choices:x.choices.map(String).slice(0,8),answer:+x.answer,explain:String(x.explain||""),_k:"notes:"+uid(),_c:"My notes"}));
+      if(!qs.length)throw new Error("the AI reply had no usable questions");closeModal();
+      startQuiz({name:"Quiz from my notes",qs,o:{mode:"practice",timeMode:"none",pass:50,shuf:true,neg:0,hints:false}})}
+    catch(e){$("ng19").disabled=false;$("no19").innerHTML=`<div class="explain no"><div>Couldn't make the quiz: ${esc(e.message)}. Try again.</div></div>`}}}
+
+/* 4 + 5. challenge a friend code: COURSE-SEED-N-MIN[-S] */
+function codeDlg(){const cs=myCourses().filter(c=>c.questions.length>=5);
+  openModal(`<h3>Challenge a friend</h3><p class="small mute" style="margin:0">Everyone who enters the same code gets the same questions, so you can compare scores.</p>
+   <label class="field mt">Enter a code<input id="cd19" placeholder="e.g. EE151-48213-20-30" autocapitalize="characters"></label><button class="btn wide" id="cj19">Start</button>
+   <hr style="margin:16px 0;border:0;border-top:1px solid var(--line,#ddd)"><b>Make a new code</b>
+   ${cs.length?`<label class="field">Course<select id="cc19">${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
+   <div class="row" style="gap:8px"><label class="field grow">Questions<select id="cn19">${[10,20,30,40].map(n=>`<option>${n}</option>`).join("")}</select></label><label class="field grow">Minutes<select id="cm19">${[10,20,30,45,60].map(n=>`<option ${n===20?"selected":""}>${n}</option>`).join("")}</select></label></div>
+   <button class="btn ghost wide mt" id="cg19">Make code</button><div id="co19"></div>`:`<p class="small mute">Choose your programme and level in Settings to make codes.</p>`}
+   <div class="row end"><button class="btn ghost" data-close>Close</button></div>`,true);
+  $("cj19").onclick=()=>joinCode($("cd19").value);
+  if($("cg19"))$("cg19").onclick=()=>{const[,c]=courseById($("cc19").value),code=`${codeName(c)}-${10000+Math.floor(Math.random()*89999)}-${$("cn19").value}-${$("cm19").value}`;
+    $("co19").innerHTML=`<div class="explain"><div>Your code: <b style="font-size:1.2em;letter-spacing:.04em">${code}</b><br><span class="small">Share it with your friends or class. Everyone must have this course in Quizzio.</span></div></div><div class="row end"><button class="btn ghost sm" id="cc19b">Copy</button><button class="btn sm" id="cs19b">Take it now</button></div>`;
+    $("cc19b").onclick=()=>copyText(`Take my Quizzio challenge: code ${code} at https://quizzio.github.io`);$("cs19b").onclick=()=>joinCode(code)}}
+function joinCode(raw){const m=String(raw).trim().toUpperCase().replace(/\s/g,"").match(/^([A-Z0-9]+)-(\d{3,6})-(\d{1,2})-(\d{1,3})(-S)?$/);
+  if(!m)return toast("That code doesn't look right. It looks like EE151-48213-20-30.");
+  let c=null;for(const p of DATA.programs)for(const x of p.courses)if(!c&&codeName(x)===m[1]&&x.questions.length)c=x;
+  if(!c)return toast("That course isn't on this phone. Update Quizzio or choose the right programme.");
+  const rnd=mulberry(+m[2]),base=c.questions.slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const qs=withKeys(c,shuffle(base,rnd).slice(0,+m[3])),code=m[0],strict=!!m[5];closeModal();
+  startQuiz({name:`${cName(c)} · Code ${code}`,key:"code:"+code,qs,o:{mode:"exam",timeMode:"total",total:+m[4],pass:50,shuf:false,neg:0,hints:false,strict}});S.code=code;S.leaveLog=[]}
+const _leftApp19=leftApp;leftApp=function(){const before=S&&S.leaves;_leftApp19();if(S&&S.leaves!==before){(S.leaveLog=S.leaveLog||[]).push(new Date().toLocaleTimeString())}};
+
+/* results: share score + leave log */
+const _vRes19=VIEWS.result;VIEWS.result=st=>{_vRes19(st);if(!S||!S.res)return;const extra=[];
+  if(S.o.strict)extra.push(`<div class="issue ${S.leaves?"bad":""}" style="margin:0 0 12px">${S.leaves?`Left the app ${plural(S.leaves,"time")}${S.leaveLog&&S.leaveLog.length?" at "+S.leaveLog.join(", "):""}.`:"Strict exam: never left the app."}</div>`);
+  if(S.code)extra.push(`<button class="btn wide" id="sh19" style="margin:0 0 12px">Share my score for code ${esc(S.code)}</button>`);
+  if(!extra.length)return;$("app").insertAdjacentHTML("afterbegin",extra.join(""));
+  if($("sh19"))$("sh19").onclick=e=>{e.stopPropagation();copyText(`${profile()?.name||"I"} scored ${S.res.pct}% on Quizzio challenge ${S.code}. Enter the code at https://quizzio.github.io and beat me!`)}};
+
+/* 10. instant correct / wrong counters + 3. ask AI a follow-up */
+const _vQuiz19=VIEWS.quiz;VIEWS.quiz=st=>{_vQuiz19(st);if(!S||S.done)return;
+  if(S.o.mode==="practice"){const lk=S.items.filter(x=>x.locked),ok=lk.filter(correct).length,m=$("app").querySelector(".qmeta>span");
+    if(m)m.insertAdjacentHTML("beforeend",` <span class="cnt19"><i class="ok19">✓ ${ok}</i><i class="no19">✗ ${lk.length-ok}</i></span>`)}
+  const o=$("aiExOut");if(o&&!o.dataset.fu){o.dataset.fu=1;new MutationObserver(()=>{if(o.querySelector(".explain:not(.no) b")&&!$("fu19"))o.insertAdjacentHTML("beforeend",`<div class="row" style="gap:6px;margin-top:6px" id="fu19w"><input id="fu19" placeholder="Ask AI a follow-up question" style="flex:1"><button class="btn sm" id="fb19" type="button">Ask</button></div><div id="fa19"></div>`)}).observe(o,{childList:true,subtree:true})}};
+document.addEventListener("click",async e=>{if(e.target.id!=="fb19")return;e.stopPropagation();const qn=$("fu19").value.trim();if(!qn)return;const it=S&&S.items[S.i];if(!it)return;
+  S.holdAt=S.i;$("fa19").innerHTML=`<p class="small mute">Thinking…</p>`;
+  const p=`A student is studying this exam question.\nQuestion: ${it.q}\nCorrect answer: ${answerText(it)}\nEarlier explanation: ${($("aiExOut").innerText||"").slice(0,800)}\nThe student asks: ${qn}\nAnswer simply in under 120 words, plain text ($...$ allowed for maths).`;
+  try{const t=await studentAI(p,false,"auto");$("fa19").innerHTML=`<div class="explain"><div>${R(t.replace(/^```\w*|```$/g,"").trim())}</div></div>`;$("fu19").value=""}catch(err){$("fa19").innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(err.message)}</div></div>`}},true);
+/* Challenge the AI: a bot answers the same questions */
+const BOTS={easy:["Easy bot",.55],medium:["Medium bot",.72],hard:["Hard bot",.88]};
+function botDlg(){const cs=myCourses().filter(c=>c.questions.length>=5);
+  if(!cs.length)return toast("Choose your programme and level in Settings first.");
+  openModal(`<h3>Challenge the AI</h3><p class="small mute" style="margin:0">You and the AI answer the same 10 questions. Score higher to win.</p>
+   <label class="field mt">Course<select id="bc19">${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
+   <div class="row" style="gap:8px">${Object.entries(BOTS).map(([k,[n]])=>`<button class="btn ${k==="medium"?"":"ghost"} grow" data-bd="${k}">${n.split(" ")[0]}</button>`).join("")}</div>
+   <div class="row end"><button class="btn ghost" data-close>Cancel</button></div>`);
+  $("modal").querySelectorAll("[data-bd]").forEach(b=>b.onclick=()=>{const[,c]=courseById($("bc19").value),[name,acc]=BOTS[b.dataset.bd];closeModal();
+    const qs=withKeys(c,shuffle(c.questions).slice(0,10));
+    startQuiz({name:`${cName(c)} · vs ${name}`,qs,o:{mode:"exam",timeMode:"q",perQ:45,pass:50,shuf:true,neg:0,hints:false}});
+    S.bot={name,ok:qs.filter(()=>Math.random()<acc).length,n:qs.length}})}
+const _vRes19b=VIEWS.result;VIEWS.result=st=>{_vRes19b(st);if(!S||!S.bot||!S.res)return;const me=S.res.nOk,ai=S.bot.ok,n=S.bot.n;
+  const msg=me>ai?"You beat the AI! 🎉":me===ai?"It's a draw!":"The AI won this time. Try again!";
+  $("app").insertAdjacentHTML("afterbegin",`<div class="box" style="padding:14px 16px;margin:0 0 12px;text-align:center"><b style="font-size:1.15em">${msg}</b>
+   <div class="row" style="justify-content:center;gap:28px;margin-top:8px"><div><div class="mute small">You</div><b style="font-size:1.6em">${me}/${n}</b></div><div><div class="mute small">${esc(S.bot.name)}</div><b style="font-size:1.6em">${ai}/${n}</b></div></div>
+   <button class="btn sm mt" id="bAgain">Play again</button></div>`);
+  if(me>ai)feedback(true);$("bAgain").onclick=e=>{e.stopPropagation();botDlg()}};
+/* first login: offer the tour in a pop-up instead of a home card */
+function tourOffer(){if(!hasTour()||KV.get("tourAsked",false)||cur()?.v!=="home"||!profile()||document.getElementById("accGate")||!$("modal").classList.contains("hide"))return;KV.set("tourAsked",true);
+  openModal(`<div class="tourpop"><div class="tp-icon">${ic("play",1)}</div><h3>Welcome to Quizzio, ${esc(meName())}!</h3>
+   <p>Would you like a quick 3-minute tour? It shows how to practise, sit mock exams, battle in the Arena and track your CWA.</p>
+   <button class="btn wide" id="tpYes">Watch the tour</button><button class="btn ghost wide" id="tpNo">Maybe later</button>
+   <small class="mute">You can watch it any time from Settings.</small></div>`);
+  $("tpYes").onclick=()=>{closeModal();playTour()};$("tpNo").onclick=()=>closeModal()}
+const _vHomeT=VIEWS.home;VIEWS.home=st=>{_vHomeT(st);setTimeout(tourOffer,900)};
+
+/* ---- 20-battle.js ---- */
+/* ---- 20: Battle Arena — NSMQ-style battles vs AI + friend challenges ---- */
+const BLV={easy:{n:"Bronze",bot:"Kojo Bot",face:"🙂",tag:"Free entry",acc:.55,buzz:[26,40],fee:0,win:30,xpNeed:0},
+  medium:{n:"Silver",bot:"Ama Bot",face:"😎",tag:"Sharp and steady",acc:.72,buzz:[20,34],fee:40,win:100,xpNeed:100},
+  hard:{n:"Gold",bot:"Professor Bot",face:"🧠",tag:"Knows the syllabus",acc:.88,buzz:[15,28],fee:120,win:300,xpNeed:300},
+  diamond:{n:"Diamond",bot:"Grandmaster Bot",face:"👑",tag:"The final boss",acc:.93,buzz:[12,22],fee:250,win:700,xpNeed:700}};
+const LIFE_COST=25;
+function coins(){const a=bStats();if(a.coins==null){a.coins=100;KV.set("arena",a)}return a.coins}
+function addCoins(n){const a=bStats();a.coins=(a.coins??100)+n;KV.set("arena",a);return a.coins}
+function dailyCoins(){const a=bStats();if(a.cday!==today()){a.cday=today();a.coins=(a.coins??100)+20;KV.set("arena",a);setTimeout(()=>toast("Daily bonus: +20 🪙"),600)}}
+const coinChip=()=>`<span class="coinchip">🪙 ${coins()}</span>`;
+const RANKS=[[0,"Rookie","🌱"],[100,"Scholar","📘"],[300,"Contender","⚔️"],[700,"Champion","🏅"],[1500,"Quiz Master","👑"],[3000,"Legend","🌟"]];
+const bStats=()=>KV.get("arena",{xp:0,w:0,l:0,d:0,ws:0,best:0,hist:[],fr:[]});
+const rankOf=xp=>{let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++)if(xp>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}return{name:r[1],icon:r[2],at:r[0],next:nx}};
+let BT=null;const rnd2=(a,b)=>a+Math.random()*(b-a);
+const meName=()=>(profile()?.name||"You").split(" ")[0];
+/* sound */
+let AC=null;function snd(k){if(KV.get("arenaMute",false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={ok:[[660,.08],[880,.12]],no:[[220,.18],[160,.2]],buzz:[[140,.25]],tick:[[1000,.04]],go:[[440,.1],[660,.1],[990,.2]],win:[[523,.12],[659,.12],[784,.12],[1047,.3]],lose:[[392,.15],[330,.15],[262,.3]],combo:[[880,.06],[1175,.1]]}[k]||[];
+  let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="buzz"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+setInterval(()=>document.body.classList.toggle("arena",["battle","arena","duel"].includes(cur()?.v)),300);
+
+/* ---------- lobby ---------- */
+function botDlg(){go("arena")}
+VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
+  const sel=KV.get("arenaC",cs[0]?.id),pct=rk.next?Math.round((a.xp-rk.at)/(rk.next[0]-rk.at)*100):100;
+  $("app").innerHTML=`<div class="arena-wrap">
+   <div class="ahero"><div class="aglow"></div><div class="atitle">BATTLE<br>ARENA</div><p>Win coins, climb the leagues and beat the Grandmaster.</p>${coinChip()}</div>
+   <div class="acard rankcard"><div class="rkicon">${rk.icon}</div><div class="grow"><b>${esc(meName())} · ${rk.name}</b><div class="xpbar"><i style="width:${pct}%"></i></div>
+    <small>${a.xp} XP${rk.next?` · ${rk.next[0]-a.xp} XP to ${rk.next[1]}`:" · Top rank!"}</small></div></div>
+   <div class="astats"><div><b>${a.w}</b><small>Wins</small></div><div><b>${a.l}</b><small>Losses</small></div><div><b>${a.ws}</b><small>Win streak</small></div><div><b>${a.best}</b><small>Best score</small></div></div>
+   ${cs.length?`<label class="afield">Battle course<select id="aC">${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?"selected":""}>${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
+   <h3 class="ah">Choose your league</h3><div class="opps">${Object.entries(BLV).map(([k,v])=>{const lockR=a.xp<v.xpNeed,lockC=!lockR&&coins()<v.fee;
+     return `<button class="opp opp-${k} ${lockR||lockC?"locked":""}" data-op="${k}"><span class="lg">${v.n} league</span><span class="oface">${lockR?"🔒":v.face}</span><b>${v.bot}</b>
+      <small>${lockR?`Reach ${rankOf(v.xpNeed).name} to unlock`:v.fee?`Entry ${v.fee} 🪙 · Win ${v.win} 🪙`:`Free · Win ${v.win} 🪙`}</small><span class="ofight">${lockR?"LOCKED":lockC?"NEED COINS":"FIGHT"}</span></button>`}).join("")}</div>`
+   :`<div class="acard">Choose your programme and level in Settings to unlock battles.</div>`}
+   <button class="acard afriend" id="aFr"><span style="font-size:1.8rem">🤝</span><span class="grow"><b>Challenge a friend</b><small>Send a code. Same questions, beat their score.</small></span><span>›</span></button>
+   ${a.hist.length?`<h3 class="ah">Recent battles</h3><div class="ahist">${a.hist.slice(0,6).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"🏆 Won":h.r==="d"?"🤝 Draw":"Lost"}</span><span>${esc(h.c)} vs ${esc(h.o)}</span><b>${h.me}–${h.ai}</b></div>`).join("")}</div>`:""}
+   <h3 class="ah">How it works</h3><div class="arules">${[1,2,3,4].map(r=>`<div><b>${RNAME[r]}</b><small>${RHELP[r]}</small></div>`).join("")}
+    <div><b>Coins and leagues</b><small>Pay the entry fee and win the prize. Earn coins from battles, duels, practice quizzes (1 coin per right answer) and a daily bonus. Higher leagues also need a higher rank.</small></div>
+    <div><b>Lifelines</b><small>One free 50:50 and one free +15 seconds per battle. Buy another for ${LIFE_COST} 🪙. 3 right answers in a row gives a +1 combo bonus.</small></div></div>
+   <button class="btn ghost sm mt" id="aMute">${KV.get("arenaMute",false)?"🔇 Sound off":"🔊 Sound on"}</button></div>`;
+  $("app").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.op){const v=BLV[b.dataset.op];if(a.xp<v.xpNeed)return toast(`Win more battles to reach ${rankOf(v.xpNeed).name} and unlock the ${v.n} league.`);
+      if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 to enter. Win Bronze battles or practise to earn coins.`);
+      const[,c]=courseById($("aC").value);KV.set("arenaC",c.id);
+      if(v.fee)confirmBox(`Enter the ${v.n} league for ${v.fee} 🪙? Beat ${v.bot} to win ${v.win} 🪙.`,"Enter",()=>{addCoins(-v.fee);battleStart(c,b.dataset.op)});else battleStart(c,b.dataset.op)}
+    else if(b.id==="aFr")go("duel");else if(b.id==="aMute"){KV.set("arenaMute",!KV.get("arenaMute",false));render()}}};
+
+/* ---------- battle engine ---------- */
+function bQ(q){const img=q.image||"";if(q.type==="tf")return{t:q.q,img,ch:["True","False"],ans:q.answer?0:1,ex:q.explain||""};return{t:q.q,img,ch:q.choices,ans:q.answer,ex:q.explain||""}}
+function battleStart(c,lv){if(BT)clearInterval(BT.t);const all=shuffle(c.questions.filter(q=>(q.type==="mcq"&&q.choices&&q.choices.length<=6)||q.type==="tf"));
+  const mcq=all.filter(q=>q.type==="mcq"),tf=all.filter(q=>q.type==="tf");const used=new Set();
+  const take=(arr,n)=>{const r=[];for(const q of arr){if(r.length>=n)break;if(!used.has(q)){used.add(q);r.push(q)}}return r};const st=[];
+  take(all,6).forEach((q,i)=>st.push({r:1,kind:i%2?"ai":"mine",q:bQ(q)}));
+  take(mcq.length>=5?mcq:all,5).forEach(q=>st.push({r:2,kind:"race",q:bQ(q)}));
+  const tfs=take(tf,5).map(bQ);
+  for(const q of take(mcq,5-tfs.length)){const t=Math.random()<.5,ci=t?q.answer:shuffle(q.choices.map((_,i)=>i).filter(i=>i!==q.answer))[0];
+    tfs.push({t:`${R(q.q)}<div class="tfans">Answer: ${R(q.choices[ci])}</div>`,raw:true,img:q.image||"",ch:["True","False"],ans:t?0:1,ex:t?"":"The correct answer is: "+q.choices[q.answer]})}
+  tfs.forEach(q=>st.push({r:3,kind:"tf",q}));
+  take(all.filter(q=>q.type==="mcq"&&/\d/.test(q.q)).concat(all),1).forEach(q=>st.push({r:4,kind:"final",q:bQ(q)}));
+  BT={c,lv:BLV[lv],lvk:lv,me:0,ai:0,steps:st,k:-1,t:null,ll:{fifty:1,time:1},combo:0,bestCombo:0,aiCombo:0,right:0,asked:0,fast:null,pops:[],cd:3};
+  cur()?.v==="battle"?replace("battle"):go("battle");bCount()}
+function bCount(){if(!BT)return;bRender();if(BT.cd>0){snd("tick");setTimeout(()=>{if(BT){BT.cd--;bCount()}},800)}else{snd("go");BT.cd=null;setTimeout(bNext,600)}}
+const RNAME={1:"Round 1 · Fundamentals",2:"Round 2 · Speed race",3:"Round 3 · True or false",4:"Round 4 · Final problem"};
+const RHELP={1:"Take turns. Your question is worth 3 points. If the other side misses, you get a bonus chance for 1 point.",2:"You both see the question. Answer before the AI buzzes! Right +3, wrong −1 and the other side can steal.",3:"You both answer every statement. Right +2, wrong −1.",4:"One hard problem worth 5 points. 90 seconds on the clock."};
+const readT=q=>Math.min(20,String(q.t).replace(/<[^>]+>/g,"").split(/\s+/).length/4)+(q.img?6:0);
+function bNext(){if(!BT)return;clearInterval(BT.t);BT.k++;const s=BT.steps[BT.k];if(!s)return bEnd();
+  const prev=BT.steps[BT.k-1];if(!prev||prev.r!==s.r){BT.intro=s.r;snd("go");bRender();setTimeout(()=>{if(BT&&BT.intro){BT.intro=0;bGo(s)}},3200);return}bGo(s)}
+function bGo(s){Object.assign(s,{my:null,ai:null,done:false,msg:"",hide:[]});const lim={mine:45,ai:45,race:45,tf:25,final:90}[s.kind];BT.lim=BT.left=lim;BT.t0=Date.now();
+  const b=BT.lv.buzz,rt=readT(s.q),cap=v=>Math.max(3,Math.min(lim-3,v));s.turn=s.kind==="ai"?"ai":s.kind==="mine"?"me":"both";
+  BT.aiAt=s.kind==="mine"?null:cap(lim-(s.kind==="ai"?rnd2(5,12)+rt/2:s.kind==="tf"?rnd2(8,16)+rt/2:s.kind==="final"?rnd2(35,70):rnd2(b[0],b[1])+rt));
+  s.msg=s.kind==="mine"?"Your question. Answer now!":s.kind==="ai"?`${BT.lv.bot}'s question.`:s.kind==="race"?"Race! Answer before the AI buzzes.":"You both answer. The AI can't see your answer.";
+  BT.asked++;bRender();BT.t=setInterval(bTick,200)}
+const bPick=q=>Math.random()<BT.lv.acc?q.ans:shuffle(q.ch.map((_,i)=>i).filter(i=>i!==q.ans))[0];
+function bTick(){if(!BT||cur()?.v!=="battle"){if(BT)clearInterval(BT.t);return}const s=BT.steps[BT.k];if(!s||s.done)return;
+  const was=Math.ceil(BT.left);BT.left-=.2;if(Math.ceil(BT.left)!==was&&BT.left<=5&&BT.left>0)snd("tick");
+  if(BT.aiAt!=null&&BT.left<=BT.aiAt&&s.ai==null&&(s.turn==="ai"||s.turn==="both"))bAI(s);
+  if(BT.left<=0&&!s.done)bTimeUp(s);const f=$("bFill");if(f){f.style.width=Math.max(0,BT.left/BT.lim*100)+"%";f.classList.toggle("low",BT.left<=10)}const c=$("bLeft");if(c)c.textContent=Math.ceil(Math.max(0,BT.left))}
+function pts(who,n){if(who==="me"){BT.me+=n;if(n>0){BT.combo++;BT.right++;if(BT.combo>BT.bestCombo)BT.bestCombo=BT.combo;if(BT.combo%3===0){BT.me+=1;BT.pops.push(["me","🔥 Combo +1"]);snd("combo")}}else if(n<0)BT.combo=0}else BT.ai+=n;BT.pops.push([who,(n>0?"+":"")+n])}
+function myOk(){const t=(Date.now()-BT.t0)/1000;if(BT.fast==null||t<BT.fast)BT.fast=t;snd("ok");vib(30)}
+function bAI(s){const p=bPick(s.q),ok=p===s.q.ans;s.ai=p;
+  if(s.kind==="ai"){if(ok){pts("ai",3);snd("no");bDone(s,`${BT.lv.bot} got it right.`)}else{s.turn="me";s.bonusMe=1;BT.left=BT.lim=15;BT.aiAt=null;s.msg=`${BT.lv.bot} got it wrong! Bonus for you: 1 point.`;snd("ok");bRender()}}
+  else if(s.kind==="mine"){if(ok){pts("ai",1);bDone(s,`${BT.lv.bot} took the bonus point.`)}else bDone(s,`${BT.lv.bot} missed the bonus too.`)}
+  else if(s.kind==="race"){snd("buzz");vib([60,40,60]);if(ok){pts("ai",3);bDone(s,`BZZZ! ${BT.lv.bot} buzzed first and got it right.`)}
+    else{pts("ai",-1);s.turn="me";BT.aiAt=null;BT.left=Math.max(BT.left,12);if(s.my!=null)bDone(s,"Neither of you got it.");else{s.msg=`BZZZ! ${BT.lv.bot} buzzed wrong (−1). Steal it for 3 points!`;bRender()}}}
+  else{if(s.my!=null)bReveal(s);else{s.msg=`${BT.lv.bot} has locked in an answer. Your turn!`;bRender()}}}
+function bMe(i){const s=BT&&BT.steps[BT.k];if(!s||s.done||BT.intro||BT.cd!=null)return;if(s.turn==="ai")return toast("Wait. It's the AI's turn.");if(s.my!=null||s.hide.includes(i))return;s.my=i;const ok=i===s.q.ans;
+  if(s.kind==="mine"){if(ok){myOk();pts("me",3);bDone(s,"Correct!")}else{snd("no");vib(120);BT.combo=0;s.turn="ai";BT.aiAt=BT.left-3;s.msg=`Wrong. ${BT.lv.bot} gets a bonus chance…`;bRender()}}
+  else if(s.kind==="ai"){if(ok){myOk();pts("me",1);bDone(s,"Bonus point!")}else{snd("no");BT.combo=0;bDone(s,"You missed the bonus.")}}
+  else if(s.kind==="race"){if(ok){myOk();pts("me",3);bDone(s,s.ai!=null?"You stole it!":"You beat the AI to it!")}
+    else{snd("no");vib(120);pts("me",-1);if(s.ai!=null)bDone(s,"Neither of you got it.");else{s.turn="ai";BT.aiAt=BT.left-3;s.msg=`Wrong (−1). ${BT.lv.bot} can steal it…`;bRender()}}}
+  else{if(s.ai!=null)bReveal(s);else{BT.aiAt=Math.min(BT.aiAt,BT.left-1.5);s.msg="Locked in. Waiting for the AI…";bRender()}}}
+function bTimeUp(s){if(s.kind==="mine"&&s.turn==="me"){s.my=-1;BT.combo=0;s.turn="ai";BT.left=BT.lim=4;BT.aiAt=2;s.msg="Time up! The AI gets a bonus chance…";bRender();return}
+  if(s.kind==="tf"||s.kind==="final"){if(s.ai==null)s.ai=bPick(s.q);return bReveal(s)}bDone(s,"Time up.")}
+function bReveal(s){const p=s.kind==="final"?5:2,neg=s.kind==="final"?0:1,m=s.my===s.q.ans,a=s.ai===s.q.ans,none=s.my==null||s.my<0;
+  if(!none){if(m){myOk();pts("me",p)}else{snd("no");if(neg)pts("me",-neg);else BT.combo=0}}else BT.combo=0;
+  if(a)pts("ai",p);else if(neg)pts("ai",-neg);
+  bDone(s,`You: ${none?"no answer":m?"right":"wrong"} · ${BT.lv.bot}: ${a?"right":"wrong"}`)}
+function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender()}
+function bLife(k){const s=BT.steps[BT.k];if(!s||s.done||s.turn==="ai")return;
+  if(!BT.ll[k]){if(coins()<LIFE_COST)return toast(`You need ${LIFE_COST} 🪙 to buy this lifeline.`);addCoins(-LIFE_COST);toast(`Bought for ${LIFE_COST} 🪙`)}else BT.ll[k]=0;
+  if(k==="fifty"){const wr=shuffle(s.q.ch.map((_,i)=>i).filter(i=>i!==s.q.ans));s.hide=wr.slice(0,Math.max(0,s.q.ch.length-2));if(!s.hide.length)s.hide=[];toast("50:50 used")}
+  else{BT.left+=15;BT.lim+=15;if(BT.aiAt!=null)BT.aiAt+=0;toast("+15 seconds")}snd("combo");bRender()}
+function bEnd(){clearInterval(BT.t);BT.over=true;const r=BT.me>BT.ai?"w":BT.me===BT.ai?"d":"l",a=bStats();
+  const xp=(r==="w"?40:r==="d"?20:8)+Math.max(0,BT.me)+({easy:0,medium:10,hard:25,diamond:50}[BT.lvk]||0)*(r==="w"?1:0);
+  const before=rankOf(a.xp).name;a.xp+=xp;a[r]++;a.ws=r==="w"?a.ws+1:0;a.best=Math.max(a.best,BT.me);
+  a.hist.unshift({r,c:BT.c.code||BT.c.title,o:BT.lv.bot,me:BT.me,ai:BT.ai});a.hist=a.hist.slice(0,20);KV.set("arena",a);
+  BT.coins=r==="w"?BT.lv.win:r==="d"?Math.round(BT.lv.fee+(BT.lv.win-BT.lv.fee)/4):BT.lv.fee?0:5;a.coins=(a.coins??100)+BT.coins;KV.set("arena",a);
+  BT.xp=xp;BT.rankUp=rankOf(a.xp).name!==before?rankOf(a.xp):null;BT.res=r;snd(r==="w"?"win":r==="d"?"ok":"lose");bRender();
+  if(r==="w")[0,300,600].forEach(d=>setTimeout(()=>burst($("app").querySelector(".bend h2")),d))}
+VIEWS.battle=()=>{if(!BT)return replace("arena");setTitle("Battle");bRender()};
+function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pops=BT.pops;BT.pops=[];
+  const pop=w=>pops.filter(p=>p[0]===w).map(p=>`<span class="pop ${String(p[1]).startsWith("-")?"neg":""}">${p[1]}</span>`).join("");
+  const rd=s?s.r:BT.intro||1;
+  const board=`<div class="bboard"><div class="pl ${BT.me>BT.ai?"lead":""}"><span class="bav">${esc(meName()[0]||"Y")}</span><span class="pn">${esc(meName())}</span><b>${BT.me}</b>${pop("me")}${BT.combo>=2?`<span class="combo">🔥 ${BT.combo}</span>`:""}</div>
+   <div class="vs">VS<small>${[1,2,3,4].map(r=>`<i class="${r<rd?"d":r===rd?"c":""}"></i>`).join("")}</small></div>
+   <div class="pl ${BT.ai>BT.me?"lead":""}"><span class="bav bot">${BT.lv.face}</span><span class="pn">${esc(BT.lv.bot)}</span><b>${BT.ai}</b>${pop("ai")}</div></div>`;
+  let body="";
+  if(BT.over){const r=BT.res,acc=BT.asked?Math.round(BT.right/BT.asked*100):0;
+    body=`<div class="bend"><div class="bigicon">${r==="w"?"🏆":r==="d"?"🤝":BT.lv.face}</div><h2>${r==="w"?"VICTORY!":r==="d"?"IT'S A DRAW":"DEFEAT"}</h2>
+     <p>${r==="w"?`You beat ${esc(BT.lv.bot)} ${BT.me}–${BT.ai}!`:r==="d"?`${BT.me}–${BT.ai}. So close!`:`${esc(BT.lv.bot)} won ${BT.ai}–${BT.me}. Rematch?`}</p>
+     <div><span class="xpgain">+${BT.xp} XP</span> <span class="xpgain coin">+${BT.coins} 🪙</span></div><small>You now have ${coins()} 🪙</small>${BT.rankUp?`<div class="rankup">${BT.rankUp.icon} New rank: ${BT.rankUp.name}!</div>`:""}
+     <div class="astats"><div><b>${acc}%</b><small>Accuracy</small></div><div><b>${BT.bestCombo}</b><small>Best combo</small></div><div><b>${BT.fast!=null?BT.fast.toFixed(1)+"s":"–"}</b><small>Fastest</small></div></div>
+     <div class="stack"><button class="btn gold" id="bRe">Rematch</button><button class="btn ghost" id="bShare">Share result</button><button class="btn ghost" id="bOut">Back to arena</button></div></div>`}
+  else if(BT.cd!=null)body=`<div class="bintro"><div class="vsbig"><span>${esc(meName())}</span><em>VS</em><span>${esc(BT.lv.bot)}</span></div><div class="cdn">${BT.cd||"GO!"}</div></div>`;
+  else if(BT.intro)body=`<div class="bintro"><div class="rlabel">ROUND ${BT.intro}</div><h2>${RNAME[BT.intro].split("· ")[1]}</h2><p>${RHELP[BT.intro]}</p></div>`;
+  else if(s){const q=s.q,turn=s.done?"":s.turn==="ai"?`${BT.lv.bot}'s turn`:s.turn==="me"?"Your turn":"Both answer";
+    const showAI=s.ai!=null&&(s.done||s.kind==="ai"||s.kind==="mine"||s.kind==="race");
+    body=`<div class="bhead"><span>${RNAME[s.r]}</span>${turn?`<span class="turn ${s.turn}">${turn}</span>`:""}</div>
+     <div class="btimer"><div class="bbar"><i id="bFill" style="width:${BT.left/BT.lim*100}%"></i></div><b id="bLeft">${Math.ceil(BT.left)}</b></div>
+     <div class="bq">${q.raw?q.t:R(q.t)}${q.img?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}</div>
+     <div class="choices bch">${q.ch.map((c,i)=>{const cls=s.done?(i===q.ans?"right":i===s.my?"wrong":""):i===s.my?"picked":"";const hid=s.hide.includes(i)&&!s.done;
+       return `<button class="ch ${cls} ${hid?"gone":""}" data-bc="${i}" ${s.done||s.turn==="ai"||s.my!=null||hid?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${R(c)}</span>${showAI&&s.ai===i?`<span class="aitag">${BT.lv.face} AI</span>`:""}</button>`}).join("")}</div>
+     <div class="bmsg">${s.turn==="ai"&&!s.done&&s.ai==null?`<span class="think">${BT.lv.face} thinking<span class="dots19"></span></span> `:""}${esc(s.msg)}</div>
+     ${!s.done&&s.turn!=="ai"?`<div class="lifes"><button class="life ${BT.ll.fifty?"":"buy"}" data-ll="fifty" ${q.ch.length>2&&!s.hide.length?"":"disabled"}>50:50${BT.ll.fifty?"":` · ${LIFE_COST}🪙`}</button><button class="life ${BT.ll.time?"":"buy"}" data-ll="time">+15s${BT.ll.time?"":` · ${LIFE_COST}🪙`}</button></div>`:""}
+     ${s.done?`${q.ex?`<div class="explain"><div>${R(q.ex)}</div></div>`:""}<button class="btn gold wide mt" id="bNx">${BT.k===BT.steps.length-1?"See the result":"Next question"}</button>`:""}`}
+  $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
+  $("app").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+    if(b.dataset.bc!=null)bMe(+b.dataset.bc);else if(b.dataset.ll)bLife(b.dataset.ll);else if(b.id==="bNx")bNext();
+    else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the Battle Arena: https://quizzio.github.io`);
+    else if(b.id==="bOut"){BT=null;replace("arena")}
+    else if(b.id==="bQuit")confirmBox("Leave the battle? It counts as a loss.","Leave",()=>{clearInterval(BT.t);const a=bStats();a.l++;a.ws=0;KV.set("arena",a);BT=null;replace("arena")})}}
+
+/* ---------- friend duels ---------- */
+function codeDlg(){go("duel")}
+VIEWS.duel=st=>{setTitle("Challenge a friend");const cs=myCourses().filter(c=>c.questions.length>=5),a=bStats();
+  $("app").innerHTML=`<div class="arena-wrap"><div class="ahero duelhero"><div class="aglow"></div><div class="atitle">FRIEND<br>DUEL</div><p>Same questions, same clock. Win a duel for 40 🪙.</p>${coinChip()}</div>
+   <div class="acard"><b>Got a code from a friend?</b><div class="row" style="gap:8px;margin-top:10px"><input id="cd19" class="ainput" placeholder="EE151-48213-10-15-T7" autocapitalize="characters"><button class="btn gold" id="cj19">Accept</button></div></div>
+   ${cs.length?`<div class="acard"><b>Start a new duel</b>
+    <label class="afield">Course<select id="cc19">${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
+    <div class="seg" id="cn19">${[10,15,20].map(n=>`<button data-v="${n}" class="${n===10?"on":""}">${n} questions</button>`).join("")}</div>
+    <div class="seg" id="cm19">${[5,10,15].map(n=>`<button data-v="${n}" class="${n===10?"on":""}">${n} min</button>`).join("")}</div>
+    <button class="btn gold wide mt" id="cg19">Play first, then send the code</button><small class="mute2">You play first. Your score goes into the code so your friend knows what to beat.</small></div>`:`<div class="acard">Choose your programme and level in Settings to start duels.</div>`}
+   ${a.fr.length?`<h3 class="ah">Your duels</h3><div class="ahist">${a.fr.slice(0,8).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"🏆 Won":h.r==="d"?"🤝 Draw":h.r==="l"?"Lost":"📤 Sent"}</span><span>${esc(h.code)}</span><b>${h.me}${h.t!=null?" vs "+h.t:""}</b></div>`).join("")}</div>`:""}</div>`;
+  $("app").onclick=e=>{const b=e.target.closest("button");if(!b)return;const sg=b.closest(".seg");
+    if(sg){sg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
+    if(b.id==="cj19")joinCode($("cd19").value);
+    else if(b.id==="cg19"){const[,c]=courseById($("cc19").value),v=id=>$(id).querySelector(".on").dataset.v;joinCode(`${codeName(c)}-${10000+Math.floor(Math.random()*89999)}-${v("cn19")}-${v("cm19")}`)}}};
+function joinCode(raw){const m=String(raw).trim().toUpperCase().replace(/\s/g,"").match(/^([A-Z0-9]+)-(\d{3,6})-(\d{1,2})-(\d{1,3})(?:-S)?(?:-T(\d{1,2}))?$/);
+  if(!m)return toast("That code doesn't look right. It looks like EE151-48213-10-15-T7.");
+  let c=null;for(const p of DATA.programs)for(const x of p.courses)if(!c&&codeName(x)===m[1]&&x.questions.length)c=x;
+  if(!c)return toast("That course isn't on this phone. Update Quizzio or choose the right programme.");
+  const r=mulberry(+m[2]),base=c.questions.slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const qs=withKeys(c,shuffle(base,r).slice(0,+m[3])),code=m.slice(1,5).join("-"),target=m[5]!=null?+m[5]:null;closeModal();
+  startQuiz({name:`${cName(c)} · Duel ${code}`,key:"code:"+code,qs,o:{mode:"exam",timeMode:"total",total:+m[4],pass:50,shuf:false,neg:0,hints:false}});S.code=code;S.target=target;S.leaveLog=[]}
+
+/* duel result screen */
+const _vResD=VIEWS.result;VIEWS.result=st=>{_vResD(st);if(!S||!S.res||!S.code)return;const me=S.res.nOk,n=S.items.length,t=S.target;
+  if(!S.duelSaved){S.duelSaved=1;const a=bStats(),r=t==null?"s":me>t?"w":me===t?"d":"l";a.fr.unshift({code:S.code,me,t,r});a.fr=a.fr.slice(0,20);
+    if(r!=="s"){a.xp+=r==="w"?30:r==="d"?15:5;a[r]++;a.coins=(a.coins??100)+(r==="w"?40:r==="d"?15:0)}KV.set("arena",a);S.duelR=r;if(r==="w")setTimeout(()=>burst($("app").querySelector(".duelres h2")),80)}
+  const r=S.duelR,full=`${S.code}-T${me}`;
+  $("app").querySelector("#sh19")?.remove();
+  $("app").insertAdjacentHTML("afterbegin",`<div class="duelres ${r}"><div class="bigicon">${r==="w"?"🏆":r==="d"?"🤝":r==="l"?"😤":"📤"}</div>
+   <h2>${r==="w"?"You won the duel!":r==="d"?"It's a draw!":r==="l"?"Your friend wins this one":"Now send it!"}</h2>
+   ${t!=null?`<div class="vsbig"><span>You ${me}/${n}</span><em>VS</em><span>Friend ${t}/${n}</span></div>`:`<p>You scored ${me}/${n}. Send this code. Your friend must beat ${me}.</p>`}
+   <div class="codebig">${full}</div>
+   <div class="row" style="gap:8px;justify-content:center"><a class="btn gold" id="dWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`⚔️ Quizzio duel! I scored ${me}/${n} in ${S.name.split(" · ")[0]}. Can you beat me? Open https://quizzio.github.io → Battle Arena → Challenge a friend, and enter code ${full}`)}">Send on WhatsApp</a>
+   <button class="btn ghost" id="dCp">Copy code</button></div></div>`);
+  $("dCp").onclick=e=>{e.stopPropagation();copyText(`Quizzio duel code: ${full} (beat ${me}/${n}) https://quizzio.github.io`)}};
+
+/* coins for practice quizzes */
+const _finish20=finish;finish=function(note){const live=S&&!S.done;_finish20(note);if(!live||!S.res)return;const a=bStats(),d=today();
+  if(a.pday!==d){a.pday=d;a.pcoins=0}const n=Math.min(S.res.nOk,Math.max(0,60-(a.pcoins||0)));if(n>0){a.pcoins=(a.pcoins||0)+n;a.coins=(a.coins??100)+n;KV.set("arena",a);setTimeout(()=>toast(`+${n} 🪙 for your right answers`),900)}};
 
 })();</script>
 </body>
