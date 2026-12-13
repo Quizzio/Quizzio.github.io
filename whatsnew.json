@@ -1,12 +1,8 @@
 {
  "notes": [
-  "Choose your university, programme and level when you sign up",
-  "Your level's courses download once and work offline",
-  "Move up a level in Settings \u203a My level; your scores are kept",
-  "Keep up to 5 resit courses offline",
-  "Other levels and programmes are available online",
-  "Sign up with your student email: one account per student",
-  "Faster, safer question storage built to hold millions of questions"
+  "Fill-in answers now accept small rounding differences (for example 14.2 for 14.19)",
+  "Electrical Engineering: new Electric Drives course for Level 400",
+  "More practice questions in Substations, Digital Control, Special Machines, Economics and Digital Computer Design"
  ],
- "required": true
+ "required": false
 }
