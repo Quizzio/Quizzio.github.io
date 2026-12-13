@@ -742,7 +742,7 @@ this.workerSrc)).WorkerMessageHandler})())}}class WorkerTransport{downloadInfoCa
 <script>(()=>{
 /* ---- 01-core.js ---- */
 /* ================= core: utils, storage, model ================= */
-const APP_VERSION="2.0";
+const APP_VERSION="2.1";
 const APP_SECRET="exm-2c7f1d9a-b4e3-4a8e-9f61-quizpack"; // used for locked packs and signed results; change before first release
 const $=id=>document.getElementById(id);
 const $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
@@ -840,6 +840,13 @@ function cleanQ(q,topics){
 
 /* ---- answers & scoring ---- */
 const normT=s=>String(s).trim().toLowerCase().replace(/\s+/g," ").replace(/[.]$/,"");
+/* numeric fill answers: accept small rounding differences */
+const numOf=s=>{const t=String(s).trim().replace(/,/g,"").replace(/\s*[a-zA-Z%°Ω·\/²³]+.*$/,"");return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)?parseFloat(t):null};
+function numEq(a,p){const x=numOf(a),y=numOf(p);if(x===null||y===null)return false;if(x===y)return true;
+  const d=Math.abs(x-y),m=Math.max(Math.abs(x),Math.abs(y));if(m>0&&d/m<=0.005)return true;
+  const dec=((String(p).trim().split(/[eE]/)[0].split(".")[1])||"").replace(/\D.*$/,"").length;
+  const sig=String(Math.abs(y)).replace(".","").replace(/^0+/,"").length;
+  return sig>=2&&Math.abs(Number(x.toFixed(dec))-y)<1e-9}
 const normC=s=>String(s).replace(/\r/g,"").split("\n").map(l=>l.trim()).join("\n").replace(/\n+$/,"").replace(/^\n+/,"");
 function answered(it){const p=it.pick;if(it.type==="written"&&(it.draft||"").trim())return true;if(p==null)return false;
   if(it.type==="fill"||it.type==="code")return String(p).trim()!=="";
@@ -847,7 +854,7 @@ function answered(it){const p=it.pick;if(it.type==="written"&&(it.draft||"").tri
 function correct(it){if(!answered(it))return false;const p=it.pick;
   switch(it.type){case"mcq":case"tf":return p===it.answer;
     case"multi":return p.length===it.answer.length&&p.slice().sort((a,b)=>a-b).every((v,i)=>v===it.answer[i]);
-    case"fill":return it.accept.some(a=>normT(a)===normT(p));
+    case"fill":return it.accept.some(a=>normT(a)===normT(p)||numEq(a,p));
     case"code":return it.accept.some(a=>normC(a)===normC(p)||normC(a).replace(/\s+/g," ")===normC(p).replace(/\s+/g," "));
     case"match":return p.every((v,i)=>v===i);
     case"order":return p.every((v,i)=>v===i);case"written":return p===true}return false}
