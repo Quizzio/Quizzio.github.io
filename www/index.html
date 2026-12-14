@@ -773,6 +773,7 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 .opp-platinum{background:linear-gradient(160deg,#94a3b8,#334155 60%,#0f172a)}.opp-master{background:linear-gradient(160deg,#a855f7,#581c87 60%,#1e0b3a)}.opp-legend{background:linear-gradient(160deg,#f59e0b,#b91c1c 55%,#1c0a0a);box-shadow:0 0 22px #f59e0b55}
 .pvbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface2);color:var(--text)}.pvrow{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface)}.pvrow.warn{border:2px solid #e0a100}
 .pvbox,.pvbox *{color:var(--text)!important}.pvrow.warn,.pvrow.warn *{color:#8a5a00!important}
+.pvc{padding:6px 0;border-top:1px solid var(--line)}.pvc:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -1841,9 +1842,12 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
   <label class="field">…or paste the pack's text<textarea id="ipTxt" class="mono" rows="6"></textarea></label>${mbtns("Import")}`);
   const run=async txt=>{const lo=looseJSON(txt);if(lo&&!lo.programs&&!Array.isArray(lo)&&lo.format!=="quizpack-locked-1"&&isQList(lo)){closeModal();return qListDialog(lo,cb)}if(Array.isArray(lo)&&isQList(lo)&&!lo[0]?.courses){closeModal();return qListDialog(lo,cb)}
     const body=lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt,pv=await packPreview(body);
-    if(pv&&!run.ok){run.ok=1;$("mMsg").innerHTML=`<div class="pvbox"><b>This file will update:</b>${pv.map(x=>`<div class="pvrow ${x.mismatch||x.noUni?"warn":""}"><b>${esc(x.uni?x.uni+" › ":"")}${esc(x.name)}</b>${x.isNew?" <i>(new programme)</i>":""}<br><span class="small">${plural(x.courses,"course")} · ${x.qs.toLocaleString()} questions · ${x.changed} new or changed</span>${x.mismatch?`<br><span class="small">⚠️ This file says a different university from the programme already in the app.</span>`:x.noUni?`<br><span class="small">⚠️ No university is named in this file.</span>`:""}</div>`).join("")}<p class="small" style="margin:6px 0 0">Tap <b>Import</b> again to confirm, or close to cancel.</p></div>`;$("mYes").textContent="Import";run.txt=body;return}
+    if(pv&&!run.ok){run.ok=1;$("mMsg").className="pvwrap";$("mMsg").innerHTML=`<div class="pvbox"><b>What this file will do</b>${pv.map(x=>`<div class="pvrow ${x.mismatch||x.noUni?"warn":""}"><b>${esc(x.uni?x.uni+" › ":"")}${esc(x.name)}</b>${x.isNew?" <i>(new programme)</i>":""}
+     ${x.nNew||x.nCh?`<div style="margin-top:6px">${x.lines.filter(l=>!l.skip).map(l=>`<div class="pvc"><b>${esc(l.n)}</b>${l.nw?"<br>New course with "+plural(l.a,"question"):`<br>${l.a?`➕ ${plural(l.a,"new question")}`:""}${l.a&&l.b?" · ":""}${l.b?`✏️ ${plural(l.b,"question")} updated`:""}<br><span class="small">${l.from} → ${plural(l.to,"question")}</span>`}</div>`).join("")}</div>`:`<div style="margin-top:6px">Nothing new. Every question in this file is already in the app.</div>`}
+     ${x.lines.filter(l=>l.skip).map(l=>`<div class="small">⏭️ ${esc(l.n)} skipped: open this course once to download it, then import again.</div>`).join("")}
+     ${x.mismatch?`<div class="small">⚠️ This file says a different university from the programme already in the app.</div>`:x.noUni?`<div class="small">⚠️ No university is named in this file.</div>`:""}</div>`).join("")}<p class="small" style="margin:6px 0 0">Nothing else will change. Tap <b>Import</b> to add these, or <b>Cancel</b>.</p></div>`;$("mYes").textContent="Import";run.txt=body;return}
     if(run.txt&&!txt)txt=run.txt;
-    const r=await importPack(lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt);if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
+    const r=await importPack(lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt,{admin:true});if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
   $("ipFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;run.ok=0;if(/\.(pdf|docx)$/i.test(f.name)){closeModal();return docImport(f,cb)}const tx=await readText(f);if(!looseJSON(tx)){closeModal();return docImport(f,cb)}run(tx)};$("mYes").onclick=()=>run(run.ok&&run.txt?run.txt:$("ipTxt").value);$("ipTxt").oninput=()=>{run.ok=0;run.txt=null}}
 
 /* ---- program ---- */
@@ -1912,14 +1916,15 @@ function parseQuestionsJSON(raw){raw=String(raw).replace(/^[\s\S]*?(?=[\[{])/,""
 function previewAdd(c,raw,defTopic,after){const good=[],errs=[];raw.forEach((q,i)=>{const r=cleanQ({...q,id:undefined},c.topics);if(r[0])errs.push(`#${i+1}: ${r[0]}`);else good.push(r[1])});
   if(!good.length){openModal(`<h3>Nothing to add</h3><p>${errs.slice(0,8).map(esc).join("<br>")}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return}
   const newTopics=[...new Set(good.filter(q=>q.topic.startsWith("~")).map(q=>q.topic.slice(1)))];
-  openModal(`<h3>Review ${plural(good.length,"question")}</h3>${errs.length?`<div class="issue bad">Skipped ${errs.length}: ${errs.slice(0,5).map(esc).join(" · ")}${errs.length>5?" …":""}</div>`:""}
+  const have=new Set(c.questions.map(qText)),dup=good.map(q=>have.has(qText(q))),nDup=dup.filter(Boolean).length;
+  openModal(`<h3>Review ${plural(good.length,"question")}</h3><div class="pvbox" style="margin:0 0 10px"><b>${plural(good.length-nDup,"new question")}</b> will be added to ${esc(cName(c))} (${c.questions.length} → ${c.questions.length+good.length-nDup}).${nDup?`<br>${plural(nDup,"question")} ${nDup===1?"is":"are"} already in the course, so ${nDup===1?"it is":"they are"} unticked.`:""}</div>${errs.length?`<div class="issue bad">Skipped ${errs.length}: ${errs.slice(0,5).map(esc).join(" · ")}${errs.length>5?" …":""}</div>`:""}
    ${newTopics.length?`<label class="chk"><input type="checkbox" id="pvNew" checked> Create ${plural(newTopics.length,"new topic")}: ${newTopics.map(esc).join(", ")}</label>`:""}
    <label class="field">Questions without a topic go under<select id="pvT"><option value="">No topic</option>${c.topics.map(t=>`<option value="${esc(t.id)}" ${t.id===defTopic?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>
-   <div style="max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px">${good.map((q,i)=>`<label class="chk qrow" style="align-items:flex-start"><input type="checkbox" class="pvq" data-i="${i}" checked><span><span class="tag">${TYPES[q.type]}</span><span class="tag">${esc(q.difficulty)}</span>${q.topic.startsWith("~")?`<span class="tag acc">${esc(q.topic.slice(1))}</span>`:q.topic?`<span class="tag">${esc(c.topics.find(t=>t.id===q.topic)?.name)}</span>`:""}<br>${R(q.q)}<br><span class="small mute">Answer: ${R(answerText(q))}</span></span></label>`).join("")}</div>
+   <div style="max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px">${good.map((q,i)=>`<label class="chk qrow" style="align-items:flex-start"><input type="checkbox" class="pvq" data-i="${i}" ${dup[i]?"":"checked"}><span>${dup[i]?`<span class="tag">Already in course</span>`:""}<span class="tag">${TYPES[q.type]}</span><span class="tag">${esc(q.difficulty)}</span>${q.topic.startsWith("~")?`<span class="tag acc">${esc(q.topic.slice(1))}</span>`:q.topic?`<span class="tag">${esc(c.topics.find(t=>t.id===q.topic)?.name)}</span>`:""}<br>${R(q.q)}<br><span class="small mute">Answer: ${R(answerText(q))}</span></span></label>`).join("")}</div>
    ${mbtns("Add selected")}`,true);
   $("mYes").onclick=()=>{const sel=$$(".pvq").filter(x=>x.checked).map(x=>good[+x.dataset.i]);if(!sel.length)return $("mMsg").textContent="Select at least one.";
     const def=$("pvT").value;if($("pvNew")&&!$("pvNew").checked)sel.forEach(q=>{if(q.topic.startsWith("~"))q.topic=""});resolveTopics(c,sel,def);
-    c.questions.push(...sel);touch(c);persist();closeModal();toast(`Added ${plural(sel.length,"question")}.`);after?after():render()}}
+    c.questions.push(...sel);touch(c);c.version=(+c.version||0)+1;persist();closeModal();toast(`Added ${plural(sel.length,"new question")}. ${cName(c)} now has ${plural(c.questions.length,"question")}.`);after?after():render()}}
 function bulkPaste(c,defTopic){openModal(`<h3>Paste questions JSON</h3><p class="small mute" style="margin:0">A list of questions, or {"questions":[…]}, in the format the AI prompt asks for.</p>
   <textarea id="mIn" class="mono" rows="9"></textarea>${mbtns("Check")}`);
   $("mYes").onclick=()=>{const r=parseQuestionsJSON($("mIn").value);if(r.err)return $("mMsg").textContent=r.err;closeModal();previewAdd(c,r.arr,defTopic)}}
@@ -2239,6 +2244,14 @@ async function importPack(txt,opts={}){
     for(const ic of ip.courses||[]){if(!ic||!ic.title)continue;const lv=+ic.level,sm=+ic.semester;if(!LEVELS.includes(lv)||![1,2].includes(sm))continue;
       let c=p.courses.find(x=>x.id===ic.id)||p.courses.find(x=>x.code&&x.code===ic.code&&x.level===lv&&x.semester===sm);
       const iv=+ic.version||0;
+      if(opts.admin&&c&&c.remote&&!c.questions.length){log.push(`${cName(c)}: skipped. Its questions aren't on this phone yet, so open the course once to download it, then import again.`);continue}
+      if(opts.admin&&c&&c.questions.length){const topics0=[],map0={};for(const it of ic.topics||[]){if(!it||!it.name)continue;const ex=c.topics.find(x=>x.id===String(it.id)||x.name.toLowerCase()===String(it.name).toLowerCase());if(ex)map0[it.id]=ex.id;else{const t={id:String(it.id||uid()),name:String(it.name)};c.topics.push(t);map0[it.id]=t.id}}
+        let nNew=0,nCh=0,nSame=0;const bySig=new Map(c.questions.map(q=>[qSig(q),1])),txt=new Set(c.questions.map(q=>qText(q)));
+        for(const iq of ic.questions||[]){const r=cleanQ({...iq,topic:map0[iq.topic]??iq.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);
+          if(i>=0){if(qSig(c.questions[i])===qSig(q))nSame++;else{c.questions[i]=q;nCh++}}else if(bySig.has(qSig(q))||txt.has(qText(q)))nSame++;else{c.questions.push(q);nNew++}}
+        for(const pp of Array.isArray(ic.papers)?ic.papers:[]){if(!pp||!pp.id||!Array.isArray(pp.sections))continue;const i=(c.papers=c.papers||[]).findIndex(x=>x.id===pp.id);if(i>=0)c.papers[i]=pp;else c.papers.push(pp)}
+        if(nNew||nCh){c.version=Math.max(+c.version||0,iv)+1;c.updated=today();c.dirty=true;delete c.remote;log.push(`${cName(c)}: ${nNew} new, ${nCh} changed, ${nSame} already there → now v${c.version} (${plural(c.questions.length,"question")})`);nq+=nNew+nCh}
+        else log.push(`${cName(c)}: no new questions (all ${nSame} already there)`);continue}
       if(c&&iv&&c.version&&iv<=c.version){if(iv<c.version)log.push(`${cName(c)}: kept your newer v${c.version} (pack has v${iv})`);continue}
       const topics=[],map={};for(const it of ic.topics||[]){if(!it||!it.name)continue;const t={id:String(it.id||uid()),name:String(it.name)};if(it.notes)t.notes=String(it.notes);topics.push(t);map[it.id]=t.id}
       const qs=[];for(const iq of ic.questions||[]){const r=cleanQ({...iq,topic:map[iq.topic]??iq.topic},topics);if(r[0]){bad++;continue}if(r[1].topic.startsWith("~"))r[1].topic="";qs.push(r[1])}
@@ -2380,18 +2393,29 @@ function qListDialog(o,cb){const conv=convertQList(o);const all=[];DATA.programs
     <label class="field">Course<select id="qlC">${all.map(([p,c],i)=>`<option value="${i}"${i===gi?" selected":""}>${esc(cName(c))} · ${esc(p.name)}</option>`).join("")}</select></label>${mbtns("Add questions")}`);
   $("mYes").onclick=()=>{const [,c]=all[+$("qlC").value];if(!c)return;const tmap={};
     for(const t of conv.topics){const ex=c.topics.find(x=>x.name.toLowerCase()===t.name.toLowerCase());if(ex)tmap[t.id]=ex.id;else{c.topics.push(t);tmap[t.id]=t.id}}
-    let n=0,bad=0;for(const q0 of conv.questions){const r=cleanQ({...q0,topic:tmap[q0.topic]||q0.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);if(i>=0)c.questions[i]=q;else c.questions.push(q);n++}
-    c.version=(+c.version||0)+1;c.updated=today();persist();closeModal();
-    openModal(`<h3>Questions added</h3><p style="margin:0">${esc(cName(c))}: added or updated ${plural(n,"question")}${bad?`, skipped ${bad} that could not be read`:""}. Press <b>Publish to all students</b> to send them out.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);cb?cb():render()}}
+    let nN=0,nC=0,nS=0,bad=0;const tx=new Set(c.questions.map(qText));for(const q0 of conv.questions){const r=cleanQ({...q0,topic:tmap[q0.topic]||q0.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);
+      if(i>=0){if(qSig(c.questions[i])===qSig(q))nS++;else{c.questions[i]=q;nC++}}else if(tx.has(qText(q)))nS++;else{c.questions.push(q);tx.add(qText(q));nN++}}
+    if(nN||nC){c.version=(+c.version||0)+1;c.updated=today();delete c.dirty;c.dirty=true}persist();closeModal();
+    openModal(`<h3>${nN||nC?"Questions added":"Nothing new"}</h3><p style="margin:0">${esc(cName(c))}: <b>${nN} new</b>, <b>${nC} changed</b>, ${nS} already in the course${bad?`, ${bad} could not be read`:""}.${nN||nC?` The course is now version ${c.version} with ${plural(c.questions.length,"question")}. Press <b>Publish to all students</b> to send them out.`:""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);cb?cb():render()}}
 
-/* preview what a pack will change, before importing */
+/* question fingerprints for exact change counts */
+const qText=q=>String(q.q||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim().toLowerCase();
+const qSig=q=>JSON.stringify([q.type,qText(q),q.choices||q.items||q.pairs||null,q.answer??q.accept??q.model??null]);
+/* preview what a pack will change, before importing (same rules as the admin import) */
 async function packPreview(txt){let o;try{o=typeof txt==="string"?JSON.parse(txt):txt}catch(e){return null}
   if(o&&o.format==="quizpack-locked-1"){try{o=JSON.parse(await unlockText(o))}catch(e){return null}}
   const progs=Array.isArray(o)?o:o?.programs;if(!Array.isArray(progs)||!progs.length||!progs[0]?.courses)return null;
   return progs.filter(ip=>ip&&ip.name).map(ip=>{const ex=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase()&&(x.uni||"")===(ip.uni||""));
-    const uniId=ip.uni||ex?.uni||"",u=uniId&&typeof findU==="function"?findU(uniId):null,cs=ip.courses||[];
+    const uniId=ip.uni||ex?.uni||"",u=uniId&&typeof findU==="function"?findU(uniId):null,cs=(ip.courses||[]).filter(c=>c&&c.title);
+    let nNew=0,nCh=0,nSame=0,cCh=0,cNew=0,cSkip=0;const lines=[];
+    for(const ic of cs){const old=ex?.courses.find(x=>x.id===ic.id)||ex?.courses.find(x=>x.code&&x.code===ic.code&&x.level===+ic.level&&x.semester===+ic.semester);const qs=ic.questions||[];
+      if(!old){cNew++;nNew+=qs.length;lines.push({n:ic.code?ic.code+' '+ic.title:ic.title,a:qs.length,b:0,from:0,to:qs.length,nw:1});continue}
+      if(old.remote&&!old.questions.length){cSkip++;lines.push({n:cName(old),skip:1});continue}
+      const ids=new Map(old.questions.map(q=>[q.id,q])),sig=new Set(old.questions.map(qSig)),tx=new Set(old.questions.map(qText));let a=0,b=0,same=0;
+      for(const q of qs){const o2=ids.get(q.id);if(o2){if(qSig(o2)===qSig(q))same++;else b++}else if(sig.has(qSig(q))||tx.has(qText(q)))same++;else a++}
+      nNew+=a;nCh+=b;nSame+=same;if(a||b){cCh++;lines.push({n:cName(old),a,b,from:old.questions.length,to:old.questions.length+a})}}
     return{name:ip.name,uni:u?(u.short||u.name):uniId?uniId.toUpperCase():"",noUni:!uniId,isNew:!ex,mismatch:!!(ex&&ip.uni&&ex.uni&&ex.uni!==ip.uni),
-      courses:cs.length,qs:cs.reduce((a,c)=>a+(c.questions||[]).length,0),changed:cs.filter(c=>{const old=ex?.courses.find(x=>x.id===c.id);return !old||(c.version||0)>(old.version||0)||!old.questions.length}).length}})}
+      courses:cs.length,qs:cs.reduce((a,c)=>a+(c.questions||[]).length,0),cCh,cNew,cSkip,nNew,nCh,nSame,lines}})}
 
 /* ---- 08-online.js ---- */
 /* ================= online: leaderboard (23), content updates, AI (34) ================= */
