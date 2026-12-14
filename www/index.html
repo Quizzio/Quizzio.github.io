@@ -894,7 +894,7 @@ const KV={cache:{},db:null,
     try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("quizzio",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
       await new Promise((res,rej)=>{const tx=this.db.transaction("kv"),st=tx.objectStore("kv"),rq=st.openCursor();
         rq.onsuccess=()=>{const c=rq.result;if(c){this.cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>rej(rq.error)})}
-    catch(e){this.db=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("quizzio:"))try{this.cache[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}},
+    catch(e){this.db=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("quizzio:"))try{this.cache[k.slice(8)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}},
   get(k,d){return k in this.cache?this.cache[k]:d},
   set(k,v){this.cache[k]=v;
     if(this.db){try{const tx=this.db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.onerror=()=>toast("Could not save: storage may be full.")}catch(e){toast("Could not save.")}}
@@ -3609,7 +3609,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
         c.qn=mc.n}}
     const own=ownedIds(),hs=KV.get("cH",{});let got=0,fail=0;
     const want=[];for(const{c}of allCourses()){const f=cloudId(c.id),h=man.courses?.[f]?.h;
-      if(own.has(c.id)){if(h&&(c.remote||!c.questions.length||hs[f]!==h))want.push([c,f,h])}
+      if(own.has(c.id)){const mc=man.courses?.[f];if(h&&(hs[f]!==h||(!c.questions.length&&(c.qn||mc?.n||0)>0)))want.push([c,f,h]);else if(h&&hs[f]===h&&c.questions.length)delete c.remote}
       else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
     for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
     KV.set("cH",hs);persist();
@@ -3733,12 +3733,14 @@ document.addEventListener("click",async e=>{const t=e.target.closest("#aLvReq, #
 
 /* ---- admin sign-in: only the owner's account gets any response; everyone else, 7 taps do nothing ---- */
 let admTry=false;
-adminGate=async function(){if(ADMIN)return go("admin");const a=acc();if(!a||!navigator.onLine||admTry)return;
-  admTry=true;let r;try{r=await accReq("POST","/acct/admin",{step:"start"},a.token)}catch(e){admTry=false;if(e.status!==404&&e.status!==401)toast(e.message);return}
+adminGate=async function(resend){if(ADMIN)return go("admin");const a=acc();if(!a)return toast("Sign in to your account first.");if(!navigator.onLine)return toast("Connect to the internet first.");if(admTry)return toast("Still working… please wait.");
+  admTry=true;toast(resend?"Sending a new code…":"One moment…");let r;try{r=await accReq("POST","/acct/admin",{step:"start"},a.token)}catch(e){admTry=false;
+    if(e.status===404)return toast("Developer mode isn't available on this account.");if(e.status===401)return toast("Your sign-in has expired. Sign out and sign in again.");return toast(e.message||"Couldn't reach the server. Try again.")}
   admTry=false;
   openModal(`<h3>Admin sign-in</h3><p class="small mute" style="margin:0">We emailed a 6-digit code to <b>${esc(a.user)}</b>. Check Junk/Spam if you can't see it.</p>
    <label class="field">Code from your email<input id="adCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-   <label class="field">Admin password<input id="adPw" type="password" autocomplete="current-password"></label>${mbtns("Sign in")}`);
+   <label class="field">Admin password<input id="adPw" type="password" autocomplete="current-password"></label><button class="btn ghost sm" id="adResend" type="button">Didn't get the code? Send again</button>${mbtns("Sign in")}`);
+  $("adResend").onclick=()=>{closeModal();adminGate(true)};
   const go2=async()=>{const code=$("adCode").value.trim(),key=$("adPw").value;if(!code||!key)return $("mMsg").textContent="Enter the code and your admin password.";$("mMsg").textContent="Checking…";
     try{await accReq("POST","/acct/admin",{step:"verify",code,key},a.token)}catch(e){return $("mMsg").textContent=e.message}
     KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
