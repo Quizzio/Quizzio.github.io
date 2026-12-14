@@ -771,6 +771,8 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 .bnx{position:relative;overflow:hidden}.bnx .autobar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#1a1a1a55;transform-origin:left;animation:autob 3s linear forwards}
 @keyframes autob{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .opp-platinum{background:linear-gradient(160deg,#94a3b8,#334155 60%,#0f172a)}.opp-master{background:linear-gradient(160deg,#a855f7,#581c87 60%,#1e0b3a)}.opp-legend{background:linear-gradient(160deg,#f59e0b,#b91c1c 55%,#1c0a0a);box-shadow:0 0 22px #f59e0b55}
+.pvbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface2);color:var(--text)}.pvrow{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface)}.pvrow.warn{border:2px solid #e0a100}
+.pvbox,.pvbox *{color:var(--text)!important}.pvrow.warn,.pvrow.warn *{color:#8a5a00!important}
 </style>
 </head>
 <body>
@@ -1838,8 +1840,11 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
   <div class="row"><label class="btn" for="ipFile" style="cursor:pointer">Choose file</label><input type="file" id="ipFile" accept=".json,.pdf,.docx,.txt,application/json,application/pdf,text/plain" class="hide"></div><p class="small mute" style="margin:6px 0 0">You can also choose a PDF, Word or text file of questions and answers.</p>
   <label class="field">…or paste the pack's text<textarea id="ipTxt" class="mono" rows="6"></textarea></label>${mbtns("Import")}`);
   const run=async txt=>{const lo=looseJSON(txt);if(lo&&!lo.programs&&!Array.isArray(lo)&&lo.format!=="quizpack-locked-1"&&isQList(lo)){closeModal();return qListDialog(lo,cb)}if(Array.isArray(lo)&&isQList(lo)&&!lo[0]?.courses){closeModal();return qListDialog(lo,cb)}
+    const body=lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt,pv=await packPreview(body);
+    if(pv&&!run.ok){run.ok=1;$("mMsg").innerHTML=`<div class="pvbox"><b>This file will update:</b>${pv.map(x=>`<div class="pvrow ${x.mismatch||x.noUni?"warn":""}"><b>${esc(x.uni?x.uni+" › ":"")}${esc(x.name)}</b>${x.isNew?" <i>(new programme)</i>":""}<br><span class="small">${plural(x.courses,"course")} · ${x.qs.toLocaleString()} questions · ${x.changed} new or changed</span>${x.mismatch?`<br><span class="small">⚠️ This file says a different university from the programme already in the app.</span>`:x.noUni?`<br><span class="small">⚠️ No university is named in this file.</span>`:""}</div>`).join("")}<p class="small" style="margin:6px 0 0">Tap <b>Import</b> again to confirm, or close to cancel.</p></div>`;$("mYes").textContent="Import";run.txt=body;return}
+    if(run.txt&&!txt)txt=run.txt;
     const r=await importPack(lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt);if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
-  $("ipFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.(pdf|docx)$/i.test(f.name)){closeModal();return docImport(f,cb)}const tx=await readText(f);if(!looseJSON(tx)){closeModal();return docImport(f,cb)}run(tx)};$("mYes").onclick=()=>run($("ipTxt").value)}
+  $("ipFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;run.ok=0;if(/\.(pdf|docx)$/i.test(f.name)){closeModal();return docImport(f,cb)}const tx=await readText(f);if(!looseJSON(tx)){closeModal();return docImport(f,cb)}run(tx)};$("mYes").onclick=()=>run(run.ok&&run.txt?run.txt:$("ipTxt").value);$("ipTxt").oninput=()=>{run.ok=0;run.txt=null}}
 
 /* ---- program ---- */
 function courseForm(c,fn){openModal(`<h3>${c?"Edit course":"Add course"}</h3>
@@ -2227,7 +2232,7 @@ async function importPack(txt,opts={}){
   const progs=Array.isArray(o)?o:o?.programs;if(!Array.isArray(progs))return{err:"No programs found in this pack."};
   const log=[];let nq=0,bad=0;
   for(const ip of progs){if(!ip||!ip.name)continue;
-    let p=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase());
+    let p=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase()&&(x.uni||"")===(ip.uni||""));
     if(!p){p={id:ip.id||uid(),name:String(ip.name),courses:[]};DATA.programs.push(p)}else if(ip.name)p.name=String(ip.name);
     if(ip.sample)p.sample=true;else delete p.sample;
     if(ip.levels)p.levels=clamp(+ip.levels||4,1,7);if(ip.uni)p.uni=String(ip.uni).slice(0,60);if(ip.degree)p.degree=String(ip.degree).slice(0,40);
@@ -2378,6 +2383,15 @@ function qListDialog(o,cb){const conv=convertQList(o);const all=[];DATA.programs
     let n=0,bad=0;for(const q0 of conv.questions){const r=cleanQ({...q0,topic:tmap[q0.topic]||q0.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);if(i>=0)c.questions[i]=q;else c.questions.push(q);n++}
     c.version=(+c.version||0)+1;c.updated=today();persist();closeModal();
     openModal(`<h3>Questions added</h3><p style="margin:0">${esc(cName(c))}: added or updated ${plural(n,"question")}${bad?`, skipped ${bad} that could not be read`:""}. Press <b>Publish to all students</b> to send them out.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);cb?cb():render()}}
+
+/* preview what a pack will change, before importing */
+async function packPreview(txt){let o;try{o=typeof txt==="string"?JSON.parse(txt):txt}catch(e){return null}
+  if(o&&o.format==="quizpack-locked-1"){try{o=JSON.parse(await unlockText(o))}catch(e){return null}}
+  const progs=Array.isArray(o)?o:o?.programs;if(!Array.isArray(progs)||!progs.length||!progs[0]?.courses)return null;
+  return progs.filter(ip=>ip&&ip.name).map(ip=>{const ex=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase()&&(x.uni||"")===(ip.uni||""));
+    const uniId=ip.uni||ex?.uni||"",u=uniId&&typeof findU==="function"?findU(uniId):null,cs=ip.courses||[];
+    return{name:ip.name,uni:u?(u.short||u.name):uniId?uniId.toUpperCase():"",noUni:!uniId,isNew:!ex,mismatch:!!(ex&&ip.uni&&ex.uni&&ex.uni!==ip.uni),
+      courses:cs.length,qs:cs.reduce((a,c)=>a+(c.questions||[]).length,0),changed:cs.filter(c=>{const old=ex?.courses.find(x=>x.id===c.id);return !old||(c.version||0)>(old.version||0)||!old.questions.length}).length}})}
 
 /* ---- 08-online.js ---- */
 /* ================= online: leaderboard (23), content updates, AI (34) ================= */
