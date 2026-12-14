@@ -2268,7 +2268,7 @@ async function importPack(txt,opts={}){
         for(const pp of papers){const i=(c.papers=c.papers||[]).findIndex(x=>x.id===pp.id);if(i>=0)c.papers[i]=pp;else c.papers.push(pp)}log.push(`${cName(c)}: merged ${plural(qs.length,"question")}`)}
       else{p.courses.push({...fresh,topics,questions:qs,papers});log.push(`${fresh.code||fresh.title}: new course (${plural(qs.length,"question")})`)}
       nq+=qs.length}}
-  if(o.settings&&!opts.keepSettings){const s=settings();for(const k of["school","appName","color","logo","grading","online","updateUrl","summary","adminPin","adminVault","contactPhone","contactEmail","aiProxy","aiToken"])if(o.settings[k]!=null)s[k]=o.settings[k]}
+  if(o.settings&&!opts.keepSettings){const s=settings();for(const k of["school","appName","color","logo","grading","online","updateUrl","summary","adminPin","adminVault","contactEmail","waGroup","aiProxy","aiToken"])if(o.settings[k]!=null)s[k]=o.settings[k]}
   persist();return{msg:(log.length?log.join("\n"):"Nothing new: you already have these versions.")+(bad?`\nSkipped ${bad} invalid questions.`:""),changed:log.length>0,nq}}
 
 /* Built-in content: merged again whenever the app is updated with new content */
@@ -2781,9 +2781,9 @@ Reply in plain text (you may use $...$ for maths).`;
 /* ---- Report a wrong question ---- */
 function reportQ(it){const where=(S&&S.name)||"";const txt=`Quizzio question report\nQuiz: ${where}\nQuestion: ${it.q}\nAnswer given in app: ${answerText(it)}\nID: ${it._k||it.id||""}\nProblem: `;
   openModal(`<h3>Report a problem</h3><label class="field">What's wrong?<textarea id="rpT" rows="3" placeholder="e.g. The correct answer should be B because…"></textarea></label>
-   <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn ghost" id="rpC">Copy</button><button class="btn" id="rpW">Send on WhatsApp</button></div>`);
+   <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn ghost" id="rpC">Copy</button>${waGroup()?`<button class="btn" id="rpW">Send to WhatsApp group</button>`:""}</div>`);
   const full=()=>txt+$("rpT").value.trim();
-  $("rpW").onclick=()=>{const n=String(settings().contact||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(full()),"_blank");closeModal()};
+  $("rpW").onclick=()=>{const t=full();closeModal();waSend(t)};
   $("rpC").onclick=()=>{navigator.clipboard?.writeText(full()).then(()=>toast("Copied. Paste it to your course rep or the app admin."),()=>toast("Copy not allowed here."));closeModal()}}
 /* ---- Calculator ---- */
 const CALC={ans:0,deg:true};
@@ -2874,15 +2874,20 @@ function progressReport(){const pr=profile();const rows=allCourses().map(({c})=>
     return `<h4>${esc(cName(c))}${b!=null?` — best ${b}% (${grade(b).g})`:""}</h4><table><tr><th>Topic</th><th>Answered</th><th>Accuracy</th></tr>${ts.map(x=>`<tr><td>${esc(x.t.name)}</td><td>${x.n}</td><td>${x.acc}%</td></tr>`).join("")}</table>`}).join("");
   printHTML(`${appName()} progress report — ${pr?pr.name:""}`,`<p class="mute">${new Date().toLocaleDateString()} · ${U.answered} questions answered · ${U.answered?Math.round(U.right/U.answered*100):0}% correct · streak ${streakNow()} days</p>${rows||"<p>No practice yet.</p>"}`)}
 /* feedback */
+const WA_GROUP_DEFAULT="https://chat.whatsapp.com/DS04yywFqCIE6JU2cT5yZi";
+const waGroup=()=>{const g=String(settings().waGroup||WA_GROUP_DEFAULT||"").trim();return /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(g)?g:""};
+async function waSend(text){const g=waGroup();if(!g)return toast("Feedback by WhatsApp isn't set up yet.");try{await navigator.clipboard.writeText(text)}catch(e){copyText(text)}
+  openModal(`<h3>Your message is copied</h3><p style="margin:0">We'll open the <b>Quizzio feedback group</b> on WhatsApp. Tap the message box, then <b>paste</b> and send.</p><div class="row end"><button class="btn" id="waGo">Open WhatsApp group</button></div>`);
+  $("waGo").onclick=()=>{window.open(g,"_blank");closeModal()}}
 function feedbackDlg(){const s=settings();openModal(`<h3>Send feedback</h3><p class="small mute" style="margin:0">Tell us what you like, what's broken, or what to add.</p>
   <div class="field">How do you rate ${esc(appName())}?<div class="seg" id="fbR">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="false">${"★".repeat(n)}</button>`).join("")}</div></div>
   <label class="field">Type<select id="fbK"><option>Suggestion</option><option>Problem / bug</option><option>Wrong question or answer</option><option>Praise</option></select></label>
   <label class="field">Message<textarea id="fbM" rows="4"></textarea></label>
-  <div class="row end"><button class="btn ghost" data-close>Cancel</button>${s.contactEmail?`<button class="btn ghost" id="fbE">Email</button>`:""}<button class="btn" id="fbW">Send on WhatsApp</button></div>`);
+  <div class="row end"><button class="btn ghost" data-close>Cancel</button>${s.contactEmail?`<button class="btn ghost" id="fbE">Email</button>`:""}${waGroup()?`<button class="btn" id="fbW">Send to WhatsApp group</button>`:""}</div>`);
   let rate=0;$("fbR").onclick=e=>{const b=e.target.closest("button");if(!b)return;rate=+b.dataset.r;$("fbR").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===rate))};
   const txt=()=>{const pr=profile();return `${appName()} feedback\nRating: ${rate?rate+"/5":"-"}\nType: ${$("fbK").value}\nFrom: ${pr?pr.name:""}${pr&&pr.program?" ("+(findP(pr.program)?.name||"")+", L"+pr.level+")":""}\nApp version: ${APP_VERSION}\n\n${$("fbM").value.trim()}`};
   const ok=()=>{if(!$("fbM").value.trim()&&!rate){$("mMsg")?($("mMsg").textContent="Write a message or pick a rating."):toast("Write a message first.");return false}const l=KV.get("fbSent",[]);l.push({d:today(),r:rate});KV.set("fbSent",l);return true};
-  $("fbW").onclick=()=>{if(!ok())return;const n=String(s.contactPhone||"").replace(/\D/g,"");window.open("https://wa.me/"+n+"?text="+encodeURIComponent(txt()),"_blank");closeModal();toast("Thanks for your feedback!")};
+  if($("fbW"))$("fbW").onclick=()=>{if(!ok())return;const t=txt();closeModal();waSend(t)};
   if($("fbE"))$("fbE").onclick=()=>{if(!ok())return;location.href=`mailto:${s.contactEmail}?subject=${encodeURIComponent(appName()+" feedback")}&body=${encodeURIComponent(txt())}`;closeModal();toast("Thanks for your feedback!")}}
 /* ---- inject UI into existing screens ---- */
 const _vHome=VIEWS.home;VIEWS.home=st=>{_vHome(st);if((st.q||"").trim())return;const ex=nextExams(),g=goalN(),d=doneN();
@@ -2897,13 +2902,13 @@ const _vCourse=VIEWS.course;VIEWS.course=st=>{_vCourse(st);const[p,c]=courseById
    <button class="act" data-xf="photo" data-c="${esc(c.id)}"><span class="ico">${ic("file")}</span><span>Photo a question<small>Online: AI solves it</small></span></button>`)};
 const _vProg=VIEWS.progress;VIEWS.progress=st=>{_vProg(st);$("app").insertAdjacentHTML("beforeend",`<button class="btn ghost wide mt" data-xf="report">Print or save my progress report (PDF)</button>`)};
 const _vSet=VIEWS.settings;VIEWS.settings=st=>{_vSet(st);const l=$("app").querySelector(".list");const html=`<div class="list" style="margin:0 0 14px"><button class="item" data-xf="upd"><span class="main"><b>Update app</b><span class="meta">You have version ${verLabel()}. Tap to get the newest questions and features.</span></span></button><button class="item" data-xf="news"><span class="main"><b>What&#39;s new</b><span class="meta">See the latest features added to the app</span></span></button><button class="item" data-xf="fb"><span class="main"><b>Send feedback</b><span class="meta">Rate the app, report a problem or suggest a feature</span></span></button></div>`;if(l)l.insertAdjacentHTML("beforebegin",html);else $("app").insertAdjacentHTML("afterbegin",html)};
-const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages are sent here. Use the full international number, e.g. 233241234567.</p>
-   <label class="field">WhatsApp number<input id="bPhone" inputmode="tel" value="${esc(s.contactPhone||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
+const _vBrand=VIEWS.aBrand;VIEWS.aBrand=st=>{_vBrand(st);const s=settings();const sv=$("bSave");if(!sv)return;sv.insertAdjacentHTML("beforebegin",`<h3 class="mt2">Feedback and reports</h3><p class="small mute">Student feedback and "Report a problem" messages go to your WhatsApp group, so your phone number is never shown. In WhatsApp, open the group › Invite via link › Copy link, and paste it here.</p>
+   <label class="field">WhatsApp group link<input id="bPhone" inputmode="url" placeholder="https://chat.whatsapp.com/…" value="${esc(s.waGroup||"")}"></label><label class="field">Email (optional)<input id="bMail" type="email" value="${esc(s.contactEmail||"")}"></label>
    <h3 class="mt2">Student AI server</h3><p class="small mute">Paste your Cloudflare Worker link so every student can make AI questions. Your AI keys stay on Cloudflare, not in the app.</p>
    <label class="field">Server link<input id="bProxy" inputmode="url" placeholder="https://quizzio-ai.yourname.workers.dev" value="${esc(s.aiProxy||"")}"></label><label class="field">App token (optional)<input id="bTok" value="${esc(s.aiToken||"")}"></label><button class="btn" id="bTest" type="button">Test server</button>
    <h3 class="mt2">App users</h3><p class="small mute">See how many people use Quizzio. Needs the stats password you set on Cloudflare (STATS_KEY). It stays on this device only.</p>
    <label class="field">Stats password<input id="stKey" type="password" autocomplete="off" value="${esc(KV.get("statsKey",""))}"></label><button class="btn" id="stGo" type="button">Show users</button><div id="stOut"></div>`);
-  const save=()=>{s.contactPhone=$("bPhone").value.trim();s.contactEmail=$("bMail").value.trim();s.aiProxy=$("bProxy").value.trim();s.aiToken=$("bTok").value.trim();persist()};["bPhone","bMail","bProxy","bTok"].forEach(i=>$(i).onchange=save);
+  const save=()=>{const g=$("bPhone").value.trim();if(g&&!/^https:\/\/chat\.whatsapp\.com\//.test(g)){toast("Paste a WhatsApp group link that starts with https://chat.whatsapp.com/");return}s.waGroup=g;delete s.contactPhone;s.contactEmail=$("bMail").value.trim();s.aiProxy=$("bProxy").value.trim();s.aiToken=$("bTok").value.trim();persist()};["bPhone","bMail","bProxy","bTok"].forEach(i=>$(i).onchange=save);
   $("stGo").onclick=statsShow;
   $("bTest").onclick=async()=>{save();if(!s.aiProxy)return toast("Paste the server link first");toast("Testing…");try{const t=await proxyAI([{role:"user",content:"Reply with the word OK"}],false);toast(t?"Server works ✓":"No reply")}catch(e){toast("Server error: "+e.message)}}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-xf]");if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.xf,c=b.dataset.c?courseById(b.dataset.c)[1]:null;if(k==="upd")return appUpdate();if(k==="news")return newsDlg(NEWS,"What's new in Quizzio");
@@ -3002,6 +3007,7 @@ async function statsShow(){const s=settings();if(!s.aiProxy)return toast("Add th
 
 /* Friendly version number: 2.<GitHub build number>, e.g. 2.57 */
 function verLabel(v){try{v=v||APP_VER}catch(e){v=""}const m=/^r(\d+)/.exec(v||"");return m?String(APP_VERSION).split(".")[0]+"."+m[1]:String(APP_VERSION)}
+setTimeout(()=>{try{const s=settings();if(s&&s.contactPhone){delete s.contactPhone;persist()}}catch(e){}},4000);
 
 /* ---- 12-games.js ---- */
 /* ================= Learning games (offline, built from each course's questions) ================= */
