@@ -768,6 +768,9 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 .tabbar{grid-template-columns:repeat(5,1fr)!important}.tabbar button{min-width:0}
 .tourpop{text-align:center;display:grid;gap:10px}.tourpop h3{margin:4px 0 0}.tourpop p{margin:0;color:var(--mute)}
 .tp-icon{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#ffd54a;color:#17181c}.tp-icon svg{width:30px;height:30px}
+.bnx{position:relative;overflow:hidden}.bnx .autobar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#1a1a1a55;transform-origin:left;animation:autob 3s linear forwards}
+@keyframes autob{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.opp-platinum{background:linear-gradient(160deg,#94a3b8,#334155 60%,#0f172a)}.opp-master{background:linear-gradient(160deg,#a855f7,#581c87 60%,#1e0b3a)}.opp-legend{background:linear-gradient(160deg,#f59e0b,#b91c1c 55%,#1c0a0a);box-shadow:0 0 22px #f59e0b55}
 </style>
 </head>
 <body>
@@ -4040,13 +4043,16 @@ const _vHomeT=VIEWS.home;VIEWS.home=st=>{_vHomeT(st);setTimeout(tourOffer,900)};
 const BLV={easy:{n:"Bronze",bot:"Kojo Bot",face:"🙂",tag:"Free entry",acc:.55,buzz:[26,40],fee:0,win:30,xpNeed:0},
   medium:{n:"Silver",bot:"Ama Bot",face:"😎",tag:"Sharp and steady",acc:.72,buzz:[20,34],fee:40,win:100,xpNeed:100},
   hard:{n:"Gold",bot:"Professor Bot",face:"🧠",tag:"Knows the syllabus",acc:.88,buzz:[15,28],fee:120,win:300,xpNeed:300},
-  diamond:{n:"Diamond",bot:"Grandmaster Bot",face:"👑",tag:"The final boss",acc:.93,buzz:[12,22],fee:250,win:700,xpNeed:700}};
+  diamond:{n:"Diamond",bot:"Grandmaster Bot",face:"👑",tag:"Elite thinker",acc:.91,buzz:[12,24],fee:250,win:700,xpNeed:700},
+  platinum:{n:"Platinum",bot:"Doctor Bot",face:"🎓",tag:"PhD level",acc:.93,buzz:[11,21],fee:500,win:1400,xpNeed:1100},
+  master:{n:"Master",bot:"Dean Bot",face:"🦉",tag:"Rarely misses",acc:.95,buzz:[10,19],fee:900,win:2600,xpNeed:1500},
+  legend:{n:"Legend",bot:"Chancellor Bot",face:"🐉",tag:"The final boss",acc:.97,buzz:[9,17],fee:1500,win:5000,xpNeed:3000}};
 const LIFE_COST=25;
 function coins(){const a=bStats();if(a.coins==null){a.coins=100;KV.set("arena",a)}return a.coins}
 function addCoins(n){const a=bStats();a.coins=(a.coins??100)+n;KV.set("arena",a);return a.coins}
 function dailyCoins(){const a=bStats();if(a.cday!==today()){a.cday=today();a.coins=(a.coins??100)+20;KV.set("arena",a);setTimeout(()=>toast("Daily bonus: +20 🪙"),600)}}
 const coinChip=()=>`<span class="coinchip">🪙 ${coins()}</span>`;
-const RANKS=[[0,"Rookie","🌱"],[100,"Scholar","📘"],[300,"Contender","⚔️"],[700,"Champion","🏅"],[1500,"Quiz Master","👑"],[3000,"Legend","🌟"]];
+const RANKS=[[0,"Rookie","🌱"],[100,"Scholar","📘"],[300,"Contender","⚔️"],[700,"Champion","🏅"],[1100,"Elite","💠"],[1500,"Quiz Master","👑"],[3000,"Legend","🌟"]];
 const bStats=()=>KV.get("arena",{xp:0,w:0,l:0,d:0,ws:0,best:0,hist:[],fr:[]});
 const rankOf=xp=>{let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++)if(xp>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}return{name:r[1],icon:r[2],at:r[0],next:nx}};
 let BT=null;const rnd2=(a,b)=>a+Math.random()*(b-a);
@@ -4067,6 +4073,8 @@ VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankO
     <small>${a.xp} XP${rk.next?` · ${rk.next[0]-a.xp} XP to ${rk.next[1]}`:" · Top rank!"}</small></div></div>
    <div class="astats"><div><b>${a.w}</b><small>Wins</small></div><div><b>${a.l}</b><small>Losses</small></div><div><b>${a.ws}</b><small>Win streak</small></div><div><b>${a.best}</b><small>Best score</small></div></div>
    ${cs.length?`<label class="afield">Battle course<select id="aC">${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?"selected":""}>${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
+   <div class="seg modeseg">${[["off","📴 Offline bots"],["on","🌐 Online AI"]].map(([k,l])=>`<button data-md="${k}" class="${KV.get("arenaMode","off")===k?"on":""}">${l}</button>`).join("")}</div>
+   <small class="mute2">${KV.get("arenaMode","off")==="on"?"Online AI really reads and answers each question. Needs internet.":"Offline bots play anywhere, no internet needed."}</small>
    <h3 class="ah">Choose your league</h3><div class="opps">${Object.entries(BLV).map(([k,v])=>{const lockR=a.xp<v.xpNeed,lockC=!lockR&&coins()<v.fee;
      return `<button class="opp opp-${k} ${lockR||lockC?"locked":""}" data-op="${k}"><span class="lg">${v.n} league</span><span class="oface">${lockR?"🔒":v.face}</span><b>${v.bot}</b>
       <small>${lockR?`Reach ${rankOf(v.xpNeed).name} to unlock`:v.fee?`Entry ${v.fee} 🪙 · Win ${v.win} 🪙`:`Free · Win ${v.win} 🪙`}</small><span class="ofight">${lockR?"LOCKED":lockC?"NEED COINS":"FIGHT"}</span></button>`}).join("")}</div>`
@@ -4082,6 +4090,7 @@ VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankO
       if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 to enter. Win Bronze battles or practise to earn coins.`);
       const[,c]=courseById($("aC").value);KV.set("arenaC",c.id);
       if(v.fee)confirmBox(`Enter the ${v.n} league for ${v.fee} 🪙? Beat ${v.bot} to win ${v.win} 🪙.`,"Enter",()=>{addCoins(-v.fee);battleStart(c,b.dataset.op)});else battleStart(c,b.dataset.op)}
+    else if(b.dataset.md){if(b.dataset.md==="on"&&!navigator.onLine)return toast("Connect to the internet for Online AI battles.");KV.set("arenaMode",b.dataset.md);render()}
     else if(b.id==="aFr")go("duel");else if(b.id==="aMute"){KV.set("arenaMute",!KV.get("arenaMute",false));render()}}};
 
 /* ---------- battle engine ---------- */
@@ -4096,7 +4105,7 @@ function battleStart(c,lv){if(BT)clearInterval(BT.t);const all=shuffle(c.questio
     tfs.push({t:`${R(q.q)}<div class="tfans">Answer: ${R(q.choices[ci])}</div>`,raw:true,img:q.image||"",ch:["True","False"],ans:t?0:1,ex:t?"":"The correct answer is: "+q.choices[q.answer]})}
   tfs.forEach(q=>st.push({r:3,kind:"tf",q}));
   take(all.filter(q=>q.type==="mcq"&&/\d/.test(q.q)).concat(all),1).forEach(q=>st.push({r:4,kind:"final",q:bQ(q)}));
-  BT={c,lv:BLV[lv],lvk:lv,me:0,ai:0,steps:st,k:-1,t:null,ll:{fifty:1,time:1},combo:0,bestCombo:0,aiCombo:0,right:0,asked:0,fast:null,pops:[],cd:3};
+  BT={online:KV.get("arenaMode","off")==="on"&&navigator.onLine,c,lv:BLV[lv],lvk:lv,me:0,ai:0,steps:st,k:-1,t:null,ll:{fifty:1,time:1},combo:0,bestCombo:0,aiCombo:0,right:0,asked:0,fast:null,pops:[],cd:3};
   cur()?.v==="battle"?replace("battle"):go("battle");bCount()}
 function bCount(){if(!BT)return;bRender();if(BT.cd>0){snd("tick");setTimeout(()=>{if(BT){BT.cd--;bCount()}},800)}else{snd("go");BT.cd=null;setTimeout(bNext,600)}}
 const RNAME={1:"Round 1 · Fundamentals",2:"Round 2 · Speed race",3:"Round 3 · True or false",4:"Round 4 · Final problem"};
@@ -4108,8 +4117,11 @@ function bGo(s){Object.assign(s,{my:null,ai:null,done:false,msg:"",hide:[]});con
   const b=BT.lv.buzz,rt=readT(s.q),cap=v=>Math.max(3,Math.min(lim-3,v));s.turn=s.kind==="ai"?"ai":s.kind==="mine"?"me":"both";
   BT.aiAt=s.kind==="mine"?null:cap(lim-(s.kind==="ai"?rnd2(5,12)+rt/2:s.kind==="tf"?rnd2(8,16)+rt/2:s.kind==="final"?rnd2(35,70):rnd2(b[0],b[1])+rt));
   s.msg=s.kind==="mine"?"Your question. Answer now!":s.kind==="ai"?`${BT.lv.bot}'s question.`:s.kind==="race"?"Race! Answer before the AI buzzes.":"You both answer. The AI can't see your answer.";
-  BT.asked++;bRender();BT.t=setInterval(bTick,200)}
-const bPick=q=>Math.random()<BT.lv.acc?q.ans:shuffle(q.ch.map((_,i)=>i).filter(i=>i!==q.ans))[0];
+  BT.asked++;if(BT.online)bAsk(s);bRender();BT.t=setInterval(bTick,200)}
+async function bAsk(s){const q=s.q,txt=String(q.t).replace(/<[^>]+>/g," ");
+  const p=`You are a contestant in a university quiz. Question: ${txt}\nOptions:\n${q.ch.map((c,i)=>"ABCDEF"[i]+") "+String(c).replace(/<[^>]+>/g," ")).join("\n")}\nReply with the single letter of your answer only.`;
+  try{const t=await studentAI(p,false,"auto"),m=String(t).toUpperCase().match(/\b([A-F])\b/);if(m){const i="ABCDEF".indexOf(m[1]);if(i<q.ch.length)s.aiReal=i}}catch(e){}}
+const bPick=q=>{const s=BT.steps[BT.k];if(BT.online&&s&&s.q===q&&s.aiReal!=null)return s.aiReal;return Math.random()<BT.lv.acc?q.ans:shuffle(q.ch.map((_,i)=>i).filter(i=>i!==q.ans))[0]};
 function bTick(){if(!BT||cur()?.v!=="battle"){if(BT)clearInterval(BT.t);return}const s=BT.steps[BT.k];if(!s||s.done)return;
   const was=Math.ceil(BT.left);BT.left-=.2;if(Math.ceil(BT.left)!==was&&BT.left<=5&&BT.left>0)snd("tick");
   if(BT.aiAt!=null&&BT.left<=BT.aiAt&&s.ai==null&&(s.turn==="ai"||s.turn==="both"))bAI(s);
@@ -4134,13 +4146,13 @@ function bReveal(s){const p=s.kind==="final"?5:2,neg=s.kind==="final"?0:1,m=s.my
   if(!none){if(m){myOk();pts("me",p)}else{snd("no");if(neg)pts("me",-neg);else BT.combo=0}}else BT.combo=0;
   if(a)pts("ai",p);else if(neg)pts("ai",-neg);
   bDone(s,`You: ${none?"no answer":m?"right":"wrong"} · ${BT.lv.bot}: ${a?"right":"wrong"}`)}
-function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender()}
+function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender();const k=BT.k,wait=s.q.ex?3500:2500;BT.auto=Date.now()+wait;setTimeout(()=>{if(BT&&!BT.over&&BT.k===k&&cur()?.v==="battle")bNext()},wait)}
 function bLife(k){const s=BT.steps[BT.k];if(!s||s.done||s.turn==="ai")return;
   if(!BT.ll[k]){if(coins()<LIFE_COST)return toast(`You need ${LIFE_COST} 🪙 to buy this lifeline.`);addCoins(-LIFE_COST);toast(`Bought for ${LIFE_COST} 🪙`)}else BT.ll[k]=0;
   if(k==="fifty"){const wr=shuffle(s.q.ch.map((_,i)=>i).filter(i=>i!==s.q.ans));s.hide=wr.slice(0,Math.max(0,s.q.ch.length-2));if(!s.hide.length)s.hide=[];toast("50:50 used")}
   else{BT.left+=15;BT.lim+=15;if(BT.aiAt!=null)BT.aiAt+=0;toast("+15 seconds")}snd("combo");bRender()}
 function bEnd(){clearInterval(BT.t);BT.over=true;const r=BT.me>BT.ai?"w":BT.me===BT.ai?"d":"l",a=bStats();
-  const xp=(r==="w"?40:r==="d"?20:8)+Math.max(0,BT.me)+({easy:0,medium:10,hard:25,diamond:50}[BT.lvk]||0)*(r==="w"?1:0);
+  const xp=(r==="w"?40:r==="d"?20:8)+Math.max(0,BT.me)+({easy:0,medium:10,hard:25,diamond:50,platinum:80,master:120,legend:200}[BT.lvk]||0)*(r==="w"?1:0);
   const before=rankOf(a.xp).name;a.xp+=xp;a[r]++;a.ws=r==="w"?a.ws+1:0;a.best=Math.max(a.best,BT.me);
   a.hist.unshift({r,c:BT.c.code||BT.c.title,o:BT.lv.bot,me:BT.me,ai:BT.ai});a.hist=a.hist.slice(0,20);KV.set("arena",a);
   BT.coins=r==="w"?BT.lv.win:r==="d"?Math.round(BT.lv.fee+(BT.lv.win-BT.lv.fee)/4):BT.lv.fee?0:5;a.coins=(a.coins??100)+BT.coins;KV.set("arena",a);
@@ -4171,8 +4183,8 @@ function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pop
        return `<button class="ch ${cls} ${hid?"gone":""}" data-bc="${i}" ${s.done||s.turn==="ai"||s.my!=null||hid?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${R(c)}</span>${showAI&&s.ai===i?`<span class="aitag">${BT.lv.face} AI</span>`:""}</button>`}).join("")}</div>
      <div class="bmsg">${s.turn==="ai"&&!s.done&&s.ai==null?`<span class="think">${BT.lv.face} thinking<span class="dots19"></span></span> `:""}${esc(s.msg)}</div>
      ${!s.done&&s.turn!=="ai"?`<div class="lifes"><button class="life ${BT.ll.fifty?"":"buy"}" data-ll="fifty" ${q.ch.length>2&&!s.hide.length?"":"disabled"}>50:50${BT.ll.fifty?"":` · ${LIFE_COST}🪙`}</button><button class="life ${BT.ll.time?"":"buy"}" data-ll="time">+15s${BT.ll.time?"":` · ${LIFE_COST}🪙`}</button></div>`:""}
-     ${s.done?`${q.ex?`<div class="explain"><div>${R(q.ex)}</div></div>`:""}<button class="btn gold wide mt" id="bNx">${BT.k===BT.steps.length-1?"See the result":"Next question"}</button>`:""}`}
-  $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
+     ${s.done?`${q.ex?`<div class="explain"><div>${R(q.ex)}</div></div>`:""}<button class="btn gold wide mt bnx" id="bNx">${BT.k===BT.steps.length-1?"See the result":"Next"} <span class="autobar"></span></button>`:""}`}
+  $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league${BT.online?" · 🌐 Online AI":""} ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.bc!=null)bMe(+b.dataset.bc);else if(b.dataset.ll)bLife(b.dataset.ll);else if(b.id==="bNx")bNext();
     else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the Battle Arena: https://quizzio.github.io`);
