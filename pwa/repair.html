@@ -12,7 +12,8 @@ document.getElementById("go").onclick=function(){var m=document.getElementById("
     r.onsuccess=function(){var db=r.result;try{var tx=db.transaction("kv","readwrite"),st=tx.objectStore("kv");
       ["data","cH","seedHash","contentCh","lastCheckT","adminFull"].forEach(function(k){st.delete(k)});
       tx.oncomplete=function(){db.close();try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k==="quizzio:data")localStorage.removeItem(k)}}catch(e){}
-        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(x){x.update()})});
+        try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}
+        try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(x){x.unregister()})})}catch(e){}
         m.textContent="✅ Repaired. Tap Open Quizzio. The first open may take a minute while your courses download."};
       tx.onerror=function(){m.textContent="Repair failed. Try again."}}catch(e){m.textContent="Repair failed: "+e.message}}}
   catch(e){m.textContent="Repair failed: "+e.message}};
