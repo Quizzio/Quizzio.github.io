@@ -39,7 +39,17 @@ for (const dest of ["android/app/src/main/assets/music", "site/music"]) { if (!f
 // web / iPhone version
 fs.mkdirSync(p("site/icons"), { recursive: true });
 const pwaHead = '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">';
-fs.writeFileSync(p("site/index.html"), html.replace("<!--PWA-->", pwaHead));
+// web / iPhone: keep the page small so it opens fast. Big parts load only when needed.
+let slim = html.replace("<!--PWA-->", pwaHead);
+const cut = (id, file, stub) => { const re = new RegExp('(<script[^>]*id="' + id + '"[^>]*>)([\\s\\S]*?)(</script>)'); const m = slim.match(re); if (!m || m[2].trim().length < 1000) return; fs.writeFileSync(p("site", file), m[2].replace(/<\\\/script/g, "</script")); slim = slim.replace(re, (x, a, b, c) => a + stub + c); console.log("  moved " + id + " to site/" + file + " (" + (m[2].length / 1e6).toFixed(1) + " MB)"); };
+fs.mkdirSync(p("site"), { recursive: true });
+cut("tourframes", "tourframes.json", '{"ext":"tourframes.json"}');
+cut("lib-pdf", "lib-pdf.js", "EXT:lib-pdf.js");
+cut("lib-pdfw", "lib-pdfw.js", "EXT:lib-pdfw.js");
+let contentCh = null;
+if (content) { const h = contentCh = (await import("crypto")).createHash("md5").update(content).digest("hex").slice(0, 16); slim = slim.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + JSON.stringify({ ext: "content.json", h }) + b); console.log("  questions load from site/content.json"); }
+fs.writeFileSync(p("site/index.html"), slim);
+console.log("  site/index.html is now " + (slim.length / 1e6).toFixed(1) + " MB");
 for (const f of ["manifest.webmanifest", "sw.js", "privacy.html"]) fs.copyFileSync(p("pwa", f), p("site", f));
 for (const f of fs.readdirSync(p("pwa/icons"))) fs.copyFileSync(p("pwa/icons", f), p("site/icons", f));
 // cache-busting: a new service-worker version every bake, so phones fetch the new app
@@ -48,5 +58,5 @@ fs.writeFileSync(p("site/sw.js"), sw);
 if (content) fs.writeFileSync(p("site/content.json"), content);
 if (fs.existsSync(p("www/tour.mp4"))) fs.copyFileSync(p("www/tour.mp4"), p("site/tour.mp4"));   // the "automatic question updates" link
 fs.writeFileSync(p("site/.nojekyll"), "");
-fs.writeFileSync(p("site/version.json"), JSON.stringify({ v: VER, notes, required: (() => { try { return !!JSON.parse(fs.readFileSync(p("whatsnew.json"), "utf8")).required; } catch (e) { return false; } })(), date: new Date().toISOString() }));
+fs.writeFileSync(p("site/version.json"), JSON.stringify({ v: VER, ch: contentCh, notes, required: (() => { try { return !!JSON.parse(fs.readFileSync(p("whatsnew.json"), "utf8")).required; } catch (e) { return false; } })(), date: new Date().toISOString() }));
 console.log("Ready: android/ (Android app) and site/ (web + iPhone app).");
