@@ -1,5 +1,6 @@
 {
  "notes": [
+  "Quizzio now repairs itself if it ever fails to open",
   "Battles: true-or-false is now turn by turn, turns are faster, and questions do not repeat between battles",
   "Bold, easy-to-see countdown timers everywhere",
   "The app now tells you which courses got new questions, and only downloads what changed",
