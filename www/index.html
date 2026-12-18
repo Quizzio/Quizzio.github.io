@@ -909,10 +909,15 @@ const safeName=s=>String(s).replace(/[^\w.-]+/g,"-").replace(/-+/g,"-").toLowerC
 /* ---- key/value store: IndexedDB with memory cache, localStorage fallback ---- */
 const KV={cache:{},db:null,
   async init(){
+    /* crash guard: if the last two starts never finished, skip the saved courses (they re-download) */
+    let boots=0;try{boots=+localStorage.getItem("quizzio:boots")||0;localStorage.setItem("quizzio:boots",String(boots+1))}catch(e){}
+    this.safe=boots>=2;
     try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("quizzio",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+      if(this.safe)await new Promise(res=>{try{const tx=this.db.transaction("kv","readwrite"),st=tx.objectStore("kv");["data","cH","seedHash","contentCh","adminFull"].forEach(k=>st.delete(k));tx.oncomplete=res;tx.onerror=res}catch(e){res()}});
       await new Promise((res,rej)=>{const tx=this.db.transaction("kv"),st=tx.objectStore("kv"),rq=st.openCursor();
         rq.onsuccess=()=>{const c=rq.result;if(c){this.cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>rej(rq.error)})}
     catch(e){this.db=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("quizzio:"))try{this.cache[k.slice(8)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}},
+  booted(){try{localStorage.setItem("quizzio:boots","0")}catch(e){}},
   get(k,d){return k in this.cache?this.cache[k]:d},
   set(k,v){this.cache[k]=v;
     if(this.db){try{const tx=this.db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.onerror=()=>toast("Could not save: storage may be full.")}catch(e){toast("Could not save.")}}
@@ -2662,7 +2667,7 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
 function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||"null");if(old&&Array.isArray(old.programs)&&!KV.get("data")){return old}}catch(e){}return null}
 
 (async function boot(){
-  await KV.init();
+  await KV.init();setTimeout(()=>{KV.booted();if(KV.safe)setTimeout(()=>toast("Quizzio fixed a storage problem. Your courses are downloading again."),500)},5000);
   DATA=KV.get("data",null);
   const v1=migrateV1();
   if(!DATA){DATA={format:"quizpack-2",programs:[]};if(v1){DATA.programs=v1.programs;for(const{c}of allCourses()){c.papers=c.papers||[];touch(c)}}}
