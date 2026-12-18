@@ -2,7 +2,8 @@
 <html lang="en">
 <head><script>(function(){var L=window.localStorage,prev=null,b=0;try{prev=L.getItem("quizzio:step");b=+L.getItem("quizzio:boots")||0}catch(e){}
 window.__step=function(n){try{L.setItem("quizzio:step",n+" @"+new Date().toLocaleTimeString())}catch(e){}};
-function show(t){try{var d=document.getElementById("qzDiag");if(!d){d=document.createElement("div");d.id="qzDiag";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b91c1c;color:#fff;font:13px/1.4 system-ui;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word";(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?"\n":"")+t}catch(e){}}
+var dev=/[?&]debug/.test(location.search);try{if(dev)L.setItem("quizzio:dev","1");dev=dev||L.getItem("quizzio:dev")==="1"}catch(e){}
+function show(t){try{L.setItem("quizzio:lastErr",t)}catch(e){}if(!dev)return;try{var d=document.getElementById("qzDiag");if(!d){d=document.createElement("div");d.id="qzDiag";d.onclick=function(){d.remove()};setTimeout(function(){if(d.parentNode)d.remove()},15000);d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b91c1c;color:#fff;font:13px/1.4 system-ui;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word";(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?"\n":"")+t+" (tap to close)"}catch(e){}}
 if(prev&&prev.indexOf("ok")!==0&&b>=1)document.addEventListener("DOMContentLoaded",function(){show("Quizzio check: last start stopped at \""+prev+"\". Please screenshot this for the developer.")});
 window.addEventListener("error",function(e){show("Error: "+(e.message||e)+" ("+(e.filename||"").split("/").pop()+":"+(e.lineno||"")+")")});
 window.addEventListener("unhandledrejection",function(e){show("Error: "+((e.reason&&(e.reason.message||e.reason))||"promise"))});
@@ -3838,7 +3839,7 @@ adminGate=async function(resend){if(ADMIN)return go("admin");const a=acc();if(!a
   $("adResend").onclick=()=>{closeModal();adminGate(true)};
   const go2=async()=>{const code=$("adCode").value.trim(),key=$("adPw").value;if(!code||!key)return $("mMsg").textContent="Enter the code and your admin password.";$("mMsg").textContent="Checking…";
     try{await accReq("POST","/acct/admin",{step:"verify",code,key},a.token)}catch(e){return $("mMsg").textContent=e.message}
-    KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
+    KV.set("statsKey",key);ADMIN_PASS=key;try{await vaultOpen()}catch(e){}ADMIN=true;try{localStorage.setItem("quizzio:dev","1")}catch(e){};closeModal();try{adminTouch()}catch(e){}go("admin");toast("Signed in as admin.")};
   $("mYes").onclick=go2;$("adPw").onkeydown=e=>{if(e.key==="Enter")go2()}};
 
 /* ===== professional dialogs: confirm sheet, account page, sign-out and delete account ===== */
