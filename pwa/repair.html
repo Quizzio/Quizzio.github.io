@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quizzio repair</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0b1030;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;text-align:center}
+.box{max-width:360px}h1{font-size:1.5rem}p{color:#c9cdf0;line-height:1.5}button,a{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:1rem;text-decoration:none;cursor:pointer}
+button{background:#ffd54a;color:#1a1a1a}a{background:#ffffff18;color:#fff}#msg{margin-top:16px;font-weight:700}</style></head>
+<body><div class="box"><h1>🔧 Repair Quizzio</h1>
+<p>Use this if Quizzio keeps crashing or will not open. It removes the course questions saved on this phone. <b>Your progress, streak, coins and account are kept.</b> Your courses download again the next time you open Quizzio online.</p>
+<button id="go">Repair now</button><div id="msg"></div><a href="./">Open Quizzio</a></div>
+<script>
+document.getElementById("go").onclick=function(){var m=document.getElementById("msg");m.textContent="Repairing…";
+  try{var r=indexedDB.open("quizzio",1);r.onupgradeneeded=function(){try{r.result.createObjectStore("kv")}catch(e){}};
+    r.onerror=function(){m.textContent="Could not open the app's storage. Try again."};
+    r.onsuccess=function(){var db=r.result;try{var tx=db.transaction("kv","readwrite"),st=tx.objectStore("kv");
+      ["data","cH","seedHash","contentCh","lastCheckT","adminFull"].forEach(function(k){st.delete(k)});
+      tx.oncomplete=function(){db.close();try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k==="quizzio:data")localStorage.removeItem(k)}}catch(e){}
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(x){x.update()})});
+        m.textContent="✅ Repaired. Tap Open Quizzio. The first open may take a minute while your courses download."};
+      tx.onerror=function(){m.textContent="Repair failed. Try again."}}catch(e){m.textContent="Repair failed: "+e.message}}}
+  catch(e){m.textContent="Repair failed: "+e.message}};
+</script></body></html>
