@@ -23,10 +23,10 @@ self.addEventListener("fetch", e => {
   // other pages (repair, privacy) always come straight from the internet, never the app
   if (e.request.mode === "navigate" && /\.html$/.test(u.pathname) && !/\/index\.html$/.test(u.pathname)) { e.respondWith(fetch(e.request).catch(() => caches.match("./index.html"))); return; }
   if (e.request.mode === "navigate") {
-    /* online: get the newest app (wait at most 4 s); offline or slow: open the saved copy */
+    /* open instantly from the saved copy, and fetch the newest app in the background for next time */
     const net = fetch("./index.html", { cache: "no-store" }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; });
-    const saved = () => caches.match("./index.html").then(r => r || caches.match("./"));
-    e.respondWith(Promise.race([net, new Promise(r => setTimeout(r, 8000))]).then(res => (res && res.ok) ? res : saved().then(r => r || net)).catch(() => saved()));
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(caches.match("./index.html").then(r => r || caches.match("./")).then(r => r || net).catch(() => net));
     return;
   }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
