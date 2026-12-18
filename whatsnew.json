@@ -1,16 +1,13 @@
 {
  "notes": [
+  "Battles: true-or-false is now turn by turn, turns are faster, and questions do not repeat between battles",
+  "Bold, easy-to-see countdown timers everywhere",
   "The app now tells you which courses got new questions, and only downloads what changed",
   "Feedback now goes to the Quizzio WhatsApp group",
   "Offline courses now download only when new questions arrive",
   "⚔️ New Arena tab: battle the AI in 4 rounds like the Science and Maths Quiz",
   "🌐 Online AI battles: a real AI reads and answers every question",
-  "Earn coins and climb 7 leagues: Bronze, Silver, Gold, Diamond, Platinum, Master and Legend",
-  "Challenge friends with a duel code and send it on WhatsApp",
-  "Flag a question to skip it, then come back to it before you submit",
-  "Study plan, flashcards and quiz from your own notes",
-  "Search now finds programmes too",
-  "Cleaner home screen and sign-in screen; on laptops the question map sits on the right"
+  "Earn coins and climb 7 leagues: Bronze, Silver, Gold, Diamond, Platinum, Master and Legend"
  ],
  "required": false
 }
