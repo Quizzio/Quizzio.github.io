@@ -3485,7 +3485,7 @@ function cloudManifest(hashes){
     programs:DATA.programs.map(p=>({id:p.id,name:p.name,levels:p.levels||null,uni:p.uni||null,
       courses:p.courses.map(c=>({id:c.id,f:cloudId(c.id),code:c.code||"",title:c.title||"",level:c.level||null,semester:c.semester||null,n:c.remote&&!c.questions.length?(c.qn||0):(c.questions||[]).filter(q=>!q.ai).length,v:c.version||1}))})),
     courses:hashes}}
-async function cloudPut(path,txt,key){const r=await http("PUT",cloudBase()+path,{"Content-Type":"application/json","X-Stats-Key":key},txt,60000);
+async function cloudPut(path,txt,key){const r=await http("PUT",cloudBase()+path,{"Content-Type":"application/json","X-Stats-Key":key},txt,180000);
   let j={};try{j=JSON.parse(r.text||"{}")}catch(e){}if(r.status!==200)throw new Error(j.error||"Server said "+r.status);return j}
 async function cloudPublish(msgEl,force){
   if(!cloudReady()){msgEl.textContent="Add the server link in Admin › Branding first.";return false}
@@ -3497,14 +3497,16 @@ async function cloudPublish(msgEl,force){
   for(const{p,c}of allCourses()){const f=cloudId(c.id);
     /* a course that is only a name on this phone (questions never downloaded) is never uploaded: it would wipe the cloud copy */
     if(c.remote&&!c.questions.length&&!c.dirty){const k=old[f]||srv[f];if(k)hashes[f]=k;skipped++;continue}
-    const plain=coursePlain(p,c),h=fnv(plain);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain])}
-  let done=0,fail=null;msgEl.textContent=todo.length?`Uploading ${todo.length} changed course${todo.length>1?"s":""}…`:"Checking…";
-  const worker=async()=>{while(todo.length&&!fail){const[f,plain]=todo.shift();
-      try{await cloudPut("/pack/c/"+f,await lockText(plain),key);old[f]=hashes[f];done++;msgEl.textContent=`Uploaded ${done} course${done>1?"s":""}…`}
-      catch(e){fail=e}}};
-  await Promise.all([worker(),worker(),worker()]);
+    const plain=coursePlain(p,c),h=fnv(plain);hashes[f]={h,p:p.id,n:(c.questions||[]).length};if(old[f]?.h!==h)todo.push([f,plain,(c.code||c.title)])}
+  let done=0,fail=null;const failed=[],names=todo.map(t=>t[2]),total=todo.length;
+  msgEl.innerHTML=total?`Uploading ${total} changed course${total>1?"s":""}: <b>${esc(names.slice(0,8).join(", "))}${total>8?"…":""}</b>`:"Checking…";
+  const worker=async()=>{while(todo.length&&!fail){const[f,plain,nm]=todo.shift();let ok=false,err=null;
+      for(let tries=0;tries<3&&!ok;tries++){try{await cloudPut("/pack/c/"+f,await lockText(plain),key);ok=true}catch(e){err=/abort/i.test(e.message)?new Error("timed out: slow internet"):e;if(/password/i.test(e.message)){fail=e;break}await new Promise(r=>setTimeout(r,1500*(tries+1)))}}
+      if(ok){old[f]=hashes[f];done++;msgEl.textContent=`Uploaded ${done} of ${total}…`}else if(!fail)failed.push(nm+(err?" ("+err.message+")":""))}};
+  await Promise.all([worker(),worker()]);
   KV.set("cloudH",old);
-  if(fail){if(/password/i.test(fail.message))KV.set("statsKey","");msgEl.textContent="Upload stopped: "+fail.message;return false}
+  if(fail){KV.set("statsKey","");msgEl.textContent="Upload stopped: "+fail.message;return false}
+  if(failed.length){msgEl.innerHTML=`Uploaded ${done} of ${total}. These failed, so press Publish again to retry only them: <b>${esc(failed.join(", "))}</b>. If it keeps failing, check your internet connection.`;return false}
   try{await cloudPut("/pack/manifest",JSON.stringify(cloudManifest(hashes)),key)}catch(e){msgEl.textContent="Course list not saved: "+e.message;return false}
   msgEl.textContent=`Cloud updated: ${done} course${done===1?"":"s"} uploaded.`;return true}
 /* publishing now goes to the cloud first, GitHub second (only if set up) */
