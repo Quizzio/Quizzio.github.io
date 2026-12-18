@@ -777,6 +777,7 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 #bRevBox{text-align:left;margin-top:10px;display:grid;gap:10px}#bRevBox.hide{display:none}
 .brev{background:#ffffff12;border-radius:14px;padding:12px;border-left:5px solid #ffffff33}.brev.ok{border-left-color:#22c55e}.brev.no{border-left-color:#ef4444}.brq{margin:4px 0 8px;font-weight:600}.brev .qimg{max-width:100%;border-radius:8px;background:#fff;margin-bottom:6px}
 .bboard .bav{display:block!important;text-align:center;line-height:46px!important;font-size:1.3rem!important;padding:0!important}.bboard .bav.bot{font-size:1.6rem!important}
+.newq{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#16a34a;color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1461,7 +1462,7 @@ VIEWS.profiles=()=>{setTitle("Students on this phone");
 
 /* ---- home (with search, 36) ---- */
 function courseItem(c,extra=""){const b=courseBest(c);
-  return `<button class="item" data-c="${esc(c.id)}">${codeBadge(c)}<span class="main"><b>${esc(c.title)}</b><span class="meta">${extra||`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}`}</span></span>${ring(b)}</button>`}
+  const nw=KV.get("newQ",{})[c.id];return `<button class="item" data-c="${esc(c.id)}">${codeBadge(c)}<span class="main"><b>${esc(c.title)}${nw?` <span class="newq">+${nw.n} new</span>`:""}</b><span class="meta">${extra||`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}`}</span></span>${ring(b)}</button>`}
 VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||"").trim().toLowerCase();
   const recent=[...new Set(U.hist.flatMap(h=>h.courses||[]))].map(id=>courseById(id)).filter(x=>x[1]).slice(0,3);
   const hour=new Date().getHours(),greet=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
@@ -1648,7 +1649,7 @@ VIEWS.review=()=>{setTitle("Review");const due=dueKeys().length,doneToday=U.dail
 
 /* 1-minute feature tour video, embedded in the page */
 let tourUrl=null;
-function hasTour(){const t=document.getElementById("tourvid"),f=document.getElementById("tourframes");return !!((t&&t.textContent.trim().length>100)||(f&&f.textContent.trim().length>100))}
+function hasTour(){const t=document.getElementById("tourvid"),f=document.getElementById("tourframes");return !!((t&&t.textContent.trim().length>100)||(f&&(f.textContent.trim().length>100||f.textContent.includes("\"ext\""))))}
 function hasEmbeddedVid(){const t=document.getElementById("tourvid");return !!(t&&t.textContent.trim().length>100)}
 function tourBlob(){if(!tourUrl){const b=atob(document.getElementById("tourvid").textContent.trim());const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);tourUrl=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}return tourUrl}
 /* Sources tried in order; previews and some WebViews block video files, so the last resort is a picture-by-picture player. */
@@ -1658,7 +1659,10 @@ function setTourSrc(v){const asset=/android_asset|^https?:/.test(location.href);
     try{v.src=k==="file"?"tour.mp4":k==="blob"?tourBlob():"data:video/mp4;base64,"+document.getElementById("tourvid").textContent.trim();v.load();const p=v.play();p&&p.catch(()=>{})}catch(e){return next()}
     clearTimeout(wd);wd=setTimeout(()=>{if(!ok&&v.readyState<2)next()},2500)};
   v.addEventListener("loadeddata",()=>{ok=true;clearTimeout(wd)});v.addEventListener("error",fail);next()}
-let tourFr=null;function tourFrames(){if(!tourFr){try{tourFr=JSON.parse(document.getElementById("tourframes").textContent)}catch(e){tourFr={frames:[]}}}return tourFr}
+let tourFr=null,tourP=null;
+function tourLoad(){if(tourFr)return Promise.resolve(tourFr);let o;try{o=JSON.parse(document.getElementById("tourframes").textContent)}catch(e){o={frames:[]}}
+  if(!o.ext){tourFr=o;return Promise.resolve(o)}return tourP||(tourP=fetch(o.ext).then(r=>r.json()).then(j=>tourFr=j).catch(()=>(tourP=null,{frames:[]})))}
+function tourFrames(){if(!tourFr)tourLoad();return tourFr||{frames:[]}}
 function framePlayer(host,{loop=true,bar=false}={}){const T=tourFrames();if(!T.frames.length)return null;const D=T.dur||T.frames.map(()=>1000/(T.fps||4)),total=D.reduce((a,b)=>a+b,0);
   host.innerHTML=`<img class="tf-img" alt="Quizzio tour">${bar?'<div class="tf-bar"><i></i></div><div class="tf-tip">Tap to pause</div>':""}`;
   const im=host.querySelector("img"),bi=host.querySelector(".tf-bar i"),tip=host.querySelector(".tf-tip");let k=0,el=0,paused=false,tm=null;
@@ -1666,7 +1670,7 @@ function framePlayer(host,{loop=true,bar=false}={}){const T=tourFrames();if(!T.f
   const step=()=>{if(!document.body.contains(im))return;if(paused)return;tm=setTimeout(()=>{el+=D[k];k++;if(k>=T.frames.length){if(!loop){if(tip)tip.textContent="Tap to watch again";paused=true;k=0;el=0;return}k=0;el=0}draw();step()},D[k])};
   if(bar)host.onclick=e=>{e.stopPropagation();paused=!paused;if(tip)tip.textContent=paused?"Paused · tap to play":"Tap to pause";if(!paused){draw();step()}else clearTimeout(tm)};
   draw();step();return()=>clearTimeout(tm)}
-function playTour(){if(!hasTour())return;KV.set("tourSeen",1);
+function playTour(){if(!hasTour())return;KV.set("tourSeen",1);tourLoad();
   const ov=document.createElement("div");ov.className="tour-ov";
   ov.innerHTML=`<div class="tour-box"><video autoplay playsinline controls></video><div class="tour-row"><span>Quizzio tour</span><button class="btn gold" id="tourClose">Close</button></div></div>`;
   document.body.appendChild(ov);const v=ov.querySelector("video");v.addEventListener("tourfail",()=>{const h=document.createElement("div");h.className="tf-host";v.replaceWith(h);if(!framePlayer(h,{loop:false,bar:true}))toast("The tour could not play on this device.")});setTourSrc(v);
@@ -2272,16 +2276,21 @@ async function importPack(txt,opts={}){
   persist();return{msg:(log.length?log.join("\n"):"Nothing new: you already have these versions.")+(bad?`\nSkipped ${bad} invalid questions.`:""),changed:log.length>0,nq}}
 
 /* Built-in content: merged again whenever the app is updated with new content */
-async function mergeSeed(){const raw=$("seed").textContent.trim();if(!raw||raw.startsWith("/*"))return;const h=fnv(raw);if(KV.get("seedHash")===h)return;
-  const r=await importPack(raw,{});if(!r.err)KV.set("seedHash",h)}
+async function mergeSeed(){let raw=$("seed").textContent.trim();if(!raw||raw.startsWith("/*"))return;let h;
+  if(raw.length<500&&raw.includes('"ext"')){let st;try{st=JSON.parse(raw)}catch(e){return}h="x"+st.h;if(KV.get("seedHash")===h||KV.get("contentCh")===st.h)return;
+    try{const r0=await fetch(st.ext,{cache:"no-cache"});if(!r0.ok)return;raw=await r0.text()}catch(e){return}}
+  else{h=fnv(raw);if(KV.get("seedHash")===h)return}
+  const r=await importPack(raw,{});if(!r.err){KV.set("seedHash",h);if(h.startsWith("x"))KV.set("contentCh",h.slice(1))}}
 
 /* Content updates from a link (no app update needed) */
 const DEFAULT_UPD=["https://quizzio.github.io/content.json","https://christian-avaworgbe.github.io/content.json","https://christian-avaworgbe.github.io/ExaminerApp/content.json"];
 async function checkUpdates(manual){const own=settings().updateUrl;const urls=own?[own]:(/^https?:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)?[new URL("content.json",location.href).href]:[]).concat(DEFAULT_UPD);
   if(!manual&&Date.now()-(+KV.get("lastCheckT",0)||0)<3600e3)return;
+  let ch=null;if(!own)try{const vu=new URL("version.json",urls[0]).href+"?t="+Date.now(),vr=await http("GET",vu,{},null,15000);if(vr.status===200){ch=JSON.parse(vr.text).ch||null;
+    if(ch&&KV.get("contentCh")===ch){KV.set("lastCheckT",Date.now());if(manual)toast("You have the latest questions.");return}}}catch(e){}
   try{let r=null,err;for(const url of urls){try{r=await http("GET",url+(url.includes("?")?"&":"?")+"t="+Date.now(),{}, null,30000);if(r.status===200)break;err=new Error("HTTP "+r.status);r=null}catch(e){err=e}}
     if(!r)throw err||new Error("No update link");KV.set("lastCheckT",Date.now());
-    const res=await importPack(r.text,{keepSettings:false});KV.set("lastCheck",today());
+    const res=await importPack(r.text,{keepSettings:false});KV.set("lastCheck",today());if(ch&&!res.err)KV.set("contentCh",ch);
     if(res.err){if(manual)toast(res.err)}else if(res.changed){applyPrefs();toast("New questions downloaded.");if(["home","program","course"].includes(cur()?.v))render()}else if(manual)toast("You have the latest questions.")}
   catch(e){if(manual)toast("Couldn't check for updates. Are you online?")}}
 
@@ -2292,7 +2301,8 @@ async function docxText(buf){const z=await unzip(buf),xml=await z.file("word/doc
   return [...d.getElementsByTagNameNS(W,"p")].map(p=>{let s="";for(const n of p.getElementsByTagNameNS(W,"*")){if(n.localName==="t")s+=n.textContent;else if(n.localName==="tab")s+="\t";else if(n.localName==="br")s+="\n"}
     const isList=p.getElementsByTagNameNS(W,"numPr").length;return(isList?"- ":"")+s}).join("\n").replace(/\n{3,}/g,"\n\n").trim()}
 let pdfLib=null;
-async function loadPdf(){if(pdfLib)return pdfLib;const src=$("lib-pdf").textContent,wsrc=$("lib-pdfw").textContent;if(src.length<1000)throw new Error("PDF reader not included in this build");
+async function loadPdf(){if(pdfLib)return pdfLib;let src=$("lib-pdf").textContent,wsrc=$("lib-pdfw").textContent;
+  if(src.startsWith("EXT:")){try{[src,wsrc]=await Promise.all([src,wsrc].map(x=>fetch(x.slice(4).trim()).then(r=>{if(!r.ok)throw 0;return r.text()})))}catch(e){throw new Error("Connect to the internet once to load the PDF reader")}}if(src.length<1000)throw new Error("PDF reader not included in this build");
   const fix=s=>s.replace(/<\\\/script/g,"<\/script");const u=URL.createObjectURL(new Blob([fix(src)],{type:"text/javascript"}));
   pdfLib=await import(u);pdfLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([fix(wsrc)],{type:"text/javascript"}));return pdfLib}
 async function pdfText(buf){const lib=await loadPdf(),doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;let out=[];
@@ -3637,7 +3647,9 @@ const _accReq=accReq;
 accReq=function(method,path,body,token){if(method==="POST"&&/^\/acct\/(login|signup|code|me|admin|pk\/loginfinish)$/.test(path))body={...(body||{}),dev:appUid()};return _accReq(method,path,body,token)};
 
 /* ---- which courses may live on this phone ---- */
-function ownedIds(){const all=new Set();if(isAdminFull()){allCourses().forEach(({c})=>all.add(c.id));return all}
+const bigScreen=()=>innerWidth>=1000&&!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+function ownedIds(){const all=new Set();if(isAdminFull()&&bigScreen()){allCourses().forEach(({c})=>all.add(c.id));return all}
+  if(isAdminFull()){const pr=profile(),p=pr&&findP(pr.program);if(p)for(const c of p.courses)if(c.level===pr.level)all.add(c.id);return all}
   const me=meInfo();if(!acc()||!me||!me.offline||me.basic||!me.prog)return all;
   const p=findP(me.prog);if(p)for(const c of p.courses)if(c.level===me.level||(me.resits||[]).includes(c.id))all.add(c.id);return all}
 /* courses that are online-only are never written to the phone's storage */
@@ -3660,9 +3672,18 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
     const want=[];for(const{c}of allCourses()){const f=cloudId(c.id),h=man.courses?.[f]?.h;
       if(own.has(c.id)){const mc=man.courses?.[f];if(h&&(hs[f]!==h||(!c.questions.length&&(c.qn||mc?.n||0)>0)))want.push([c,f,h]);else if(h&&hs[f]===h&&c.questions.length)delete c.remote}
       else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
-    for(const[c,f,h]of want){try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);if(nc){delete nc.remote;hs[f]=h;got++}}catch(e){fail++}}
+    const news=[];let first=0;
+    for(const[c,f,h]of want){const before=c.questions.length,old=new Set(c.questions.map(q=>q.id)),wasNew=!hs[f]||!before;
+      try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err);const[,nc]=courseById(c.id);
+        if(nc){delete nc.remote;hs[f]=h;got++;if(wasNew)first++;else{const add=nc.questions.filter(q=>!old.has(q.id)).length;if(add>0)news.push({c:nc,n:add})}}}catch(e){fail++}}
     KV.set("cH",hs);persist();
-    if(got)toast(`Downloaded ${plural(got,"course")} for offline use.`+(fail?` ${fail} failed — try again later.`:""));
+    if(news.length){const nq=KV.get("newQ",{});for(const x of news)nq[x.c.id]={n:(nq[x.c.id]?.n||0)+x.n,d:today()};KV.set("newQ",nq);
+      openModal(`<h3>🆕 New questions added</h3><p class="small mute" style="margin:0 0 8px">These courses got new questions. They are saved on your phone for offline use.</p>
+       <div class="list">${news.map(x=>`<button class="item" data-nc="${esc(x.c.id)}">${codeBadge(x.c)}<span class="main"><b>${esc(x.c.code||"")} ${esc(x.c.title)}</b><span class="meta">+${plural(x.n,"new question")} · now ${x.c.questions.length}</span></span></button>`).join("")}</div>
+       <div class="row end"><button class="btn" data-close>OK</button></div>`);
+      $("modal").querySelectorAll("[data-nc]").forEach(b=>b.onclick=()=>{closeModal();const[p,c]=courseById(b.dataset.nc);if(c)go("course",{p:p.id,c:c.id})})}
+    else if(first)toast(`${plural(first,"course")} saved on your phone for offline use.`+(fail?` ${fail} failed. Try again later.`:""));
+    else if(fail)toast(`${fail} course update(s) failed. Try again later.`);
     if(["home","program","course","settings"].includes(cur()?.v))render();return true}
   catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
 const _checkUpd=checkUpdates;
@@ -3948,6 +3969,13 @@ accDone=function(j,isNew){_accDonePk(j,isNew);if(!canBio()||KV.get("pk",null)?.u
   setTimeout(async()=>{if(!bioNative()){try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}}
     if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);if(!bioNative())pkPrefetch("reg");
     sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
+
+/* phones: free memory used by courses an admin downloaded "for everything" (keeps unpublished edits) */
+setTimeout(()=>{try{if(bigScreen())return;const own=ownedIds(),hs=KV.get("cH",{});let n=0;
+  for(const p of DATA.programs)for(const c of p.courses){if(own.has(c.id)||c.dirty||!c.questions.length||!hs[cloudId(c.id)])continue;c.qn=c.questions.length;c.questions=[];c.remote=true;n++}
+  if(n)persist()}catch(e){}},2500);
+/* clear the "+N new" badge once the student opens the course */
+const _vCourseNQ=VIEWS.course;VIEWS.course=st=>{_vCourseNQ(st);const nq=KV.get("newQ",{});if(nq[st.c]){delete nq[st.c];KV.set("newQ",nq)}};
 
 /* ---- 19-plus.js ---- */
 /* ---- 19: readiness, planner, focus timer, notes quiz, codes, counters, AI follow-up ---- */
