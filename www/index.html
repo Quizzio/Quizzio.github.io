@@ -778,6 +778,17 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 .brev{background:#ffffff12;border-radius:14px;padding:12px;border-left:5px solid #ffffff33}.brev.ok{border-left-color:#22c55e}.brev.no{border-left-color:#ef4444}.brq{margin:4px 0 8px;font-weight:600}.brev .qimg{max-width:100%;border-radius:8px;background:#fff;margin-bottom:6px}
 .bboard .bav{display:block!important;text-align:center;line-height:46px!important;font-size:1.3rem!important;padding:0!important}.bboard .bav.bot{font-size:1.6rem!important}
 .newq{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#16a34a;color:#fff;font-size:.72rem;font-weight:800;vertical-align:middle}
+/* bold, eye-catching countdowns everywhere */
+.clock{font-size:1.05rem!important;font-weight:900!important;padding:6px 14px!important;background:#ffd54a!important;color:#1a1a1a!important;box-shadow:0 2px 10px #ffb30055;letter-spacing:.02em}
+.clock svg{width:18px!important;height:18px!important}
+.clock.elapsed{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none;font-size:.95rem!important}
+.clock.low{background:#ef4444!important;color:#fff!important;box-shadow:0 0 0 3px #ef444455;animation:clkpulse 1.2s infinite}
+.clock.crit{animation:clkpulse .5s infinite}
+@keyframes clkpulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px #ef444433}}
+.timer{height:9px!important}.timer.low i{animation:clkflash .5s infinite}@keyframes clkflash{50%{opacity:.4}}
+.btimer b{font-size:1.7rem!important;min-width:2.4em;padding:2px 10px;border-radius:12px;background:#ffd54a;color:#1a1a1a;text-align:center!important}
+.btimer b.low{background:#ef4444;color:#fff;animation:clkpulse 1s infinite}.btimer b.crit{animation:clkpulse .45s infinite}
+@media(prefers-reduced-motion:reduce){.clock.low,.clock.crit,.btimer b.low,.btimer b.crit,.timer.low i{animation:none}}
 </style>
 </head>
 <body>
@@ -1236,7 +1247,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
     `;
   const canHint=it.hint&&S.o.hints!==false&&!lock;
   const answeredN=S.items.filter(answered).length,pctDone=Math.round((S.i+1)/n*100);
-  const clock=S.o.timeMode==="total"?`<span class="clock" id="clock">${ic("clock")}<span></span></span>`:`<span class="clock" id="clock" style="background:none;color:var(--mute);padding:0">${ic("clock")}<span></span></span>`;
+  const clock=S.o.timeMode==="total"?`<span class="clock" id="clock">${ic("clock")}<span></span></span>`:`<span class="clock ${S.o.timeMode==="q"?"":"elapsed"}" id="clock">${ic("clock")}<span></span></span>`;
   const primary=practice&&!lock&&!expired?(["mcq","tf","written"].includes(it.type)?`<button class="btn grow" id="next" disabled>${it.type==="written"?"Mark yourself above":"Choose an answer"}</button>`:`<button class="btn grow" id="check">Check answer</button>`)
     :`<button class="btn grow ${S.i===n-1?"acc":""}" id="next">${S.i===n-1?"Finish":"Next"}${S.i===n-1?"":ic("right")}</button>`;
   $("app").innerHTML=`<div class="qtop"><div class="qprog" role="progressbar" aria-valuenow="${S.i+1}" aria-valuemin="1" aria-valuemax="${n}"><i style="width:${pctDone}%"></i></div>
@@ -1302,7 +1313,8 @@ function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)retur
   else if(d.k!=null){const k=+d.k;if(S.o.mode==="practice"&&k>S.i&&!it.locked&&!(S.o.timeMode==="q"&&it.left<=0))return toast("Answer this question first.");S.i=k;render()}
   else if(t.id==="submit")askSubmit()}
 function runTimer(stopQ){const it=S.items[S.i],bar=$("tBar");
-  const clock=()=>{const c=$("clock");if(!c)return;if(S.o.timeMode==="total"){const left=(S.deadline-Date.now())/1000;c.lastChild.textContent=fmt(left)+" left";c.classList.toggle("low",left<300);if(left<=0){stopTick();toast("Time is up. Your paper was submitted.");finish()}}
+  const clock=()=>{const c=$("clock");if(!c)return;if(S.o.timeMode==="total"){const left=(S.deadline-Date.now())/1000;c.lastChild.textContent=fmt(left)+" left";c.classList.toggle("low",left<300);c.classList.toggle("crit",left<60);if(left<=0){stopTick();toast("Time is up. Your paper was submitted.");finish()}}
+    else if(S.o.timeMode==="q"&&S.items[S.i]&&S.items[S.i].left!=null){const l=S.items[S.i].left;c.lastChild.textContent=Math.max(0,Math.ceil(l))+"s left";c.classList.toggle("low",l<=10);c.classList.toggle("crit",l<=5)}
     else c.lastChild.textContent=fmt((Date.now()-S.t0)/1000)};
   clock();
   if(S.o.timeMode!=="q"||stopQ){if(bar&&S.o.timeMode==="q")bar.classList.add("hide");tick=setInterval(clock,1000);return}
@@ -4173,28 +4185,32 @@ VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankO
     else if(b.id==="aFr")go("duel");else if(b.id==="aMute"){KV.set("arenaMute",!KV.get("arenaMute",false));render()}}};
 
 /* ---------- battle engine ---------- */
-function bQ(q){const img=q.image||"";if(q.type==="tf")return{t:q.q,img,ch:["True","False"],ans:q.answer?0:1,ex:q.explain||""};return{t:q.q,img,ch:q.choices,ans:q.answer,ex:q.explain||""}}
-function battleStart(c,lv){if(BT)clearInterval(BT.t);const all=shuffle(c.questions.filter(q=>(q.type==="mcq"&&q.choices&&q.choices.length<=6)||q.type==="tf"));
+function bQ(q){const img=q.image||"";if(q.type==="tf")return{id:q.id,t:q.q,img,ch:["True","False"],ans:q.answer?0:1,ex:q.explain||""};return{id:q.id,t:q.q,img,ch:q.choices,ans:q.answer,ex:q.explain||""}}
+function battleStart(c,lv){if(BT)clearInterval(BT.t);
+  const okQ=c.questions.filter(q=>(q.type==="mcq"&&q.choices&&q.choices.length<=6)||q.type==="tf"),seenAll=KV.get("bSeen",{});let seen=new Set(seenAll[c.id]||[]);
+  if(okQ.filter(q=>!seen.has(q.id)).length<18)seen=new Set();
+  const all=shuffle(okQ.filter(q=>!seen.has(q.id))).concat(shuffle(okQ.filter(q=>seen.has(q.id))));
   const mcq=all.filter(q=>q.type==="mcq"),tf=all.filter(q=>q.type==="tf");const used=new Set();
   const take=(arr,n)=>{const r=[];for(const q of arr){if(r.length>=n)break;if(!used.has(q)){used.add(q);r.push(q)}}return r};const st=[];
   take(all,6).forEach((q,i)=>st.push({r:1,kind:i%2?"ai":"mine",q:bQ(q)}));
   take(mcq.length>=5?mcq:all,5).forEach(q=>st.push({r:2,kind:"race",q:bQ(q)}));
-  const tfs=take(tf,5).map(bQ);
-  for(const q of take(mcq,5-tfs.length)){const t=Math.random()<.5,ci=t?q.answer:shuffle(q.choices.map((_,i)=>i).filter(i=>i!==q.answer))[0];
-    tfs.push({t:`${R(q.q)}<div class="tfans">Answer: ${R(q.choices[ci])}</div>`,raw:true,img:q.image||"",ch:["True","False"],ans:t?0:1,ex:t?"":"The correct answer is: "+q.choices[q.answer]})}
-  tfs.forEach(q=>st.push({r:3,kind:"tf",q}));
+  const tfs=take(tf,6).map(bQ);
+  for(const q of take(mcq,6-tfs.length)){const t=Math.random()<.5,ci=t?q.answer:shuffle(q.choices.map((_,i)=>i).filter(i=>i!==q.answer))[0];
+    tfs.push({id:q.id,t:`${R(q.q)}<div class="tfans">Answer: ${R(q.choices[ci])}</div>`,raw:true,img:q.image||"",ch:["True","False"],ans:t?0:1,ex:t?"":"The correct answer is: "+q.choices[q.answer]})}
+  tfs.concat(take(tf,1).map(bQ)).slice(0,6).forEach((q,i)=>st.push({r:3,kind:i%2?"ai":"mine",q}));
   take(all.filter(q=>q.type==="mcq"&&/\d/.test(q.q)).concat(all),1).forEach(q=>st.push({r:4,kind:"final",q:bQ(q)}));
+  for(const x of st)if(x.q.id)seen.add(x.q.id);seenAll[c.id]=[...seen];KV.set("bSeen",seenAll);
   BT={online:KV.get("arenaMode","off")==="on"&&navigator.onLine,c,lv:BLV[lv],lvk:lv,me:0,ai:0,steps:st,k:-1,t:null,ll:{fifty:1,time:1},combo:0,bestCombo:0,aiCombo:0,right:0,asked:0,fast:null,pops:[],cd:3};
   cur()?.v==="battle"?replace("battle"):go("battle");bCount()}
 function bCount(){if(!BT)return;bRender();if(BT.cd>0){snd("tick");setTimeout(()=>{if(BT){BT.cd--;bCount()}},800)}else{snd("go");BT.cd=null;setTimeout(bNext,600)}}
 const RNAME={1:"Round 1 · Fundamentals",2:"Round 2 · Speed race",3:"Round 3 · True or false",4:"Round 4 · Final problem"};
-const RHELP={1:"Take turns. Your question is worth 3 points. If the other side misses, you get a bonus chance for 1 point.",2:"You both see the question. Answer before the AI buzzes! Right +3, wrong −1 and the other side can steal.",3:"You both answer every statement. Right +2, wrong −1.",4:"One hard problem worth 5 points. 90 seconds on the clock."};
+const RHELP={1:"Take turns. Your question is worth 3 points. If the other side misses, you get a bonus chance for 1 point.",2:"You both see the question. Answer before the AI buzzes! Right +3, wrong −1 and the other side can steal.",3:"Take turns: you get your own statement and the AI gets a different one. Right +2. No bonus in this round.",4:"One hard problem worth 5 points. 90 seconds on the clock."};
 const readT=q=>Math.min(20,String(q.t).replace(/<[^>]+>/g,"").split(/\s+/).length/4)+(q.img?6:0);
 function bNext(){if(!BT)return;clearInterval(BT.t);BT.k++;const s=BT.steps[BT.k];if(!s)return bEnd();
-  const prev=BT.steps[BT.k-1];if(!prev||prev.r!==s.r){BT.intro=s.r;snd("go");bRender();setTimeout(()=>{if(BT&&BT.intro){BT.intro=0;bGo(s)}},3200);return}bGo(s)}
-function bGo(s){Object.assign(s,{my:null,ai:null,done:false,msg:"",hide:[]});const lim={mine:45,ai:45,race:45,tf:25,final:90}[s.kind];BT.lim=BT.left=lim;BT.t0=Date.now();
+  const prev=BT.steps[BT.k-1];if(!prev||prev.r!==s.r){BT.intro=s.r;snd("go");bRender();setTimeout(()=>{if(BT&&BT.intro){BT.intro=0;bGo(s)}},1700);return}bGo(s)}
+function bGo(s){Object.assign(s,{my:null,ai:null,done:false,msg:"",hide:[]});const lim=s.r===3?20:{mine:45,ai:45,race:45,tf:25,final:90}[s.kind];BT.lim=BT.left=lim;BT.t0=Date.now();
   const b=BT.lv.buzz,rt=readT(s.q),cap=v=>Math.max(3,Math.min(lim-3,v));s.turn=s.kind==="ai"?"ai":s.kind==="mine"?"me":"both";
-  BT.aiAt=s.kind==="mine"?null:cap(lim-(s.kind==="ai"?rnd2(5,12)+rt/2:s.kind==="tf"?rnd2(8,16)+rt/2:s.kind==="final"?rnd2(35,70):rnd2(b[0],b[1])+rt));
+  BT.aiAt=s.kind==="mine"?null:cap(lim-(s.kind==="ai"?rnd2(2,5)+rt/4:s.kind==="tf"?rnd2(3,7)+rt/4:s.kind==="final"?rnd2(35,70):rnd2(b[0],b[1])+rt));
   s.msg=s.kind==="mine"?"Your question. Answer now!":s.kind==="ai"?`${BT.lv.bot}'s question.`:s.kind==="race"?"Race! Answer before the AI buzzes.":"You both answer. The AI can't see your answer.";
   BT.asked++;if(BT.online)bAsk(s);bRender();BT.t=setInterval(bTick,200)}
 async function bAsk(s){const q=s.q,txt=String(q.t).replace(/<[^>]+>/g," ");
@@ -4204,28 +4220,28 @@ const bPick=q=>{const s=BT.steps[BT.k];if(BT.online&&s&&s.q===q&&s.aiReal!=null)
 function bTick(){if(!BT||cur()?.v!=="battle"){if(BT)clearInterval(BT.t);return}const s=BT.steps[BT.k];if(!s||s.done)return;
   const was=Math.ceil(BT.left);BT.left-=.2;if(Math.ceil(BT.left)!==was&&BT.left<=5&&BT.left>0)snd("tick");
   if(BT.aiAt!=null&&BT.left<=BT.aiAt&&s.ai==null&&(s.turn==="ai"||s.turn==="both"))bAI(s);
-  if(BT.left<=0&&!s.done)bTimeUp(s);const f=$("bFill");if(f){f.style.width=Math.max(0,BT.left/BT.lim*100)+"%";f.classList.toggle("low",BT.left<=10)}const c=$("bLeft");if(c)c.textContent=Math.ceil(Math.max(0,BT.left))}
+  if(BT.left<=0&&!s.done)bTimeUp(s);const f=$("bFill");if(f){f.style.width=Math.max(0,BT.left/BT.lim*100)+"%";f.classList.toggle("low",BT.left<=10)}const c=$("bLeft");if(c)c.textContent=Math.ceil(Math.max(0,BT.left));if(c){c.classList.toggle("low",BT.left<=10);c.classList.toggle("crit",BT.left<=5)}}
 function pts(who,n){if(who==="me"){BT.me+=n;if(n>0){BT.combo++;BT.right++;if(BT.combo>BT.bestCombo)BT.bestCombo=BT.combo;if(BT.combo%3===0){BT.me+=1;BT.pops.push(["me","🔥 Combo +1"]);snd("combo")}}else if(n<0)BT.combo=0}else BT.ai+=n;BT.pops.push([who,(n>0?"+":"")+n])}
 function myOk(){const t=(Date.now()-BT.t0)/1000;if(BT.fast==null||t<BT.fast)BT.fast=t;snd("ok");vib(30)}
 function bAI(s){const p=bPick(s.q),ok=p===s.q.ans;s.ai=p;
-  if(s.kind==="ai"){if(ok){pts("ai",3);snd("no");bDone(s,`${BT.lv.bot} got it right.`)}else{s.turn="me";s.bonusMe=1;BT.left=BT.lim=15;BT.aiAt=null;s.msg=`${BT.lv.bot} got it wrong! Bonus for you: 1 point.`;snd("ok");bRender()}}
+  if(s.kind==="ai"){if(ok){pts("ai",s.r===3?2:3);snd("no");bDone(s,`${BT.lv.bot} got it right.`)}else if(s.r===3){snd("ok");bDone(s,`${BT.lv.bot} got it wrong.`)}else{s.turn="me";s.bonusMe=1;BT.left=BT.lim=15;BT.aiAt=null;s.msg=`${BT.lv.bot} got it wrong! Bonus for you: 1 point.`;snd("ok");bRender()}}
   else if(s.kind==="mine"){if(ok){pts("ai",1);bDone(s,`${BT.lv.bot} took the bonus point.`)}else bDone(s,`${BT.lv.bot} missed the bonus too.`)}
   else if(s.kind==="race"){snd("buzz");vib([60,40,60]);if(ok){pts("ai",3);bDone(s,`BZZZ! ${BT.lv.bot} buzzed first and got it right.`)}
     else{pts("ai",-1);s.turn="me";BT.aiAt=null;BT.left=Math.max(BT.left,12);if(s.my!=null)bDone(s,"Neither of you got it.");else{s.msg=`BZZZ! ${BT.lv.bot} buzzed wrong (−1). Steal it for 3 points!`;bRender()}}}
   else{if(s.my!=null)bReveal(s);else{s.msg=`${BT.lv.bot} has locked in an answer. Your turn!`;bRender()}}}
 function bMe(i){const s=BT&&BT.steps[BT.k];if(!s||s.done||BT.intro||BT.cd!=null)return;if(s.turn==="ai")return toast("Wait. It's the AI's turn.");if(s.my!=null||s.hide.includes(i))return;s.my=i;const ok=i===s.q.ans;
-  if(s.kind==="mine"){if(ok){myOk();pts("me",3);bDone(s,"Correct!")}else{snd("no");vib(120);BT.combo=0;s.turn="ai";BT.aiAt=BT.left-3;s.msg=`Wrong. ${BT.lv.bot} gets a bonus chance…`;bRender()}}
+  if(s.kind==="mine"){if(ok){myOk();pts("me",s.r===3?2:3);bDone(s,"Correct!")}else if(s.r===3){snd("no");vib(120);BT.combo=0;bDone(s,"Wrong.")}else{snd("no");vib(120);BT.combo=0;s.turn="ai";BT.aiAt=BT.left-1.2;s.msg=`Wrong. ${BT.lv.bot} gets a bonus chance…`;bRender()}}
   else if(s.kind==="ai"){if(ok){myOk();pts("me",1);bDone(s,"Bonus point!")}else{snd("no");BT.combo=0;bDone(s,"You missed the bonus.")}}
   else if(s.kind==="race"){if(ok){myOk();pts("me",3);bDone(s,s.ai!=null?"You stole it!":"You beat the AI to it!")}
-    else{snd("no");vib(120);pts("me",-1);if(s.ai!=null)bDone(s,"Neither of you got it.");else{s.turn="ai";BT.aiAt=BT.left-3;s.msg=`Wrong (−1). ${BT.lv.bot} can steal it…`;bRender()}}}
+    else{snd("no");vib(120);pts("me",-1);if(s.ai!=null)bDone(s,"Neither of you got it.");else{s.turn="ai";BT.aiAt=BT.left-1.2;s.msg=`Wrong (−1). ${BT.lv.bot} can steal it…`;bRender()}}}
   else{if(s.ai!=null)bReveal(s);else{BT.aiAt=Math.min(BT.aiAt,BT.left-1.5);s.msg="Locked in. Waiting for the AI…";bRender()}}}
-function bTimeUp(s){if(s.kind==="mine"&&s.turn==="me"){s.my=-1;BT.combo=0;s.turn="ai";BT.left=BT.lim=4;BT.aiAt=2;s.msg="Time up! The AI gets a bonus chance…";bRender();return}
+function bTimeUp(s){if(s.kind==="mine"&&s.turn==="me"&&s.r===3){s.my=-1;BT.combo=0;return bDone(s,"Time up.")}if(s.kind==="mine"&&s.turn==="me"){s.my=-1;BT.combo=0;s.turn="ai";BT.left=BT.lim=4;BT.aiAt=2;s.msg="Time up! The AI gets a bonus chance…";bRender();return}
   if(s.kind==="tf"||s.kind==="final"){if(s.ai==null)s.ai=bPick(s.q);return bReveal(s)}bDone(s,"Time up.")}
 function bReveal(s){const p=s.kind==="final"?5:2,neg=s.kind==="final"?0:1,m=s.my===s.q.ans,a=s.ai===s.q.ans,none=s.my==null||s.my<0;
   if(!none){if(m){myOk();pts("me",p)}else{snd("no");if(neg)pts("me",-neg);else BT.combo=0}}else BT.combo=0;
   if(a)pts("ai",p);else if(neg)pts("ai",-neg);
   bDone(s,`You: ${none?"no answer":m?"right":"wrong"} · ${BT.lv.bot}: ${a?"right":"wrong"}`)}
-function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender();const k=BT.k,wait=900;BT.auto=Date.now()+wait;setTimeout(()=>{if(BT&&!BT.over&&BT.k===k&&cur()?.v==="battle")bNext()},wait)}
+function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender();const k=BT.k,wait=450;BT.auto=Date.now()+wait;setTimeout(()=>{if(BT&&!BT.over&&BT.k===k&&cur()?.v==="battle")bNext()},wait)}
 function bLife(k){const s=BT.steps[BT.k];if(!s||s.done||s.turn==="ai")return;
   if(!BT.ll[k]){if(coins()<LIFE_COST)return toast(`You need ${LIFE_COST} 🪙 to buy this lifeline.`);addCoins(-LIFE_COST);toast(`Bought for ${LIFE_COST} 🪙`)}else BT.ll[k]=0;
   if(k==="fifty"){const wr=shuffle(s.q.ch.map((_,i)=>i).filter(i=>i!==s.q.ans));s.hide=wr.slice(0,Math.max(0,s.q.ch.length-2));if(!s.hide.length)s.hide=[];toast("50:50 used")}
