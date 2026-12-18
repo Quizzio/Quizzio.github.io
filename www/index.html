@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>(function(){var L=window.localStorage,prev=null,b=0;try{prev=L.getItem("quizzio:step");b=+L.getItem("quizzio:boots")||0}catch(e){}
+window.__step=function(n){try{L.setItem("quizzio:step",n+" @"+new Date().toLocaleTimeString())}catch(e){}};
+function show(t){try{var d=document.getElementById("qzDiag");if(!d){d=document.createElement("div");d.id="qzDiag";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b91c1c;color:#fff;font:13px/1.4 system-ui;padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word";(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?"\n":"")+t}catch(e){}}
+if(prev&&prev.indexOf("ok")!==0&&b>=1)document.addEventListener("DOMContentLoaded",function(){show("Quizzio check: last start stopped at \""+prev+"\". Please screenshot this for the developer.")});
+window.addEventListener("error",function(e){show("Error: "+(e.message||e)+" ("+(e.filename||"").split("/").pop()+":"+(e.lineno||"")+")")});
+window.addEventListener("unhandledrejection",function(e){show("Error: "+((e.reason&&(e.reason.message||e.reason))||"promise"))});
+__step("loading page")})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: mediastream:; connect-src 'self' https: data: blob:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -645,17 +651,17 @@ body.no-copy #app input,body.no-copy #app textarea{-webkit-user-select:text;user
 @keyframes spin{to{transform:rotate(360deg)}}
 /* Laptop: question map on the right side */
 @media(min-width:1100px){
-#app:has(>#sheet){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-content:start;align-items:start;padding-left:max(24px,calc((100% - 1140px)/2));padding-right:max(24px,calc((100% - 1140px)/2))}
-#app:has(>#sheet)>*{grid-column:1;min-width:0}
-#app:has(>#sheet)>#sheet{grid-column:2;grid-row:1/span 40;position:sticky;top:12px;margin-top:0;max-height:calc(100vh - 190px);overflow-y:auto}
-#app:has(>#sheet)>#sheet>summary{pointer-events:none}
-#app:has(>#sheet)>#sheet>summary::after,#app:has(>#sheet)>#sheet>summary::marker{display:none;content:""}
-#app:has(>#sheet)>#sheet .grid{grid-template-columns:repeat(5,1fr)}
+#app.qwide{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-content:start;align-items:start;padding-left:max(24px,calc((100% - 1140px)/2));padding-right:max(24px,calc((100% - 1140px)/2))}
+#app.qwide>*{grid-column:1;min-width:0}
+#app.qwide>#sheet{grid-column:2;grid-row:1/span 40;position:sticky;top:12px;margin-top:0;max-height:calc(100vh - 190px);overflow-y:auto}
+#app.qwide>#sheet>summary{pointer-events:none}
+#app.qwide>#sheet>summary::after,#app.qwide>#sheet>summary::marker{display:none;content:""}
+#app.qwide>#sheet .grid{grid-template-columns:repeat(5,1fr)}
 }
 /* Sign-in / create-account over the welcome screen: plain, clear background */
-body:has(#accGate) .modal{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
-body:has(#accGate) #accGate{visibility:hidden}
-body:has(#accGate) .modal.hide~#accGate,body:has(#modal.hide) #accGate{visibility:visible}
+body.gated .modal{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.gated #modal:not(.hide)~#accGate{visibility:hidden}
+body.gated .modal.hide~#accGate{visibility:visible}
 /* 19: study tools */
 .p19{padding:14px 16px}.p19 .ring{flex:none}
 .tools19{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tools19 .btn{flex:1 1 auto}
@@ -1112,7 +1118,7 @@ function back(){navDir="back";
 function quitQuiz(after){confirmBox("Leave this quiz? Your answers will be lost.","Leave",()=>{stopTick();if(AB&&AB.setSecure)AB.setSecure(false);S=null;after()})}
 window.appBack=back;
 function stopTick(){clearInterval(tick);tick=null}
-function render(){const{v,p}=cur();stopTick();clearTimeout(window.__demoT);$("app").onclick=null;$("app").oninput=null;$("app").onchange=null;
+function render(){try{$("app").classList.remove("qwide")}catch(e){}const{v,p}=cur();stopTick();clearTimeout(window.__demoT);$("app").onclick=null;$("app").oninput=null;$("app").onchange=null;
   const key=stack.length+v+(v==="quiz"&&S?S.i:"")+(v==="onboard"?(p.s||0):"");
   $("back").classList.toggle("hide",stack.length<2&&v==="home");$("bar").classList.toggle("root",stack.length<2&&["home","review","arena","progress","settings"].includes(v));
   const root=TAB_OF[stack[0].v]||"home";const inQuiz=v==="quiz"&&S&&!S.done;
@@ -1273,7 +1279,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    <button class="btn acc wide" id="submit" style="margin-bottom:12px">Submit paper</button></details>
   <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span class="ibl">Calculator</span></button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}<span class="ibl">Back</span></button>
    <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}<span class="ibl">${it.flag?"Flagged":"Flag"}</span></button>${primary}</div></div>`;
-  if(matchMedia("(min-width:1100px)").matches)$("sheet").open=true;
+  $("app").classList.add("qwide");if(matchMedia("(min-width:1100px)").matches)$("sheet").open=true;
   $("sheet").ontoggle=()=>{S.sheetOpen=$("sheet").open};
   const wd=$("wDraft");if(wd&&!dis)wd.oninput=()=>{it.draft=wd.value};
   const txt=$("txt");if(txt&&!dis){txt.oninput=()=>{it.pick=txt.value;markCell()};txt.onkeydown=e=>{if(e.key==="Enter"&&(it.type==="fill"||e.ctrlKey||e.metaKey)){e.preventDefault();practice?checkIt():nextQ()}}}
@@ -2667,15 +2673,15 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
 function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||"null");if(old&&Array.isArray(old.programs)&&!KV.get("data")){return old}}catch(e){}return null}
 
 (async function boot(){
-  await KV.init();setTimeout(()=>{KV.booted();if(KV.safe)setTimeout(()=>toast("Quizzio fixed a storage problem. Your courses are downloading again."),500)},5000);
+  __step("opening storage");await KV.init();__step("storage open");setTimeout(()=>{KV.booted();__step("ok");if(KV.safe)setTimeout(()=>toast("Quizzio fixed a storage problem. Your courses are downloading again."),500)},5000);
   DATA=KV.get("data",null);
   const v1=migrateV1();
   if(!DATA){DATA={format:"quizpack-2",programs:[]};if(v1){DATA.programs=v1.programs;for(const{c}of allCourses()){c.papers=c.papers||[];touch(c)}}}
   settings();
-  await mergeSeed();
+  __step("loading built-in questions");await mergeSeed();__step("questions loaded");
   for(const{c}of allCourses())c.papers=c.papers||[];
   try{aiMerge()}catch(e){}
-  persist();
+  __step("saving");persist();
   PREFS=Object.assign({theme:"",scale:1,contrast:false,sound:true,vibrate:true,autoNext:true,onboarded:false},KV.get("prefs",{}));
   PROFILES=KV.get("profiles",[]);ACTIVE=KV.get("active",null);
   if(PROFILES.length&&!PROFILES.some(p=>p.id===ACTIVE))ACTIVE=PROFILES[0].id;
@@ -2695,10 +2701,10 @@ function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||
     <div class="row end"><button class="btn ghost" id="riLater">Later</button><button class="btn ghost" id="riDone">I've done it</button><button class="btn" id="riBack">Save backup</button></div>`);
     $("riLater").onclick=closeModal;$("riDone").onclick=()=>{KV.set("shellVer",SHELL_VER);closeModal()};$("riBack").onclick=()=>{closeModal();backupDialog()}},2500)})();
   const sc=settings();$("splashName").textContent=appName();if(sc.logo)$("splashLogo").innerHTML=`<img src="${esc(sc.logo)}" alt="">`;
-  stack=PREFS.onboarded&&ACTIVE?[{v:"home",p:{}}]:[{v:"onboard",p:{s:0}}];render();
+  stack=PREFS.onboarded&&ACTIVE?[{v:"home",p:{}}]:[{v:"onboard",p:{s:0}}];__step("drawing first screen");render();__step("first screen drawn");
   const sp=$("splash");sp.style.opacity="0";setTimeout(()=>sp.remove(),350);
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&!(window.S&&!S.done)){done=true;location.reload()}});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
-  renameMigrate();setTimeout(()=>{syncOnline();checkUpdates(false)},1500);
+  renameMigrate();setTimeout(()=>{__step("syncing online");syncOnline();checkUpdates(false)},1500);
 })();
 
 ;(function(){const b=document.getElementById("bar");if(!b)return;const set=()=>document.documentElement.style.setProperty("--barh",(b.classList.contains("hide")?0:b.offsetHeight)+"px");
@@ -3687,7 +3693,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
       for(const mc of mp.courses){let c=p.courses.find(x=>x.id===mc.id);
         if(!c){c={id:mc.id,code:mc.code,title:mc.title,level:mc.level,semester:mc.semester,units:3,topics:[],questions:[],papers:[],remote:true};p.courses.push(c)}
         c.qn=mc.n}}
-    const own=ownedIds(),hs=KV.get("cH",{});let got=0,fail=0;
+    __step("checking course downloads");const own=ownedIds(),hs=KV.get("cH",{});let got=0,fail=0;
     const want=[];for(const{c}of allCourses()){const f=cloudId(c.id),h=man.courses?.[f]?.h;
       if(own.has(c.id)){const mc=man.courses?.[f];if(h&&(hs[f]!==h||(!c.questions.length&&(c.qn||mc?.n||0)>0)))want.push([c,f,h]);else if(h&&hs[f]===h&&c.questions.length)delete c.remote}
       else if(h&&!c.dirty&&!ADMIN&&!isAdminFull()&&(c.questions.length||!c.remote)){c.questions=[];c.papers=[];c.remote=true;delete hs[f]}}
@@ -4159,7 +4165,7 @@ const meName=()=>(profile()?.name||"You").split(" ")[0];
 let AC=null;function snd(k){if(KV.get("arenaMute",false))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const seq={ok:[[660,.08],[880,.12]],no:[[220,.18],[160,.2]],buzz:[[140,.25]],tick:[[1000,.04]],go:[[440,.1],[660,.1],[990,.2]],win:[[523,.12],[659,.12],[784,.12],[1047,.3]],lose:[[392,.15],[330,.15],[262,.3]],combo:[[880,.06],[1175,.1]]}[k]||[];
   let t=AC.currentTime;for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="buzz"?"sawtooth":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9}}catch(e){}}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-setInterval(()=>document.body.classList.toggle("arena",["battle","arena","duel"].includes(cur()?.v)),300);
+setInterval(()=>{const a=["battle","arena","duel"].includes(cur()?.v);if(document.body.classList.contains("arena")!==a)document.body.classList.toggle("arena",a);const g=!!document.getElementById("accGate");if(document.body.classList.contains("gated")!==g)document.body.classList.toggle("gated",g)},400);
 
 /* ---------- lobby ---------- */
 function botDlg(){go("arena")}
