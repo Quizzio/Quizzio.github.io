@@ -948,7 +948,7 @@ const savePrefs=()=>{KV.set("prefs",PREFS);try{localStorage.setItem("quizzio-the
 const saveProfiles=()=>{KV.set("profiles",PROFILES);KV.set("active",ACTIVE)};
 const blankUser=()=>({best:{},hist:[],srs:{},marks:[],daily:{last:"",streak:0,bestStreak:0,done:{}},badges:{},outbox:[],answered:0,right:0});
 function loadUser(){U=Object.assign(blankUser(),KV.get("u:"+ACTIVE,{}))}
-const saveUser=()=>{if(ACTIVE)KV.set("u:"+ACTIVE,U)};
+const saveUser=()=>{if(ACTIVE){KV.set("u:"+ACTIVE,U);try{accLater()}catch(e){}}};
 const profile=()=>PROFILES.find(p=>p.id===ACTIVE);
 
 /* ---- lookups ---- */
@@ -3219,11 +3219,35 @@ function accApply(o){if(!o||!Array.isArray(o.profiles)||!o.profiles.length)retur
   for(const[k,v]of Object.entries(o.extra||{}))KV.set(k,v);saveProfiles();savePrefs();loadUser();applyPrefs();return true}
 const accHash=()=>fnv(JSON.stringify(accBlob()));
 let accBusy=false;
-async function accPush(force){const a=acc();if(!a||accBusy||!navigator.onLine)return;const h=accHash();if(!force&&h===a.hash)return;accBusy=true;
-  try{const j=await accReq("PUT","/acct/data",{data:accBlob()},a.token);KV.set("acct",{...a,hash:h,last:j.ts,synced:Date.now()})}catch(e){if(e.status===401)accSignedOut()}finally{accBusy=false}}
-async function accPull(){const a=acc();if(!a||!navigator.onLine)return;
-  try{const j=await accReq("GET","/acct/data",null,a.token);if(j.data&&j.ts>(a.last||0)){if(accApply(j.data)){KV.set("acct",{...a,last:j.ts,hash:accHash(),synced:Date.now()});stack=[{v:"home",p:{}}];render();toast("Your progress is up to date on this device.")}}
-    else await accPush()}catch(e){if(e.status===401)accSignedOut()}}
+/* merge two progress copies (phone + laptop) so neither device's work is lost */
+function accMergeUser(x,y){x=Object.assign(blankUser(),x||{});y=Object.assign(blankUser(),y||{});const o=blankUser();
+  const h=new Map();for(const r of[...x.hist,...y.hist])if(r&&!h.has(r.id||r.ts))h.set(r.id||r.ts,r);o.hist=[...h.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,300);
+  for(const k of new Set([...Object.keys(x.best),...Object.keys(y.best)])){const p=x.best[k],q=y.best[k];if(!p||!q){o.best[k]=p||q;continue}
+    const n=(q.date||"")>(p.date||"")?q:p;o.best[k]={...n,attempts:Math.max(p.attempts||0,q.attempts||0),best:Math.max(p.best??0,q.best??0)}}
+  for(const k of new Set([...Object.keys(x.srs),...Object.keys(y.srs)])){const p=x.srs[k],q=y.srs[k];o.srs[k]=!p?q:!q?p:((q.seen||0)>(p.seen||0)?q:p)}
+  o.marks=[...new Set([...x.marks,...y.marks])];o.badges={...y.badges,...x.badges};
+  const dx=x.daily||{},dy=y.daily||{},dn=(dy.last||"")>(dx.last||"")?dy:dx;o.daily={...dn,bestStreak:Math.max(dx.bestStreak||0,dy.bestStreak||0),done:{...(dx.done||{}),...(dy.done||{})}};
+  const ob=new Map();for(const m of[...x.outbox,...y.outbox])ob.set(JSON.stringify(m),m);o.outbox=[...ob.values()];
+  {const ks=Object.keys(o.srs);if(ks.length>4000){ks.sort((a,b)=>String(o.srs[b].due||"").localeCompare(String(o.srs[a].due||""))||(o.srs[b].seen||0)-(o.srs[a].seen||0));for(const k of ks.slice(4000))delete o.srs[k]}}
+  o.answered=Math.max(x.answered||0,y.answered||0);o.right=Math.max(x.right||0,y.right||0);
+  for(const k of Object.keys(x))if(!(k in o))o[k]=x[k];for(const k of Object.keys(y))if(!(k in o))o[k]=y[k];return o}
+function accMerge(srv,loc){if(!srv||!Array.isArray(srv.profiles)||!srv.profiles.length)return loc;if(!loc)return srv;
+  const used=u=>u&&((u.hist||[]).length||Object.keys(u.srs||{}).length);
+  const profiles=[...srv.profiles];for(const p of loc.profiles||[])if(!profiles.some(q=>q.id===p.id)&&used(loc.users?.[p.id]))profiles.push(p);
+  const users={};for(const p of profiles)users[p.id]=accMergeUser(srv.users?.[p.id],loc.users?.[p.id]);
+  const extra={...(srv.extra||{}),...(loc.extra||{})};for(const k of Object.keys(extra))if(k.startsWith("gBest:"))extra[k]=Math.max(+srv.extra?.[k]||0,+loc.extra?.[k]||0)||extra[k];
+  return{...srv,profiles,users,active:loc.active&&profiles.some(p=>p.id===loc.active)?loc.active:srv.active,prefs:{...(srv.prefs||{}),...(loc.prefs||{})},extra}}
+const accQuizOn=()=>typeof S!=="undefined"&&S&&!S.done;
+/* one sync: fetch the account copy, merge with this device, save both */
+async function accSync(force,quiet){const a=acc();if(!a||accBusy||!navigator.onLine||accQuizOn())return;accBusy=true;
+  try{const j=await accReq("GET","/acct/data",null,a.token),loc=accBlob(),m=accMerge(j.data,loc),before=accHash();
+    const lh=fnv(JSON.stringify(loc)),mh=fnv(JSON.stringify(m)),sh=j.data?fnv(JSON.stringify(j.data)):"";
+    if(mh!==lh){accApply(m);if(!quiet&&!accQuizOn()){render();toast("Your progress from your other device is here.")}}
+    let ts=j.ts;if(force||mh!==sh){const r=await accReq("PUT","/acct/data",{data:m},a.token);ts=r.ts}
+    KV.set("acct",{...acc(),hash:accHash(),last:ts,synced:Date.now()})}
+  catch(e){if(e.status===401)accSignedOut();else if(e.status===413)toast(e.message)}finally{accBusy=false}}
+const accPush=force=>accSync(force,true),accPull=()=>accSync(false,false);
+let accSoon=null;const accLater=()=>{clearTimeout(accSoon);accSoon=setTimeout(()=>{if(acc()&&accHash()!==acc().hash)accSync(false,true)},4000)};
 function accSignedOut(){KV.set("acct",null);toast("You were signed out. Sign in again to keep syncing.")}
 function accAgo(t){if(!t)return"not yet";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
 
@@ -3236,7 +3260,7 @@ function accDialog(){const a=acc();
     $("acOut").onclick=()=>{accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);closeModal();toast("Signed out. Your progress stays on this device.");render()};return}
   accSignIn()}
 function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});
-  (async()=>{if(j.ts>0){const d=await accReq("GET","/acct/data",null,j.token);if(d.data&&accApply(d.data))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
+  (async()=>{if(j.ts>0){const d=await accReq("GET","/acct/data",null,j.token);if(d.data&&accApply(accMerge(d.data,accBlob())))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
     else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>toast(e.message))}
 const accBusyBtns=(ids,on)=>ids.forEach(i=>{const b=$(i);if(b)b.disabled=on});
 function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mute" style="margin:0">Use one account on your phone, laptop and tablet. Your progress follows you everywhere.</p>
@@ -3275,8 +3299,8 @@ function accForgot(pre){openModal(`<h3>Reset your password</h3><p class="small m
 
 /* keep in sync: on open, when coming back to the app, every 2 minutes, and when leaving */
 setTimeout(()=>{if(acc())accPull()},3000);
-setInterval(()=>{if(acc()&&!document.hidden)accPush()},120000);
 document.addEventListener("visibilitychange",()=>{if(!acc())return;if(document.hidden)accPush();else accPull()});
+window.addEventListener("focus",()=>{if(acc())accPull()});
 window.addEventListener("online",()=>{if(acc())accPull()});
 
 /* Settings: account row at the very top */
