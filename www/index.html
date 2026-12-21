@@ -4007,6 +4007,7 @@ const _appUpdate=appUpdate;
 appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
   toast("Checking for updates…");await noCache("version.json");let latest=null;try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store",signal:ac.signal});if(r.ok)latest=(await r.json()).v}catch(e){}
+  try{clearTimeout(ttm);$("toast").classList.add("hide")}catch(e){}
   if(latest&&latest===APP_VER){setTimeout(()=>{try{cloudSync(false)}catch(e){}},50);return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait about 2 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
   /* download the new app file straight from the network (skipping every cache), check it really is the new version,
