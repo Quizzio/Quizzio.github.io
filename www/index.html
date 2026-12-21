@@ -3274,6 +3274,15 @@ async function accSync(force,quiet){const a=acc();if(!a||accBusy||!navigator.onL
   catch(e){if(e.status===401)accSignedOut();else if(e.status===413)toast(e.message)}finally{accBusy=false}}
 const accPush=force=>accSync(force,true),accPull=()=>accSync(false,false);
 let accSoon=null;const accLater=()=>{clearTimeout(accSoon);accSoon=setTimeout(()=>{if(acc()&&accHash()!==acc().hash)accSync(false,true)},4000)};
+/* save this device's progress to the account in the background, then (optionally) end the session.
+   Sign-out no longer waits for this, so it is instant. */
+function accFlush(tok,logout){const loc=accBlob();(async()=>{try{const j=await accReq("GET","/acct/data",null,tok);await accReq("PUT","/acct/data",{data:accMerge(j.data,loc)},tok)}catch(e){}
+  if(logout)accReq("POST","/acct/logout",{},tok).catch(()=>{})})()}
+/* ask for the password again every 5 days, so students don't forget it */
+const RESIGN_MS=5*24*3600*1000;
+function accAgeCheck(){const a=acc();if(!a)return;if(!a.signedAt){KV.set("acct",{...a,signedAt:Date.now()});return}
+  if(Date.now()-a.signedAt>RESIGN_MS){accFlush(a.token,false);KV.set("lastUser",a.user);KV.set("needPass",true);KV.set("acct",null);gateSkip=false;
+    setTimeout(()=>toast("It's been 5 days. Please sign in again so you don't forget your password."),600)}}
 function accSignedOut(){KV.set("acct",null);toast("You were signed out. Sign in again to keep syncing.")}
 function accAgo(t){if(!t)return"not yet";const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":Math.round(m/60)+" h ago"}
 
@@ -3287,8 +3296,8 @@ function accDialog(){const a=acc();
   accSignIn()}
 /* show what sign-in is doing, so it never looks frozen */
 function accStep(t){const m=$("acMsg");if(m){m.className="small acstep";m.innerHTML=`<span class="spin"></span> ${esc(t)}`}const b=$("acIn");if(b)b.innerHTML=`<span class="spin"></span> Signing in…`}
-function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});
-  (async()=>{if(j.ts>0){accStep("Password correct. Loading your progress…");const d=await accReq("GET","/acct/data",null,j.token);accStep("Almost done. Opening your dashboard…");await new Promise(r=>setTimeout(r,30));if(d.data&&accApply(accMerge(d.data,accBlob())))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
+function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:"",signedAt:Date.now()});
+  (async()=>{if(j.ts>0){accStep("Password correct. Loading your progress…");const d=await accReq("GET","/acct/data",null,j.token);accStep("Almost done. Opening your dashboard…");await new Promise(r=>setTimeout(r,30));if(d.data&&accApply(accMerge(d.data,accBlob())))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now(),signedAt:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
     else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>{const m=$("acMsg");if(m)m.textContent=e.message;const b=$("acIn");if(b)b.textContent="Sign in";accBusyBtns(["acIn","acNew"],false)})}
 const accBusyBtns=(ids,on)=>ids.forEach(i=>{const b=$(i);if(b)b.disabled=on});
 function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mute" style="margin:0">Use one account on your phone, laptop and tablet. Your progress follows you everywhere.</p>
@@ -3298,7 +3307,7 @@ function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mu
     <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acNew">Create account</button><button class="btn" id="acIn">Sign in</button></div>
     <p style="margin:10px 0 0;text-align:center"><a href="#" id="acForgot">Forgot your password?</a></p>`);
   const go=async()=>{$("acMsg").textContent="";if(!navigator.onLine)return $("acMsg").textContent="Connect to the internet first.";accBusyBtns(["acIn","acNew"],true);
-    accStep("Checking your email and password…");try{accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").className="small";$("acMsg").textContent=e.message;$("acIn").textContent="Sign in";accBusyBtns(["acIn","acNew"],false)}};
+    accStep("Checking your email and password…");try{const lj=await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value});KV.del("needPass");accDone(lj);if(0)accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").className="small";$("acMsg").textContent=e.message;$("acIn").textContent="Sign in";accBusyBtns(["acIn","acNew"],false)}};
   $("acIn").onclick=go;$("acP").onkeydown=e=>{if(e.key==="Enter")go()};$("acNew").onclick=()=>accSignUp($("acU").value.trim());
   $("acForgot").onclick=e=>{e.preventDefault();accForgot($("acU").value.trim())}}
 function accSignUp(pre){openModal(`<h3>Create your account</h3><p class="small mute" style="margin:0">Enter your email and choose a password. We'll email you a 6-digit code to confirm it's you.</p>
@@ -3374,7 +3383,7 @@ function accGate(){const need=!acc()&&!!settings().aiProxy&&!gateSkip;let g=docu
     <p class="msg err" id="agMsg" style="margin-top:10px"></p><p class="tiny mute" style="margin-top:14px">Created by Christian Avaworgbe</p></div>`;
   document.body.appendChild(g);
   const check=async()=>{if(!navigator.onLine){$("agMsg").textContent="Connect to the internet to create your account. You only need internet for this first step.";return false}return true};
-  $("agNew").onclick=async()=>{if(await check())accSignUp()};$("agIn").onclick=async()=>{if(await check())accSignIn()};
+  $("agNew").onclick=async()=>{if(await check())accSignUp()};$("agIn").onclick=async()=>{if(await check())accSignIn(KV.get("lastUser")||"")};
   /* if the server can't be reached at all, don't lock students out: let them in for now and ask again next time */
   if(navigator.onLine)http("GET",settings().aiProxy,{},null,15000).then(r=>{if(r.status===0||r.status>=500)throw 0}).catch(()=>{const m=$("agMsg");if(!m)return;
     m.innerHTML=`The account server isn't answering right now. <a href="#" id="agLater">Continue for now</a> and we'll ask again next time.`;$("agLater").onclick=e=>{e.preventDefault();gateSkip=true;accGate()}})}
@@ -3948,7 +3957,7 @@ accDialog=function(){const a=acc();if(!a)return accSignIn();const me=meInfo(),p=
   $("acCode").onclick=async()=>{try{const j=await accReq("POST","/acct/newcode",null,a.token);accShowCode(j.code,"Your new recovery code")}catch(e){toast(e.message)}};
   $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
   $("acOut").onclick=()=>sheetConfirm({icon:"↪️",tone:"blue",title:"Sign out of Quizzio?",text:"Your progress is saved to your account. You'll need to sign in again to use the app on this phone.",ok:"Sign out"},async()=>{
-    try{await accPush(true)}catch(e){}accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);KV.set("me",null);render();toast("Signed out.")});
+    accFlush(a.token,true);KV.set("acct",null);KV.set("me",null);render();toast("Signed out.")});
   $("acDel").onclick=accDeleteDialog};
 function accDeleteDialog(){const a=acc();if(!a)return;
   openModal(`<div class="dlg-ic red">🗑️</div><h3>Delete your account?</h3>
@@ -4066,7 +4075,9 @@ async function pkSignIn(){const pk=KV.get("pk",null);
     const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="🔐 Sign in with "+pkShort()}pkPrefetch("login")}}
 /* sign-in screen: a big Face ID / fingerprint button when this phone is set up */
 const _accSignIn=accSignIn;
-accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);if(!pk||!(pk.native?bioNative():pkSupported()))return;
+accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);
+  if(KV.get("needPass",false)){const h=document.querySelector("#modal h3");if(h)h.insertAdjacentHTML("afterend",`<p class="small" style="margin:0;font-weight:600">🔑 It's been 5 days. Please type your password this time so you remember it. Face ID and fingerprint work again after this.</p>`);return}
+  if(!pk||!(pk.native?bioNative():pkSupported()))return;
   const h=document.querySelector("#modal h3");if(!h)return;
   h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">🔐 Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
   $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;if(!pk.native)pkPrefetch("login")};
@@ -4472,6 +4483,10 @@ function mapFollow(){try{const c=document.querySelector("#sheet .cell.cur");if(!
   if(!b||b.id==="app")return;const r=c.getBoundingClientRect(),br=b.getBoundingClientRect();
   if(r.top<br.top+8||r.bottom>br.bottom-8)b.scrollTop+=r.top-br.top-b.clientHeight/2+r.height/2}catch(e){}}
 setInterval(()=>{if(typeof S!=="undefined"&&S&&!S.done&&S.__mapI!==S.i){S.__mapI=S.i;mapFollow()}},300);
+/* phone back gesture / browser back button: go back inside Quizzio instead of doing nothing or leaving the app.
+   We keep one extra history step; each time the phone uses it, Quizzio goes back one screen and adds it again. */
+(function(){try{if(!history.pushState)return;const arm=()=>{try{history.pushState({qz:1},"")}catch(e){}};
+  arm();addEventListener("popstate",()=>{let used=false;try{used=back()}catch(e){}if(used)arm()})}catch(e){}})();
 
 })();</script>
 </body>
