@@ -1074,7 +1074,7 @@ let actx;function feedback(ok){
   if(PREFS.vibrate&&!ok){try{AB&&AB.vibrate?AB.vibrate(120):navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
 
 /* ---- appearance ---- */
-function applyPrefs(){const r=document.documentElement;r.dataset.look=PREFS.look||"sand";if(PREFS.theme)r.dataset.theme=PREFS.theme;else delete r.dataset.theme;
+function applyPrefs(){const r=document.documentElement;r.dataset.look=PREFS.look||"green";if(PREFS.theme)r.dataset.theme=PREFS.theme;else delete r.dataset.theme;
   if(PREFS.contrast)r.dataset.contrast="high";else delete r.dataset.contrast;r.style.fontSize=Math.round(16*(PREFS.scale||1))+"px";
   const s=settings();r.style.setProperty("--accent",/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#c4161c");
   $("barLogo").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"";
@@ -2686,7 +2686,7 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
   <h3 class="mt">Student</h3>
   <div class="list"><button class="item" id="sProf"><span class="main"><b>${pr?esc(pr.name):"No profile"}</b><span class="meta">${PROFILES.length>1?`${PROFILES.length} students on this phone · switch or add`:"Edit your details, or add another student"}</span></span><span aria-hidden="true">›</span></button></div>
   <h3 class="mt">Appearance</h3>
-  <div class="field">Background<div class="seg">${[["sand","Warm sand"],["blue","Calm blue"],["green","Night green"],["white","White"]].map(([v,l])=>`<button data-look="${v}" aria-pressed="${(PREFS.look||"sand")===v}">${l}</button>`).join("")}</div></div>
+  <div class="field">Background<div class="seg">${[["green","Night green"],["sand","Warm sand"],["blue","Calm blue"],["white","White"]].map(([v,l])=>`<button data-look="${v}" aria-pressed="${(PREFS.look||"green")===v}">${l}</button>`).join("")}</div></div>
   <p class="small mute" style="margin:6px 0 0">Light or dark follows your phone's settings. Night green is always dark.</p>
   <div class="field mt">Text size<div class="seg">${[[.9,"Small"],[1,"Normal"],[1.15,"Large"],[1.3,"Larger"]].map(([v,l])=>`<button data-sz="${v}" aria-pressed="${(PREFS.scale||1)===v}" style="font-size:${v}rem">${l}</button>`).join("")}</div></div>
   <div class="stack mt"><label class="chk"><input type="checkbox" id="sCon" ${PREFS.contrast?"checked":""}> High contrast</label>
