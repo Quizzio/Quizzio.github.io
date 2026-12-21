@@ -804,6 +804,9 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 :root[data-look=green] a{color:#8fd3ff}
 
 .ai-q{margin-top:22px}.ai-a{margin-top:10px;margin-bottom:6px}.ai-box .ai-wait{margin:10px 0}
+
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.acstep{color:var(--ink)!important;font-weight:600}
+.main+.go{margin-left:auto;font-size:30px;line-height:1;opacity:.85;padding-left:10px}
 </style>
 </head>
 <body>
@@ -3281,9 +3284,11 @@ function accDialog(){const a=acc();
     $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
     $("acOut").onclick=()=>{accReq("POST","/acct/logout",{},a.token).catch(()=>{});KV.set("acct",null);closeModal();toast("Signed out. Your progress stays on this device.");render()};return}
   accSignIn()}
+/* show what sign-in is doing, so it never looks frozen */
+function accStep(t){const m=$("acMsg");if(m){m.className="small acstep";m.innerHTML=`<span class="spin"></span> ${esc(t)}`}const b=$("acIn");if(b)b.innerHTML=`<span class="spin"></span> Signing in…`}
 function accDone(j,isNew){KV.set("acct",{user:j.user,token:j.token,last:0,hash:""});
-  (async()=>{if(j.ts>0){const d=await accReq("GET","/acct/data",null,j.token);if(d.data&&accApply(accMerge(d.data,accBlob())))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
-    else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>toast(e.message))}
+  (async()=>{if(j.ts>0){accStep("Password correct. Loading your progress…");const d=await accReq("GET","/acct/data",null,j.token);accStep("Almost done. Opening your dashboard…");await new Promise(r=>setTimeout(r,30));if(d.data&&accApply(accMerge(d.data,accBlob())))KV.set("acct",{user:j.user,token:j.token,last:d.ts,hash:accHash(),synced:Date.now()});closeModal();stack=[{v:"home",p:{}}];render();toast("Welcome back. Your progress is here.")}
+    else{await accPush(true);closeModal();render();if(j.code)accShowCode(j.code,isNew?"Account created":"Password changed");else toast("Signed in.")}})().catch(e=>{const m=$("acMsg");if(m)m.textContent=e.message;const b=$("acIn");if(b)b.textContent="Sign in";accBusyBtns(["acIn","acNew"],false)})}
 const accBusyBtns=(ids,on)=>ids.forEach(i=>{const b=$(i);if(b)b.disabled=on});
 function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mute" style="margin:0">Use one account on your phone, laptop and tablet. Your progress follows you everywhere.</p>
     <label class="field">Email<input id="acU" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@gmail.com" value="${esc(pre||"")}"></label>
@@ -3292,7 +3297,7 @@ function accSignIn(pre){openModal(`<h3>Sign in to Quizzio</h3><p class="small mu
     <div class="row end" style="flex-wrap:wrap"><button class="btn ghost" id="acNew">Create account</button><button class="btn" id="acIn">Sign in</button></div>
     <p style="margin:10px 0 0;text-align:center"><a href="#" id="acForgot">Forgot your password?</a></p>`);
   const go=async()=>{$("acMsg").textContent="";if(!navigator.onLine)return $("acMsg").textContent="Connect to the internet first.";accBusyBtns(["acIn","acNew"],true);
-    try{accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").textContent=e.message;accBusyBtns(["acIn","acNew"],false)}};
+    accStep("Checking your email and password…");try{accDone(await accReq("POST","/acct/login",{user:$("acU").value.trim(),pass:$("acP").value}))}catch(e){$("acMsg").className="small";$("acMsg").textContent=e.message;$("acIn").textContent="Sign in";accBusyBtns(["acIn","acNew"],false)}};
   $("acIn").onclick=go;$("acP").onkeydown=e=>{if(e.key==="Enter")go()};$("acNew").onclick=()=>accSignUp($("acU").value.trim());
   $("acForgot").onclick=e=>{e.preventDefault();accForgot($("acU").value.trim())}}
 function accSignUp(pre){openModal(`<h3>Create your account</h3><p class="small mute" style="margin:0">Enter your email and choose a password. We'll email you a 6-digit code to confirm it's you.</p>
@@ -3328,7 +3333,7 @@ window.addEventListener("online",()=>{if(acc())accPull()});
 /* Settings: account row at the very top */
 const _vSetA=VIEWS.settings;VIEWS.settings=st=>{_vSetA(st);const box=$("app").querySelector(".lx-set");if(!box)return;const a=acc();
   const b=document.createElement("button");b.className="item lx-acct";b.id="sAcct";
-  b.innerHTML=a?`<span class="lx-ai">☁</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap to sync or sign out</span></span>`
+  b.innerHTML=a?`<span class="lx-ai">☁</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap for sync, password, recovery code and sign out</span></span><span class="go" aria-hidden="true">›</span>`
     :`<span class="lx-ai">☁</span><span class="main"><b>Sign in or create an account</b><span class="meta">Use the same progress on all your devices</span></span><span class="lx-badge" style="background:#2f7cf6;color:#fff">New</span>`;
   b.onclick=accDialog;box.prepend(b)};
 
