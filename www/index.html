@@ -3042,7 +3042,8 @@ let verAsked=false;
 const webApp=()=>/^https?:$/.test(location.protocol)&&!/appassets|localhost/.test(location.hostname);
 /* the old offline helper answered version checks from its saved copy, so the app always looked up to date.
    Remove the saved copy first, so the check always reaches GitHub. */
-async function noCache(...names){try{if(!window.caches)return;for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys()){const p=new URL(r.url).pathname;if(names.some(n=>p.endsWith("/"+n)))await c.delete(r)}}}catch(e){}}
+async function noCache(...names){try{if(!window.caches)return;const ks=await caches.keys();const base=location.href.replace(/[^/]*([?#].*)?$/,"");
+  await Promise.race([Promise.all(ks.flatMap(k=>names.map(n=>caches.open(k).then(c=>c.delete(base+n,{ignoreSearch:true}))))),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
 async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)return;
   try{if(webApp())await noCache("version.json");const url=(webApp()?new URL("version.json",location.href).href:"https://quizzio.github.io/version.json")+"?t="+Date.now();
     const r=await http("GET",url,{},null,20000);if(r.status!==200)return;const j=JSON.parse(r.text);
@@ -4005,8 +4006,8 @@ cameraOpen=async function(onShot){if(!navigator.mediaDevices?.getUserMedia)retur
 const _appUpdate=appUpdate;
 appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
-  await noCache("version.json");let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
-  if(latest&&latest===APP_VER){try{await cloudSync(false)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
+  toast("Checking for updates…");await noCache("version.json");let latest=null;try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store",signal:ac.signal});if(r.ok)latest=(await r.json()).v}catch(e){}
+  if(latest&&latest===APP_VER){setTimeout(()=>{try{cloudSync(false)}catch(e){}},50);return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait about 2 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
   /* download the new app file straight from the network (skipping every cache), check it really is the new version,
      then put it where the phone opens the app from, so the very next start is the new version */
