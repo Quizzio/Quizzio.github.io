@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("content.json")) return; // updates always come from the network
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.endsWith("content.json") || /\/(version|whatsnew)\.json$/.test(u.pathname) || e.request.cache === "no-store" || (u.pathname.endsWith("index.html") && u.search)) return; // update checks always come from the network
   // Opening the app: always answer from the saved copy first, so it opens with no data.
   // other pages (repair, privacy) always come straight from the internet, never the app
   if (e.request.mode === "navigate" && /\.html$/.test(u.pathname) && !/\/index\.html$/.test(u.pathname)) { e.respondWith(fetch(e.request).catch(() => caches.match("./index.html"))); return; }
