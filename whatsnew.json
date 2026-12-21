@@ -1,15 +1,18 @@
 {
  "notes": [
+  "🌙 New look: Night green background, plus Warm sand, Calm blue and White in Settings",
+  "Cleaner questions",
+  "Sharper graphs and diagrams",
+  "Long answers are now marked for you against the model answer",
+  "Typed answers: use small letters (capital letters are no longer marked wrong)",
+  "The question map now follows the question you are on",
+  "AI follow-ups now answer you like a tutor",
+  "Your progress now moves between phone and laptop within seconds",
+  "Sign-in now shows what it is doing, so it never looks stuck",
   "Faster and more reliable on iPhone. New: browse all programmes by university",
   "Quizzio now repairs itself if it ever fails to open",
   "Battles: true-or-false is now turn by turn, turns are faster, and questions do not repeat between battles",
-  "Bold, easy-to-see countdown timers everywhere",
-  "The app now tells you which courses got new questions, and only downloads what changed",
-  "Feedback now goes to the Quizzio WhatsApp group",
-  "Offline courses now download only when new questions arrive",
-  "⚔️ New Arena tab: battle the AI in 4 rounds like the Science and Maths Quiz",
-  "🌐 Online AI battles: a real AI reads and answers every question",
-  "Earn coins and climb 7 leagues: Bronze, Silver, Gold, Diamond, Platinum, Master and Legend"
+  "Bold, easy-to-see countdown timers everywhere"
  ],
  "required": false
 }
