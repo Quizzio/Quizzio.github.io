@@ -8,6 +8,26 @@ permissions:
   id-token: write
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
+  # 1) the website goes live first (about 1-2 minutes), so phones see the update quickly
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Put questions into the app
+        run: node tools/bake.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  website:
+    needs: site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+  # 2) the Android app builds at the same time; it no longer holds up the website
   build:
     runs-on: ubuntu-latest
     env:
@@ -23,6 +43,7 @@ jobs:
         run: node tools/bake.mjs
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
       - name: Signing key (only if you added the secrets)
         if: env.KS != ''
         run: |
@@ -41,13 +62,3 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-  website:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
