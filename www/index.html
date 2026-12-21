@@ -802,6 +802,8 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 :root[data-look=blue]{--bg:light-dark(#f3f7fc,#111822);--surface:light-dark(#e1ecf9,#19222f);--surface2:light-dark(#cfdff3,#222d3c);--line:light-dark(#cbdaee,#2e3a4b)}
 :root[data-look=green]{color-scheme:dark;--bg:#0f211b;--surface:#173329;--surface2:#1f4034;--line:#2a4b3e;--ink:#f1f8f4;--mute:#9cc7b4;--on-ink:#0f211b;--green:#3cc58a;--bad:#ff6b5e;--warn:#f0b44c}
 :root[data-look=green] a{color:#8fd3ff}
+
+.ai-q{margin-top:22px}.ai-a{margin-top:10px;margin-bottom:6px}.ai-box .ai-wait{margin:10px 0}
 </style>
 </head>
 <body>
@@ -980,15 +982,16 @@ function cleanQ(q,topics){
   type=alias[type]||type;
   if(!type)type=Array.isArray(q.pairs)?"match":Array.isArray(q.items)?"order":Array.isArray(q.choices)?(Array.isArray(q.answer)?"multi":"mcq"):typeof q.answer==="boolean"?"tf":"fill";
   if(!TYPES[type])return[`Unknown type "${q.type}"`];
-  const text=String(q.q??q.question??"").trim();if(!text)return["Missing question text"];
+  const text=tidyQText(String(q.q??q.question??"").trim());if(!text)return["Missing question text"];
   const o={id:q.id?String(q.id):uid(),type,q:text,difficulty:DIFF.includes(String(q.difficulty).toLowerCase())?String(q.difficulty).toLowerCase():"medium",explain:q.explain?String(q.explain):q.explanation?String(q.explanation):"",topic:q.topic!=null?String(q.topic):""};
   if(q.code&&String(q.code).trim())o.code=String(q.code).replace(/\s+$/,"");
   if(q.hint&&String(q.hint).trim())o.hint=String(q.hint).trim();
   if(q.year&&/^\d{4}$/.test(String(q.year).trim()))o.year=+String(q.year).trim();
   if(typeof q.image==="string"&&q.image.startsWith("data:image/"))o.image=q.image;if((q.diagram||/diagram|label/i.test(String(q.type||"")))&&type==="match")o.diagram=true;
+  if(TD.fig.test(text)&&!o.image&&!o.diagram)return["Mentions a figure or diagram that isn't attached. Add the picture or reword the question."];
   const mk=+q.marks;if(mk>0&&mk<=100)o.marks=mk;
   const letterIdx=(a,ch)=>{if(typeof a==="number")return a;a=String(a).trim();const i=ch.indexOf(a);if(i>=0)return i;if(/^[A-H]$/i.test(a))return a.toUpperCase().charCodeAt(0)-65;const n=parseInt(a);return isNaN(n)?-1:n};
-  if(type==="mcq"||type==="multi"){const ch=(q.choices||q.options||[]).map(x=>String(x).trim()).filter(Boolean);if(ch.length<2||ch.length>8)return["Needs 2 to 8 options"];o.choices=ch;
+  if(type==="mcq"||type==="multi"){const ch=(q.choices||q.options||[]).map(x=>String(x).trim()).filter(Boolean);if(ch.length<2||ch.length>8)return["Needs 2 to 8 options"];o.choices=ch.map(tidyText);
     if(type==="mcq"){const a=letterIdx(Array.isArray(q.answer)?q.answer[0]:q.answer,ch);if(!Number.isInteger(a)||a<0||a>=ch.length)return[`Answer must be one of the options (0 to ${ch.length-1} or A–${"ABCDEFGH"[ch.length-1]})`];o.answer=a}
     else{let a=q.answer;if(typeof a==="string")a=a.split(/[,;| ]+/).filter(Boolean);if(!Array.isArray(a))a=[a];a=[...new Set(a.map(x=>letterIdx(x,ch)))].sort((x,y)=>x-y);
       if(!a.length||a.some(x=>!Number.isInteger(x)||x<0||x>=ch.length))return["Multi-select answer must list valid options, e.g. [0,2] or \"A,C\""];o.answer=a}}
@@ -1284,7 +1287,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
    ${(S.sections||[{name:"",start:0,end:n}]).map(sc=>`${sc.name?`<div class="gl">${esc(sc.name)}</div>`:""}<div class="grid">${S.items.slice(sc.start,sc.end).map((x,j)=>{const k=sc.start+j;let c=answered(x)?"ans":"";if(practice&&x.locked)c=correct(x)?"ok":"no";
     return `<button class="cell ${c} ${k===S.i?"cur":""} ${x.flag?"flag":""}" data-k="${k}" aria-label="Question ${k+1}">${k+1}</button>`}).join("")}</div>`).join("")}
    <button class="btn acc wide" id="submit" style="margin-bottom:12px">Submit paper</button></details>
-  <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span class="ibl">Calculator</span></button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}<span class="ibl">Back</span></button>
+  <div class="qbar"><div class="in"><button class="btn ghost ib" id="calcB" aria-label="Calculator" title="Calculator"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span class="ibl">Calculator</span></button><button class="btn ghost ib" id="musB" title="Music on or off" aria-label="Music on or off">${typeof qmIcon==="function"?qmIcon():""}</button><button class="btn ghost ib" id="prev" aria-label="Previous question" ${S.i===0?"disabled":""}>${ic("left")}<span class="ibl">Back</span></button>
    <button class="btn ghost ib" id="flag" aria-label="${it.flag?"Remove flag":"Flag for later"}" aria-pressed="${it.flag}">${ic("flag",it.flag)}<span class="ibl">${it.flag?"Flagged":"Flag"}</span></button>${primary}</div></div>`;
   $("app").classList.add("qwide");if(matchMedia("(min-width:1100px)").matches)$("sheet").open=true;
   $("sheet").ontoggle=()=>{S.sheetOpen=$("sheet").open};
@@ -2716,6 +2719,7 @@ function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||
   settings();
   __step("loading built-in questions");await mergeSeed();__step("questions loaded");
   for(const{c}of allCourses())c.papers=c.papers||[];
+  try{tidyAll()}catch(e){}
   try{aiMerge()}catch(e){}
   __step("saving");persist();
   PREFS=Object.assign({theme:"",scale:1,contrast:false,sound:true,vibrate:true,autoNext:true,onboarded:false},KV.get("prefs",{}));
@@ -3014,8 +3018,8 @@ function qmTick(){const c=QM.ctx;if(!QM.on)return;const mid=m=>440*Math.pow(2,(m
     QM.t+=BAR;QM.bar++}}
 function qmIcon(){return `<span style="font-size:20px;line-height:1">${qmWanted()?"♪":"♪̸"}</span><span class="ibl">${qmWanted()?"Music":"Music off"}</span>`}
 setInterval(()=>{const inQuiz=!!document.getElementById("calcB");
-  if(inQuiz&&!document.getElementById("musB")){const cb=document.getElementById("calcB");const b=document.createElement("button");b.id="musB";b.className=cb.className;b.title="Music on or off";b.setAttribute("aria-label","Music on or off");b.innerHTML=qmIcon();
-    b.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");b.innerHTML=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")};cb.after(b)}
+  const mb=document.getElementById("musB");if(inQuiz&&mb&&!mb.dataset.on){mb.dataset.on="1";mb.innerHTML=qmIcon();
+    mb.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");mb.innerHTML=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")}}
   if(inQuiz&&qmWanted()&&!document.hidden)qmStart();else qmStop()},700);
 document.addEventListener("pointerdown",()=>{if(QM.ctx&&QM.ctx.state==="suspended")QM.ctx.resume()},true);
 
@@ -3026,8 +3030,11 @@ function newsList(n){return n.length?`<ul style="margin:8px 0 0;padding-left:20p
 function newsDlg(n,title){openModal(`<h3>${esc(title)}</h3>${newsList(n)}<div class="row end"><button class="btn" data-close>Got it</button></div>`)}
 let verAsked=false;
 const webApp=()=>/^https?:$/.test(location.protocol)&&!/appassets|localhost/.test(location.hostname);
+/* the old offline helper answered version checks from its saved copy, so the app always looked up to date.
+   Remove the saved copy first, so the check always reaches GitHub. */
+async function noCache(...names){try{if(!window.caches)return;for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys()){const p=new URL(r.url).pathname;if(names.some(n=>p.endsWith("/"+n)))await c.delete(r)}}}catch(e){}}
 async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)return;
-  try{const url=(webApp()?new URL("version.json",location.href).href:"https://quizzio.github.io/version.json")+"?t="+Date.now();
+  try{if(webApp())await noCache("version.json");const url=(webApp()?new URL("version.json",location.href).href:"https://quizzio.github.io/version.json")+"?t="+Date.now();
     const r=await http("GET",url,{},null,20000);if(r.status!==200)return;const j=JSON.parse(r.text);
     if(!j.v||j.v===APP_VER||(!webApp()&&KV.get("andVer","")===j.v&&!j.apk))return;try{if(!j.required&&sessionStorage.getItem("qzLater")===j.v)return}catch(e){}
     if((!$("modal").classList.contains("hide")&&!j.required)||document.getElementById("calcB"))return;
@@ -3418,15 +3425,23 @@ aiExplain=async function(it){const o=$("aiExOut");if(!o)return;if(!navigator.onL
   try{const t=await aiChat(it._chat);it._chat.push({role:"assistant",content:t});it._aiHTML=aiFormat(t);aiPaint(it)}
   catch(e){o.innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(e.message)}</div></div>`}};
 function aiPaint(it){const o=$("aiExOut");if(!o||!it._aiHTML)return;
-  const thread=(it._chat||[]).slice(3).map(m=>m.role==="user"?`<div class="ai-q">${esc(m.content)}</div>`:`<div class="ai-a">${aiFormat(m.content)}</div>`).join("");
+  const thread=(it._chat||[]).slice(3).map(m=>m.role==="user"?`<div class="ai-q">${esc(m.content)}</div>`:`<div class="ai-a">${aiReply(m.content)}</div>`).join("");
   o.innerHTML=`<div class="ai-box"><div class="ai-title">✨ AI explanation</div>${it._aiHTML}${thread}
     <div class="ai-ask"><input id="aiAskIn" placeholder="Ask AI a question about this…" maxlength="400" autocomplete="off"><button class="btn" id="aiAskGo" type="button">Ask</button></div></div>`;
   const send=async()=>{const v=$("aiAskIn").value.trim();if(!v)return;if(!navigator.onLine)return toast("Connect to the internet to ask AI.");
-    it._chat.push({role:"user",content:v+"\n\n(Answer in plain words. Maths in $...$. No asterisks. Keep it short.)"});it._chat[it._chat.length-1].show=v;
-    $("aiAskGo").disabled=true;$("aiAskIn").value="Thinking…";$("aiAskIn").disabled=true;
+    it._chat.push({role:"user",content:v+"\n\n"+FOLLOW_RULES+(it.image?"\n(The student can see a figure for this question that you cannot see. If their question depends on it, reason from what they describe, and say what you would need to know.)":"")});it._chat[it._chat.length-1].show=v;
+    $("aiAskGo").disabled=true;$("aiAskIn").value="";$("aiAskIn").placeholder="Thinking…";$("aiAskIn").disabled=true;
+    const w=document.createElement("div");w.className="ai-q";w.textContent=v;const ww=document.createElement("div");ww.className="ai-wait";ww.textContent="Thinking…";$("aiAskIn").closest(".ai-ask").before(w,ww);aiShow(w);
     try{const t=await aiChat(it._chat.map(({show,...m})=>m));it._chat.push({role:"assistant",content:t})}catch(e){it._chat.pop();toast("Couldn't reach the AI: "+e.message)}
-    it._chat.forEach(m=>{if(m.show)m.content=m.show});aiPaint(it);$("aiAskIn")?.focus()};
+    it._chat.forEach(m=>{if(m.show)m.content=m.show});aiPaint(it);const as=document.querySelectorAll("#aiExOut .ai-q");aiShow(as[as.length-1])};
   $("aiAskGo").onclick=send;$("aiAskIn").onkeydown=e=>{if(e.key==="Enter")send()}}
+
+/* follow-up answers: a normal conversation, not the explain template */
+const FOLLOW_RULES=`(Reply to the student's message directly, like a patient human tutor talking to them. Do not use headings such as "Correct answer", "Why it's correct" or "Exam tricks". Start with the direct answer to what they asked, then explain only what they need, in 2 to 6 short sentences or a short "- " list. Be accurate and specific to this question. If they say something is wrong, check it honestly and say whether they are right. Maths in $...$. No asterisks.)`;
+function aiReply(t){t=aiClean(t).replace(/^[ \t]*(?:#{1,6}\s*)?(?:\*\*)?\s*(correct answer|why it'?s correct|why it is correct|common mistakes?|examples?|exam tricks?|hidden tricks?)\s*(?:\*\*)?\s*:[ \t]*\n?/gim,"");return`<div class="ai-out">${aiBlocks(t.trim())}</div>`}
+/* bring a new message into view: its top lands just under the top bar, never scrolling past it */
+function aiShow(el){if(!el)return;requestAnimationFrame(()=>{const bar=document.querySelector(".bar"),top=(bar?bar.getBoundingClientRect().bottom:0)+(document.querySelector(".qtop")?.offsetHeight||0)+16;
+  window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-top),behavior:"smooth"})})}
 
 /* ---------- permissions: ask before music and before the camera ---------- */
 function permAsk({icon,title,text,allow,key}){return new Promise(res=>{openModal(`<div style="text-align:center"><div style="font-size:44px">${icon}</div><h3 style="margin:6px 0">${esc(title)}</h3><p class="mute" style="margin:0 0 6px">${esc(text)}</p></div>
@@ -3770,7 +3785,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
     else if(first)toast(`${plural(first,"course")} saved on your phone for offline use.`+(fail?` ${fail} failed. Try again later.`:""));
     else if(fail)toast(`${fail} course update(s) failed. Try again later.`);
     if(["home","program","course","settings"].includes(cur()?.v))render();return true}
-  catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false}}
+  catch(e){if(manual)toast("Couldn't update courses: "+e.message);return false}finally{cSyncing=false;try{tidyAll()}catch(e){}}}
 const _checkUpd=checkUpdates;
 checkUpdates=async function(manual){if(cloudReady()&&await cloudSync(manual))return;if(!acc()||isAdminFull()||ADMIN)return _checkUpd(manual)};
 
@@ -3840,7 +3855,7 @@ VIEWS.course=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote)return
   setTitle(cName(c));
   if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to use this course.<br><span class="small">${esc(why)}</span></div>`;return}
   $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading questions online…</div>`;
-  cloudCourse(c.id,false).then(prog=>{const ic=prog.courses[0];c.topics=ic.topics||[];c.questions=(ic.questions||[]).map(q=>({...q}));c.papers=ic.papers||[];if(cur()?.v==="course"&&cur().p.c===c.id)render()})
+  cloudCourse(c.id,false).then(prog=>{const ic=prog.courses[0];c.topics=ic.topics||[];c.questions=(ic.questions||[]).map(q=>({...q}));tidyCourse(c);c.papers=ic.papers||[];if(cur()?.v==="course"&&cur().p.c===c.id)render()})
     .catch(e=>{if(cur()?.v==="course")$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
 
 /* ---- Settings › My level ---- */
@@ -3953,7 +3968,7 @@ const _vACourse=VIEWS.aCourse;
 VIEWS.aCourse=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote||c.questions.length||!ADMIN)return _vACourse(st);
   setTitle(cName(c));if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to edit this course. It isn't stored on this phone.</div>`;return}
   $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading the course online…</div>`;
-  cloudCourse(c.id,false).then(pr=>{const ic=pr.courses[0];c.topics=ic.topics||[];c.questions=ic.questions||[];c.papers=ic.papers||[];c.version=ic.version||c.version;if(cur()?.v==="aCourse")render()})
+  cloudCourse(c.id,false).then(pr=>{const ic=pr.courses[0];c.topics=ic.topics||[];c.questions=ic.questions||[];c.papers=ic.papers||[];c.version=ic.version||c.version;tidyCourse(c);if(cur()?.v==="aCourse")render()})
     .catch(e=>{$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">${esc(e.message)}</div>`})};
 
 /* ===== camera: opens as a live sheet with a round shutter (like a modern camera) ===== */
@@ -3978,12 +3993,12 @@ cameraOpen=async function(onShot){if(!navigator.mediaDevices?.getUserMedia)retur
 const _appUpdate=appUpdate;
 appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Connect to the internet, then tap Update app again.");
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
-  let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
+  await noCache("version.json");let latest=null;try{const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store"});if(r.ok)latest=(await r.json()).v}catch(e){}
   if(latest&&latest===APP_VER){try{await cloudSync(false)}catch(e){}return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait for the green ✓ in Actions, about 5 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
   /* download the new app file straight from the network (skipping every cache), check it really is the new version,
      then put it where the phone opens the app from, so the very next start is the new version */
-  let txt="";for(let i=0;i<8;i++){try{const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(r.ok){txt=await r.text();if(!latest||txt.includes(latest))break}}catch(e){}
+  let txt="";for(let i=0;i<8;i++){try{await noCache("version.json","index.html");const r=await fetch("index.html?u="+Date.now(),{cache:"no-store"});if(r.ok){txt=await r.text();if(!latest||txt.includes(latest))break}}catch(e){}
     ov.querySelector("span").textContent="Waiting for the new version to be published… ("+(i+1)+"/8)";await new Promise(r=>setTimeout(r,5000))}
   if(!txt||(latest&&!txt.includes(latest))){ov.remove();return toast("The new version isn't ready yet. Try again in a few minutes.")}
   try{const ks=(await caches.keys()).filter(k=>/^quizzio-/.test(k));const names=ks.length?ks:["quizzio-manual"];
@@ -4406,6 +4421,35 @@ const _finish20=finish;finish=function(note){const live=S&&!S.done;_finish20(not
   if(a.pday!==d){a.pday=d;a.pcoins=0}const n=Math.min(S.res.nOk,Math.max(0,60-(a.pcoins||0)));if(n>0){a.pcoins=(a.pcoins||0)+n;a.coins=(a.coins??100)+n;KV.set("arena",a);setTimeout(()=>toast(`+${n} 🪙 for your right answers`),900)}};
 /* safety net: warn the developer if any screen ever draws too many elements (iPhone memory) */
 setInterval(()=>{try{const n=document.getElementsByTagName("*").length;if(n>2500){const v=cur()?.v;localStorage.setItem("quizzio:big",v+":"+n);if(localStorage.getItem("quizzio:dev")==="1"&&!window.__bigWarned){window.__bigWarned=1;toast(`Developer: the "${v}" screen has ${n} elements. Ask Claude to shorten it.`)}}}catch(e){}},5000);
+
+/* ---- 21-tidy.js ---- */
+/* ================= Question tidy-up: runs on every import and on all saved courses =================
+   Fixes text left over from scanned PDFs (question numbers, answer letters, scanner watermarks, OCR typos),
+   and hides questions that talk about a figure the app doesn't have. Same rules as clean/rules.py. */
+const TIDY_V=1;
+const TD={lead:/^\s*(?:Q(?:uestion)?\s*\.?\s*)?\(?\d{1,3}(?:\s*[):\]]\s*|\.\s+)(?=\S)/i,tailAns:/\s+\d{1,3}\s*\)\s*[A-Ea-e]\s*$/,tailNum:/([\w,?:;.])\s+\d{1,3}\s*\)\s*$/,
+  figNum:/\b(the|in) \d{1,3} (above|below|figure|diagram|graph)\b/gi,cam:/CamScanner|Scanned with/i,authors:/\s+J\.\s*Novignon\b.*$/,
+  fig:/\b(figure|fig\.|diagram|graph|exhibit|chart)\s*(above|below|[\-\u2013\u2212]?\s*\d)|\b(above|below|accompanying|following)\s+(figure|diagram|graph|exhibit|chart|picture|image)\b|\bin the (figure|diagram|graph|exhibit)\b/i,
+  fix:[[/\bJevel\b/g,"level"],[/\btbe\b/g,"the"],[/\bTbe\b/g,"The"],[/\btlie\b/g,"the"],[/\bwbich\b/g,"which"]]};
+function tidyText(t){if(typeof t!=="string")return t;
+  if(TD.cam.test(t)){const m=t.match(/^([\s\S]*[.?!])[^.?!]*(CamScanner|Scanned with)[\s\S]*$/i);t=m?m[1]:t.replace(/CamScanner|Scanned with/gi,"")}
+  t=t.replace(TD.authors,"");for(const[a,b]of TD.fix)t=t.replace(a,b);return t.replace(TD.figNum,"$1 $2").trim()}
+function tidyQText(t){t=tidyText(t);if(typeof t!=="string")return t;t=t.replace(TD.tailAns,"");
+  const m=t.match(TD.tailNum);if(m){const pre=t.slice(0,m.index+1);if((pre.match(/\(/g)||[]).length<=(pre.match(/\)/g)||[]).length)t=pre}
+  let n=0;while(TD.lead.test(t)&&n++<8)t=t.replace(TD.lead,"");return t.trim()}
+/* problem with a question, or "" if fine */
+function tidyProblem(q){if(!q.q||q.q.length<4)return"empty question";if(TD.fig.test(q.q)&&!q.image&&!q.diagram)return"mentions a figure or diagram that isn't attached";
+  if(Array.isArray(q.choices)&&q.choices.some(c=>typeof c==="string"&&!c.trim()))return"has an empty option";return""}
+function tidyQ(q){q.q=tidyQText(q.q);if(Array.isArray(q.choices))q.choices=q.choices.map(c=>typeof c==="string"?tidyText(c):c);return tidyProblem(q)}
+/* tidy one course in place; returns {fixed,hidden} */
+function tidyCourse(c){if(!c||!Array.isArray(c.questions)||!c.questions.length)return{fixed:0,hidden:0};
+  const sig=TIDY_V+":"+c.questions.length+":"+(c.version||"");if(c._tidy===sig)return{fixed:0,hidden:0};
+  let fixed=0,hidden=0;const seen=new Set(),keep=[];
+  for(const q of c.questions){const b=q.q+"|"+(q.choices||[]).join("|");const p=tidyQ(q);if(q.q+"|"+(q.choices||[]).join("|")!==b)fixed++;
+    const k=(q.q+"|"+(q.choices||[]).join("|")+"|"+(q.code||"")+"|"+String(q.image||"").slice(0,200)).toLowerCase().replace(/[^a-z0-9|]/g,"");
+    if(p||(q.type==="mcq"&&seen.has(k))){hidden++;continue}seen.add(k);keep.push(q)}
+  c.questions=keep;c._tidy=TIDY_V+":"+keep.length+":"+(c.version||"");return{fixed,hidden}}
+function tidyAll(){let f=0,h=0;try{for(const{c}of allCourses()){const r=tidyCourse(c);f+=r.fixed;h+=r.hidden;if((r.fixed||r.hidden)&&ADMIN)try{touch(c)}catch(e){}}}catch(e){}if(f||h)try{persist()}catch(e){}return{fixed:f,hidden:h}}
 
 })();</script>
 </body>
