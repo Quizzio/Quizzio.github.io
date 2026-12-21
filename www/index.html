@@ -1018,7 +1018,7 @@ function correct(it){if(!answered(it))return false;const p=it.pick;
   switch(it.type){case"mcq":case"tf":return p===it.answer;
     case"multi":return p.length===it.answer.length&&p.slice().sort((a,b)=>a-b).every((v,i)=>v===it.answer[i]);
     case"fill":return it.accept.some(a=>normT(a)===normT(p)||numEq(a,p));
-    case"code":return it.accept.some(a=>normC(a)===normC(p)||normC(a).replace(/\s+/g," ")===normC(p).replace(/\s+/g," "));
+    case"code":{const L=x=>normC(x).toLowerCase();return it.accept.some(a=>L(a)===L(p)||L(a).replace(/\s+/g," ")===L(p).replace(/\s+/g," "))}
     case"match":return p.every((v,i)=>v===i);
     case"order":return p.every((v,i)=>v===i);case"written":return p===true}return false}
 function itemScore(it,neg){const m=it.marks||1;if(!answered(it))return 0;if(correct(it))return it.hintUsed?m/2:m;return -m*(neg||0)}
@@ -1255,14 +1255,12 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
   else if(it.type==="order")body=`<div class="note" style="margin:-8px 0 8px">Put these in the correct order using the arrows.</div>${it.pick.map((ix,pos)=>`<div class="ord ${lock?(ix===pos?"right":"wrong"):""}"><span class="n">${pos+1}.</span><span class="x">${R(it.items[ix])}</span>
     ${dis?"":`<button data-up="${pos}" aria-label="Move up" ${pos===0?"disabled":""}>↑</button><button data-dn="${pos}" aria-label="Move down" ${pos===it.pick.length-1?"disabled":""}>↓</button>`}</div>`).join("")}
     `;
-  else if(it.type==="written"){const shown=it.shown||lock;
-    body=`<label class="field">Your answer<textarea id="wDraft" rows="5" ${dis?"disabled":""}>${esc(it.draft||"")}</textarea></label>
-    ${!lock?`<button class="btn ghost sm" id="aiMark">Mark my answer with AI</button><div id="aiMk"></div>`:""}
-    ${shown?`<div class="model"><div class="gl">Model answer</div><div>${R(it.model)}</div></div>
-     ${typeof it.pick==="boolean"&&!practice?`<div class="note">You marked yourself <b>${it.pick?"right":"wrong"}</b>. Tap to change.</div>`:""}
-     ${lock?"":`<div class="selfm"><button class="btn ${it.pick===true?"":"ghost"} grow" data-self="1">${ic("check")}I got it right</button><button class="btn ${it.pick===false?"":"ghost"} grow" data-self="0">${ic("x")}I got it wrong</button></div>`}`
-     :`<button class="btn ghost wide" id="reveal" ${dis?"disabled":""}>Show the model answer</button>`}`}
-  else body=`<label class="field">${it.type==="code"?"Your answer (exact output)":"Your answer"}
+  else if(it.type==="written"){const shown=it.shown||lock;const mx=it.marks||10;
+    body=`<label class="field">Your answer<textarea id="wDraft" rows="5" ${dis||shown?"disabled":""}>${esc(it.draft||"")}</textarea></label>
+    ${shown?`<div class="explain ${it.pick?"":"no"}"><div><b>${it.pick?"Well done":"Not enough yet"}: ${fmtN(it.autoScore??0)} / ${mx}</b><br>${esc(it.markNote||"")}</div></div>
+     <div id="aiMk"></div><div class="model"><div class="gl">Model answer</div><div>${R(it.model)}</div></div>`
+     :`<button class="btn wide" id="wCheck" ${dis?"disabled":""}>Check my answer</button><p class="small mute" style="margin:6px 0 0">Quizzio marks your answer against the model answer.</p>`}`}
+  else body=`<label class="field">${it.type==="code"?"Your answer (exact output)":"Your answer"} <span class="small mute">· type in small letters</span>
     ${it.type==="code"?`<textarea id="txt" class="mono ans ${lock?(ok?"right":"wrong"):""}" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" ${dis?"disabled":""}>${esc(it.pick??"")}</textarea>`
     :`<input id="txt" class="ans ${lock?(ok?"right":"wrong"):""}" autocomplete="off" autocapitalize="off" value="${esc(it.pick??"")}" ${dis?"disabled":""}>`}</label>
     `;
@@ -1297,6 +1295,14 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
   $("app").onclick=quizClick;
   runTimer(lock||expired)};
 function markCell(){const it=S.items[S.i],c=$("app").querySelector(`.cell[data-k="${S.i}"]`);if(c&&S.o.mode!=="practice")c.classList.toggle("ans",answered(it))}
+/* written answers: Quizzio marks them, the student can't mark themselves */
+const STOPW=new Set("the a an and or of to in on for is are be by with as at it this that from into then than its their there these those which what when where while do does if else end".split(" "));
+function kw(s){return[...new Set(String(s).toLowerCase().replace(/[^a-z0-9+\-*/=<>% ]/g," ").split(/\s+/).filter(w=>w&&(w.length>2||/\d|[+\-*/=<>%]/.test(w))&&!STOPW.has(w)))]}
+function markWritten(it){const d=(it.draft||"").trim();if(!d)return toast("Type your answer first.");const mx=it.marks||10;
+  const want=kw(it.model),got=new Set(kw(d));const hit=want.filter(w=>got.has(w)).length;const r=want.length?hit/want.length:0;
+  const sc=Math.round(Math.min(1,r*1.25)*mx*2)/2;it.autoScore=sc;it.pick=sc>=mx/2;it.shown=true;
+  const miss=want.filter(w=>!got.has(w)).slice(0,6);it.markNote=it.pick?(miss.length?"Also mention: "+miss.join(", ")+".":"You covered the key points."):"Your answer is missing key points: "+miss.join(", ")+". Compare it with the model answer.";
+  lockIt(it);render();if(navigator.onLine&&typeof aiMark==="function")aiMark(it).catch(()=>{});autoAdv(6000)}
 function lockIt(it){it.locked=true;const ok=correct(it);feedback(ok);if(ok)setTimeout(()=>burst($("app").querySelector(".ch.right,.ans.right,.explain")),30);if(!it.srsDone){srsUpdate(it._k,ok,it.topic);it.srsDone=true;saveUser()}}
 function checkIt(){const it=S.items[S.i];if(!answered(it)&&it.type!=="order"){toast(it.type==="match"?"Match at least one item first.":"Answer first.");return}if(it.type==="order")it.touched=true;lockIt(it);render()}
 function autoAdv(delay){if(!PREFS.autoNext||!S||S.done)return;const at=S.i;if(at>=S.items.length-1)return;setTimeout(()=>{if(S&&!S.done&&S.i===at&&S.holdAt!==at&&cur()?.v==="quiz"){S.i++;render()}},delay)}
@@ -1315,6 +1321,7 @@ function askSubmit(){const fl=S.items.filter(x=>x.flag).length;
   const left=S.items.filter(x=>!answered(x)).length;if(left)confirmBox(`${plural(left,"question")} unanswered. Submit anyway?`,"Submit",finish);else finish()}
 function quizClick(e){const t=e.target.closest("button");if(!t||t.disabled)return;const it=S.items[S.i],d=t.dataset;
   if(t.id==="reveal"){it.shown=true;render()}
+  if(t.id==="wCheck")markWritten(it);
   else if(d.self!=null)choose(d.self==="1");
   else if(d.c!=null)choose(+d.c);
   else if(d.tf!=null)choose(d.tf==="true");
@@ -2921,9 +2928,9 @@ Model answer: ${it.model}
 Student's answer: ${draft}
 Return JSON only: {"score": number from 0 to ${mx}, "feedback": "2-4 sentences: what was good, what was missing, how to improve"}`;
   try{const t=await freeAI(p,false,"auto");const j=JSON.parse(String(t).replace(/^[\s\S]*?(\{)/,"{").replace(/\}[^}]*$/,"}"));const sc=Math.max(0,Math.min(mx,+j.score||0));
-    it.aiScore=sc;it.pick=sc>=mx/2;it.shown=true;if(S.o.mode==="practice"&&!it.locked)lockIt(it);render();
+    it.aiScore=sc;it.autoScore=sc;it.pick=sc>=mx/2;it.shown=true;it.markNote=j.feedback||it.markNote;if(!it.locked)lockIt(it);render();
     const o2=$("aiExOut")||$("aiMk");if(o2)o2.innerHTML=`<div class="explain ${sc>=mx/2?"":"no"}"><div><b>AI mark: ${fmtN(sc)} / ${mx}</b><br>${esc(j.feedback||"")}</div></div>`}
-  catch(e){const o3=$("aiExOut")||$("aiMk");if(o3)o3.innerHTML=`<div class="explain no"><div>Couldn't mark it: ${esc(e.message||"AI busy")}. Mark yourself using the model answer.</div></div>`}}
+  catch(e){const o3=$("aiExOut")||$("aiMk");if(o3)o3.innerHTML=``}}
 const fmtN=v=>Math.round(v*10)/10;
 /* photo a question (vision) */
 function photoQ(c){if(!navigator.onLine)return toast("Connect to the internet to solve a photo.");
@@ -4426,7 +4433,7 @@ setInterval(()=>{try{const n=document.getElementsByTagName("*").length;if(n>2500
 /* ================= Question tidy-up: runs on every import and on all saved courses =================
    Fixes text left over from scanned PDFs (question numbers, answer letters, scanner watermarks, OCR typos),
    and hides questions that talk about a figure the app doesn't have. Same rules as clean/rules.py. */
-const TIDY_V=1;
+const TIDY_V=2;
 const TD={lead:/^\s*(?:Q(?:uestion)?\s*\.?\s*)?\(?\d{1,3}(?:\s*[):\]]\s*|\.\s+)(?=\S)/i,tailAns:/\s+\d{1,3}\s*\)\s*[A-Ea-e]\s*$/,tailNum:/([\w,?:;.])\s+\d{1,3}\s*\)\s*$/,
   figNum:/\b(the|in) \d{1,3} (above|below|figure|diagram|graph)\b/gi,cam:/CamScanner|Scanned with/i,authors:/\s+J\.\s*Novignon\b.*$/,
   fig:/\b(figure|fig\.|diagram|graph|exhibit|chart)\s*(above|below|[\-\u2013\u2212]?\s*\d)|\b(above|below|accompanying|following)\s+(figure|diagram|graph|exhibit|chart|picture|image)\b|\bin the (figure|diagram|graph|exhibit)\b/i,
@@ -4434,7 +4441,9 @@ const TD={lead:/^\s*(?:Q(?:uestion)?\s*\.?\s*)?\(?\d{1,3}(?:\s*[):\]]\s*|\.\s+)(
 function tidyText(t){if(typeof t!=="string")return t;
   if(TD.cam.test(t)){const m=t.match(/^([\s\S]*[.?!])[^.?!]*(CamScanner|Scanned with)[\s\S]*$/i);t=m?m[1]:t.replace(/CamScanner|Scanned with/gi,"")}
   t=t.replace(TD.authors,"");for(const[a,b]of TD.fix)t=t.replace(a,b);return t.replace(TD.figNum,"$1 $2").trim()}
-function tidyQText(t){t=tidyText(t);if(typeof t!=="string")return t;t=t.replace(TD.tailAns,"");
+/* formatting tags in question text (<b>Case study</b>) — but never in questions about HTML itself */
+function untag(t){if(/\b(x?html|tag|element|markup|well-formed)\b/i.test(t))return t;return t.replace(/<(b|strong|i|em|u)>([^<]*)<\/\1>/gi,"$2").replace(/<br\s*\/?>/gi," ").replace(/&nbsp;/g," ")}
+function tidyQText(t){t=tidyText(t);if(typeof t!=="string")return t;t=untag(t);t=t.replace(TD.tailAns,"");
   const m=t.match(TD.tailNum);if(m){const pre=t.slice(0,m.index+1);if((pre.match(/\(/g)||[]).length<=(pre.match(/\)/g)||[]).length)t=pre}
   let n=0;while(TD.lead.test(t)&&n++<8)t=t.replace(TD.lead,"");return t.trim()}
 /* problem with a question, or "" if fine */
@@ -4450,6 +4459,12 @@ function tidyCourse(c){if(!c||!Array.isArray(c.questions)||!c.questions.length)r
     if(p||(q.type==="mcq"&&seen.has(k))){hidden++;continue}seen.add(k);keep.push(q)}
   c.questions=keep;c._tidy=TIDY_V+":"+keep.length+":"+(c.version||"");return{fixed,hidden}}
 function tidyAll(){let f=0,h=0;try{for(const{c}of allCourses()){const r=tidyCourse(c);f+=r.fixed;h+=r.hidden;if((r.fixed||r.hidden)&&ADMIN)try{touch(c)}catch(e){}}}catch(e){}if(f||h)try{persist()}catch(e){}return{fixed:f,hidden:h}}
+/* keep the question map scrolled to the current question (it scrolls inside its own box on laptops) */
+function mapFollow(){try{const c=document.querySelector("#sheet .cell.cur");if(!c)return;let b=c.parentElement;
+  while(b&&b.id!=="app"){const st=getComputedStyle(b);if(/(auto|scroll)/.test(st.overflowY)&&b.scrollHeight>b.clientHeight+4)break;b=b.parentElement}
+  if(!b||b.id==="app")return;const r=c.getBoundingClientRect(),br=b.getBoundingClientRect();
+  if(r.top<br.top+8||r.bottom>br.bottom-8)b.scrollTop+=r.top-br.top-b.clientHeight/2+r.height/2}catch(e){}}
+setInterval(()=>{if(typeof S!=="undefined"&&S&&!S.done&&S.__mapI!==S.i){S.__mapI=S.i;mapFollow()}},300);
 
 })();</script>
 </body>
