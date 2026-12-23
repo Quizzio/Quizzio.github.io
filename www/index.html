@@ -12,13 +12,15 @@ __step("loading page")})();</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: mediastream:; connect-src 'self' https: data: blob:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0f211b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Quizzio">
-<script>(function(){try{var dark=matchMedia("(prefers-color-scheme: dark)").matches;var c=dark?"#1c1c1e":"#ffffff";
-document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.removeAttribute("media");m.content=c});document.documentElement.style.background=c;document.documentElement.style.colorScheme=dark?"dark":"light"}catch(e){}})();</script>
+<script>/* use the student's chosen background from the very first moment, so nothing opens in another colour */
+(function(){try{var r=document.documentElement,L="green";try{L=localStorage.getItem("qzLook")||"green"}catch(e){}
+var dark=L==="green"||matchMedia("(prefers-color-scheme: dark)").matches,C={green:["#0f211b","#0f211b"],sand:["#fbf6ec","#17140f"],blue:["#f3f7fc","#111822"],white:["#ffffff","#1c1c1e"]},c=(C[L]||C.white)[dark?1:0];
+r.dataset.look=L;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.removeAttribute("media");m.content=c});r.style.background=c;if(L!=="green")r.style.colorScheme=dark?"dark":"light"}catch(e){}})();</script>
 <script>/* iPhone home-screen app: known before the first paint, so nothing is ever pinned to the top edge */if(navigator.standalone===true){var r=document.documentElement;r.classList.add("ios-app");
 /* icons added from now on start below the clock (no space reserved at the top); older icons still run behind it */
 window.__clock=function(){var d=document.createElement("div");d.style.cssText="position:absolute;visibility:hidden;width:1px;height:env(safe-area-inset-top)";r.appendChild(d);r.classList.toggle("ios-below",d.offsetHeight<1);d.remove()};window.__clock()}</script>
@@ -987,6 +989,9 @@ html.ios-app .splash,html.ios-app .acc-gate{position:absolute}
 /* iPhone: tells the phone which colour to give the clock area, so it adds no line of its own. It paints nothing itself. */
 #edge{display:none}
 html.ios-below #edge{display:block;position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--bg);-webkit-background-clip:text;background-clip:text;pointer-events:none;z-index:99}
+
+/* the opening screen is the same colour as the app */
+.splash{background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1257,11 +1262,13 @@ let actx;function feedback(ok){
   if(PREFS.vibrate&&!ok){try{AB&&AB.vibrate?AB.vibrate(120):navigator.vibrate&&navigator.vibrate(120)}catch(e){}}}
 
 /* ---- appearance ---- */
-function applyPrefs(){const r=document.documentElement;r.dataset.look=PREFS.look||"green";if(PREFS.theme)r.dataset.theme=PREFS.theme;else delete r.dataset.theme;
+function applyPrefs(){const r=document.documentElement;r.dataset.look=PREFS.look||"green";try{localStorage.setItem("qzLook",r.dataset.look)}catch(e){}if(PREFS.theme)r.dataset.theme=PREFS.theme;else delete r.dataset.theme;
   if(PREFS.contrast)r.dataset.contrast="high";else delete r.dataset.contrast;r.style.fontSize=Math.round(16*(PREFS.scale||1))+"px";
   const s=settings();r.style.setProperty("--accent",/^#[0-9a-f]{6}$/i.test(s.color)?s.color:"#c4161c");
   $("barLogo").innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:"";
-  delete r.dataset.theme;setTimeout(()=>{const bg=getComputedStyle(document.body).backgroundColor||"#000000";document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.removeAttribute("media");m.content=bg});document.documentElement.style.background=bg},0)}
+  delete r.dataset.theme;setTimeout(()=>{const bg=getComputedStyle(document.body).backgroundColor||"#000000";document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.removeAttribute("media");m.content=bg});document.documentElement.style.background=bg;paintEdge(bg)},0)}
+/* iPhone keeps the first colour it saw at the top edge until that piece is removed, so a new colour gets a new piece */
+function paintEdge(bg){const e=$("edge");if(!e||e.dataset.c===bg)return;const n=e.cloneNode(false);n.dataset.c=bg;n.style.backgroundColor=bg;e.remove();requestAnimationFrame(()=>{if(!$("edge"))document.body.prepend(n)})}
 const appName=()=>{const n=settings().appName;return(!n||n==="Examiner"||n==="Quizora")?"Quizzio":n};
 
 /* ---- 02-ui.js ---- */
@@ -1318,7 +1325,7 @@ function render(){document.documentElement.dataset.v=cur().v;try{$("app").classL
   $("tabbar").classList.toggle("hide",inQuiz||v==="onboard"||v==="battle");
   /* the five main pages need no top bar; data-nav says the menu is showing */
   document.body.classList.toggle("arena",["battle","arena","duel"].includes(v));
-  try{const bg=getComputedStyle(document.body).backgroundColor;$$("meta[name=theme-color]").forEach(m=>{if(m.content!==bg)m.content=bg})}catch(e){}
+  try{const bg=getComputedStyle(document.body).backgroundColor;$$("meta[name=theme-color]").forEach(m=>{if(m.content!==bg)m.content=bg});paintEdge(bg)}catch(e){}
   const rd=document.documentElement.dataset;
   if(stack.length<=2&&["home","review","arena","progress","settings"].includes(v))rd.main="1";else delete rd.main;
   if(inQuiz||v==="onboard"||v==="battle")delete rd.nav;else rd.nav="1";
