@@ -960,20 +960,24 @@ html[data-main] .bar{height:env(safe-area-inset-top)!important;background:var(--
 html[data-main] #app{padding-top:14px}
 body.arena #app{background:linear-gradient(180deg,#0b1030,#0b103000 90px),radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030)}
 
-/* phone main pages (not the Arena): a solid bar with the app name and profile button stays put; the greeting and everything else scroll under it */
+/* phone main pages: a solid bar with the app name and profile button stays put; the greeting and everything else scroll under it */
 @media(max-width:759.98px){
- html[data-main]:not([data-v=arena]) .bar{height:calc(env(safe-area-inset-top) + 52px)!important;padding:env(safe-area-inset-top) 18px 0!important;border-bottom:1px solid transparent!important}
- html[data-main]:not([data-v=arena]) .bar.scrolled{border-bottom-color:var(--line)!important}
- html[data-main]:not([data-v=arena]) .bar #barLogo{display:block!important}
- html[data-main]:not([data-v=arena]) .bar #barLogo img{display:block}
- html[data-main]:not([data-v=arena]) .bar .t{display:block!important;opacity:1;font-size:1.125rem;font-weight:800;padding-left:4px}
- html[data-main]:not([data-v=arena]) .bar #barLogo:empty+.t{padding-left:0}
- html[data-main]:not([data-v=arena]) .bar #profileBtn:not(.hide){display:grid;position:static;box-shadow:none!important}
- html[data-main]:not([data-v=arena]) #app{padding-top:2px}
+ html[data-main] .bar{height:calc(env(safe-area-inset-top) + 52px)!important;padding:env(safe-area-inset-top) 18px 0!important;border-bottom:1px solid transparent!important}
+ html[data-main] .bar.scrolled{border-bottom-color:var(--line)!important}
+ html[data-main] .bar #barLogo{display:block!important}
+ html[data-main] .bar #barLogo img{display:block}
+ html[data-main] .bar .t{display:block!important;opacity:1;font-size:1.125rem;font-weight:800;padding-left:4px}
+ html[data-main] .bar #barLogo:empty+.t{padding-left:0}
+ html[data-main] .bar #profileBtn:not(.hide){display:grid;position:static;box-shadow:none!important}
+ html[data-main] #app{padding-top:2px}
  html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:0}
  /* the bar already says Settings */
  html[data-main][data-v=settings] #app>h1:first-child{display:none}
 }
+
+/* the line under the top bar is always there */
+.bar,.bar.scrolled{border-bottom-color:var(--line)}
+@media(max-width:759.98px){html[data-main] .bar,html[data-main] .bar.scrolled{border-bottom-color:var(--line)!important}}
 </style>
 </head>
 <body>
@@ -1669,7 +1673,6 @@ VIEWS.profiles=()=>{setTitle("Students on this phone");
 function courseItem(c,extra=""){const b=courseBest(c);
   const nw=KV.get("newQ",{})[c.id];return `<button class="item" data-c="${esc(c.id)}" style="${hueVars(c.id)}">${codeBadge(c)}<span class="main"><b>${esc(c.title)}${nw?` <span class="newq">+${nw.n} new</span>`:""}</b><span class="meta">${extra||`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}`}</span></span>${ring(b)}</button>`}
 VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||"").trim().toLowerCase();
-  const recent=[...new Set(U.hist.flatMap(h=>h.courses||[]))].map(id=>courseById(id)).filter(x=>x[1]).slice(0,3);
   const hour=new Date().getHours(),greet=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
   const myP=pr&&pr.program&&findP(pr.program),due=dueKeys().length,doneToday=U.daily.done[today()],streak=streakNow();
   let results="";
@@ -1689,7 +1692,6 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
   ${q?results:`
   ${myP?`<div class="sec-h"><h3>Your courses</h3><button class="btn ghost sm" data-p="${esc(myP.id)}" data-lv="${pr.level}">Level ${pr.level}</button></div>
    <div class="list">${myP.courses.filter(c=>c.level===pr.level).sort((a,b)=>a.semester-b.semester||(a.code||a.title).localeCompare(b.code||b.title)).slice(0,6).map(c=>courseItem(c,`Semester ${c.semester}, ${plural(c.questions.length,"question")}`)).join("")}</div>`:""}
-  ${recent.length?`<div class="sec-h"><h3>Continue practising</h3></div><div class="list">${recent.map(([p,c])=>courseItem(c,`Level ${c.level}, Semester ${c.semester}`)).join("")}</div>`:""}
   <div class="sec-h"><h3>Programs</h3></div>
   ${DATA.programs.length?`<div class="list">${homeProgs(myP).map(p=>{const n=p.courses.reduce((a,c)=>a+(c.questions.length||c.qn||0),0);
     return `<button class="item" data-p="${esc(p.id)}"><span class="badge-c" style="background:#17181c">${ic("book")}</span><span class="main"><b>${esc(p.name)}</b><span class="meta">${plural(p.courses.length,"course")}, ${plural(n,"question")}${p.sample?", sample content":""}</span></span>${ic("chev").replace("<svg",'<svg class="chev"')}</button>`}).join("")}</div>${homeProgs(myP).length<DATA.programs.length?`<button class="btn ghost wide mt" id="hBrowse">Browse all ${DATA.programs.length.toLocaleString()} programmes</button>`:""}`
@@ -2083,10 +2085,10 @@ function importDialog(cb){openModal(`<h3>Import a content pack</h3><p class="sma
   <div class="row"><label class="btn" for="ipFile" style="cursor:pointer">Choose file</label><input type="file" id="ipFile" accept=".json,.pdf,.docx,.txt,application/json,application/pdf,text/plain" class="hide"></div><p class="small mute" style="margin:6px 0 0">You can also choose a PDF, Word or text file of questions and answers.</p>
   <label class="field">…or paste the pack's text<textarea id="ipTxt" class="mono" rows="6"></textarea></label>${mbtns("Import")}`);
   const run=async txt=>{const lo=looseJSON(txt);if(lo&&!lo.programs&&!Array.isArray(lo)&&lo.format!=="quizpack-locked-1"&&isQList(lo)){closeModal();return qListDialog(lo,cb)}if(Array.isArray(lo)&&isQList(lo)&&!lo[0]?.courses){closeModal();return qListDialog(lo,cb)}
-    const body=lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt,pv=await packPreview(body);
+    const body=lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt;if(!run.ok)await importPrep(body,m=>{$("mMsg").textContent=m});const pv=await packPreview(body);
     if(pv&&!run.ok){run.ok=1;$("mMsg").className="pvwrap";$("mMsg").innerHTML=`<div class="pvbox"><b>What this file will do</b>${pv.map(x=>`<div class="pvrow ${x.mismatch||x.noUni?"warn":""}"><b>${esc(x.uni?x.uni+" › ":"")}${esc(x.name)}</b>${x.isNew?" <i>(new programme)</i>":""}
      ${x.nNew||x.nCh?`<div style="margin-top:6px">${x.lines.filter(l=>!l.skip).map(l=>`<div class="pvc"><b>${esc(l.n)}</b>${l.nw?"<br>New course with "+plural(l.a,"question"):`<br>${l.a?`➕ ${plural(l.a,"new question")}`:""}${l.a&&l.b?" · ":""}${l.b?`✏️ ${plural(l.b,"question")} updated`:""}<br><span class="small">${l.from} → ${plural(l.to,"question")}</span>`}</div>`).join("")}</div>`:`<div style="margin-top:6px">Nothing new. Every question in this file is already in the app.</div>`}
-     ${x.lines.filter(l=>l.skip).map(l=>`<div class="small">⏭️ ${esc(l.n)} skipped: open this course once to download it, then import again.</div>`).join("")}
+     ${x.lines.filter(l=>l.skip).map(l=>`<div class="small">⏭️ ${esc(l.n)} could not be downloaded, so it will be skipped. Check your internet, then choose the file again.</div>`).join("")}
      ${x.mismatch?`<div class="small">⚠️ This file says a different university from the programme already in the app.</div>`:x.noUni?`<div class="small">⚠️ No university is named in this file.</div>`:""}</div>`).join("")}<p class="small" style="margin:6px 0 0">Nothing else will change. Tap <b>Import</b> to add these, or <b>Cancel</b>.</p></div>`;$("mYes").textContent="Import";run.txt=body;return}
     if(run.txt&&!txt)txt=run.txt;
     const r=await importPack(lo&&!txt.trim().startsWith("{")?JSON.stringify(lo):txt,{admin:true});if(r.err)$("mMsg").textContent=r.err;else{closeModal();openModal(`<h3>Imported</h3><p style="margin:0;white-space:pre-wrap">${esc(r.msg)}</p><div class="row end"><button class="btn" data-close>OK</button></div>`);applyPrefs();cb?cb():render()}};
@@ -2496,11 +2498,11 @@ async function importPack(txt,opts={}){
       const iv=+ic.version||0;
       if(opts.admin&&c&&c.remote&&!c.questions.length){log.push(`${cName(c)}: skipped. Its questions aren't on this phone yet, so open the course once to download it, then import again.`);continue}
       if(opts.admin&&c&&c.questions.length){const topics0=[],map0={};for(const it of ic.topics||[]){if(!it||!it.name)continue;const ex=c.topics.find(x=>x.id===String(it.id)||x.name.toLowerCase()===String(it.name).toLowerCase());if(ex)map0[it.id]=ex.id;else{const t={id:String(it.id||uid()),name:String(it.name)};c.topics.push(t);map0[it.id]=t.id}}
-        let nNew=0,nCh=0,nSame=0;const bySig=new Map(c.questions.map(q=>[qSig(q),1])),txt=new Set(c.questions.map(q=>qText(q)));
+        let nNew=0,nCh=0,nSame=0;const have=new Set(c.questions.map(qKey)),txt0=c.code+"|"+c.title;if(c.id===ic.id){if(ic.code)c.code=String(ic.code);c.title=String(ic.title)}const renamed=txt0!==c.code+"|"+c.title;
         for(const iq of ic.questions||[]){const r=cleanQ({...iq,topic:map0[iq.topic]??iq.topic},c.topics);if(r[0]){bad++;continue}const q=r[1];const i=c.questions.findIndex(x=>x.id===q.id);
-          if(i>=0){if(qSig(c.questions[i])===qSig(q))nSame++;else{c.questions[i]=q;nCh++}}else if(bySig.has(qSig(q))||txt.has(qText(q)))nSame++;else{c.questions.push(q);nNew++}}
+          if(i>=0){if(qSig(c.questions[i])===qSig(q))nSame++;else{c.questions[i]=q;nCh++}}else if(have.has(qKey(q)))nSame++;else{c.questions.push(q);have.add(qKey(q));nNew++}}
         for(const pp of Array.isArray(ic.papers)?ic.papers:[]){if(!pp||!pp.id||!Array.isArray(pp.sections))continue;const i=(c.papers=c.papers||[]).findIndex(x=>x.id===pp.id);if(i>=0)c.papers[i]=pp;else c.papers.push(pp)}
-        if(nNew||nCh){c.version=Math.max(+c.version||0,iv)+1;c.updated=today();c.dirty=true;delete c.remote;log.push(`${cName(c)}: ${nNew} new, ${nCh} changed, ${nSame} already there → now v${c.version} (${plural(c.questions.length,"question")})`);nq+=nNew+nCh}
+        if(nNew||nCh||renamed){c.version=Math.max(+c.version||0,iv)+1;c.updated=today();c.dirty=true;delete c.remote;log.push(`${cName(c)}: ${nNew} new, ${nCh} changed, ${nSame} already there → now v${c.version} (${plural(c.questions.length,"question")})`);nq+=nNew+nCh}
         else log.push(`${cName(c)}: no new questions (all ${nSame} already there)`);continue}
       if(c&&iv&&c.version&&iv<=c.version){if(iv<c.version)log.push(`${cName(c)}: kept your newer v${c.version} (pack has v${iv})`);continue}
       const topics=[],map={};for(const it of ic.topics||[]){if(!it||!it.name)continue;const t={id:String(it.id||uid()),name:String(it.name)};if(it.notes)t.notes=String(it.notes);topics.push(t);map[it.id]=t.id}
@@ -2656,6 +2658,14 @@ function qListDialog(o,cb){const conv=convertQList(o);const all=[];DATA.programs
 
 /* question fingerprints for exact change counts */
 const qText=q=>String(q.q||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim().toLowerCase();
+/* two questions are the same only if the text, the options AND the picture match: many diagram and matching questions share one sentence */
+const qKey=q=>{const o=q.choices||q.items||q.pairs;return JSON.stringify([q.type,qText(q),o?o.map(x=>JSON.stringify(x)).sort():JSON.stringify(q.answer??q.accept??q.model??null),q.image?fnv(String(q.image)):"",q.code||""])};
+/* courses that are only a name on this phone: download them first, so an import can add to them instead of skipping them */
+async function importPrep(txt,say){let o;try{o=typeof txt==="string"?JSON.parse(txt):txt;if(o&&o.format==="quizpack-locked-1")o=JSON.parse(await unlockText(o))}catch(e){return}
+  const progs=Array.isArray(o)?o:o?.programs;if(!Array.isArray(progs)||!cloudReady()||!navigator.onLine)return;const want=[];
+  for(const ip of progs){const p=ip&&DATA.programs.find(x=>x.id===ip.id);if(!p)continue;for(const ic of ip.courses||[]){const c=ic&&p.courses.find(x=>x.id===ic.id);if(c&&c.remote&&!c.questions.length)want.push(c)}}
+  let n=0;const total=want.length,one=async()=>{while(want.length){const c=want.shift(),v=c.version;try{c.version=0;const r=await cloudCourse(c.id,true);if(r&&r.err)throw new Error(r.err)}catch(e){c.version=v}n++;if(say)say(`Getting the online courses first: ${n} of ${total}`)}};
+  if(total){if(say)say(`Getting the online courses first: 0 of ${total}`);await Promise.all([one(),one(),one()])}}
 const qSig=q=>JSON.stringify([q.type,qText(q),q.choices||q.items||q.pairs||null,q.answer??q.accept??q.model??null]);
 /* preview what a pack will change, before importing (same rules as the admin import) */
 async function packPreview(txt){let o;try{o=typeof txt==="string"?JSON.parse(txt):txt}catch(e){return null}
@@ -2667,8 +2677,8 @@ async function packPreview(txt){let o;try{o=typeof txt==="string"?JSON.parse(txt
     for(const ic of cs){const old=ex?.courses.find(x=>x.id===ic.id)||ex?.courses.find(x=>x.code&&x.code===ic.code&&x.level===+ic.level&&x.semester===+ic.semester);const qs=ic.questions||[];
       if(!old){cNew++;nNew+=qs.length;lines.push({n:ic.code?ic.code+' '+ic.title:ic.title,a:qs.length,b:0,from:0,to:qs.length,nw:1});continue}
       if(old.remote&&!old.questions.length){cSkip++;lines.push({n:cName(old),skip:1});continue}
-      const ids=new Map(old.questions.map(q=>[q.id,q])),sig=new Set(old.questions.map(qSig)),tx=new Set(old.questions.map(qText));let a=0,b=0,same=0;
-      for(const q of qs){const o2=ids.get(q.id);if(o2){if(qSig(o2)===qSig(q))same++;else b++}else if(sig.has(qSig(q))||tx.has(qText(q)))same++;else a++}
+      const ids=new Map(old.questions.map(q=>[q.id,q])),sig=new Set(old.questions.map(qKey));let a=0,b=0,same=0;
+      for(const q of qs){const o2=ids.get(q.id);if(o2){if(qSig(o2)===qSig(q))same++;else b++}else if(sig.has(qKey(q)))same++;else a++}
       nNew+=a;nCh+=b;nSame+=same;if(a||b){cCh++;lines.push({n:cName(old),a,b,from:old.questions.length,to:old.questions.length+a})}}
     return{name:ip.name,uni:u?(u.short||u.name):uniId?uniId.toUpperCase():"",noUni:!uniId,isNew:!ex,mismatch:!!(ex&&ip.uni&&ex.uni&&ex.uni!==ip.uni),
       courses:cs.length,qs:cs.reduce((a,c)=>a+(c.questions||[]).length,0),cCh,cNew,cSkip,nNew,nCh,nSame,lines}})}
@@ -4441,7 +4451,7 @@ setInterval(()=>{const a=["battle","arena","duel"].includes(cur()?.v);if(documen
 
 /* ---------- lobby ---------- */
 function botDlg(){go("arena")}
-VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
+VIEWS.arena=()=>{setTitle("Arena");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
   const sel=KV.get("arenaC",cs[0]?.id),pct=rk.next?Math.round((a.xp-rk.at)/(rk.next[0]-rk.at)*100):100;
   $("app").innerHTML=`<div class="arena-wrap">
    <div class="ahero"><div class="aglow"></div><div class="atitle">BATTLE<br>ARENA</div><p>Win coins, climb the leagues and beat the Grandmaster.</p>${coinChip()}</div>
