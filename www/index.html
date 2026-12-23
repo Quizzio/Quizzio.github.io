@@ -923,6 +923,26 @@ html[data-look=green]:not([data-v=course]) .item[data-c] .ring .tr,html[data-loo
 html.ios-app,html.ios-app body{height:100vh}
 html.ios-app body{bottom:auto}
 @media (prefers-color-scheme:dark){html:not([data-v=course]) .item[data-c] .ring .tr,html:not([data-v=course]) .item[data-c] .ring .v{stroke:var(--hl,var(--gold))!important}}
+
+/* ===== Space: no empty top strip on the main pages; side menu on wide screens ===== */
+html[data-main] .bar{min-height:0!important;height:0!important;padding:0!important;border:0!important;overflow:visible;background:none}
+html[data-main] .bar #back,html[data-main] .bar #barLogo,html[data-main] .bar .t{display:none!important}
+html[data-main] #app{padding-top:calc(env(safe-area-inset-top) + 14px)}
+html[data-main] .bar #profileBtn{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:18px;transition:opacity .15s}
+html[data-main] .bar.scrolled #profileBtn{opacity:0;pointer-events:none}
+html[data-main]:not([data-v=home]) .bar #profileBtn{display:none}
+html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:56px}
+@media(min-width:760px){
+ .bar{min-height:48px!important;padding-top:max(env(safe-area-inset-top),4px)!important;padding-bottom:4px!important}
+ .bar button{min-height:40px}
+ html[data-nav] body{padding-left:88px}
+ html[data-nav] #tabbar{position:absolute!important;left:0;top:0;bottom:0;right:auto;width:88px;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 14px) 6px 72px!important;border-top:0;border-right:1px solid var(--line)}
+ html[data-nav] #tabbar button{width:100%;min-height:58px!important;flex:none}
+ html[data-nav] .bar #profileBtn{display:grid!important;position:fixed;left:24px;right:auto;top:auto;bottom:18px;z-index:7;opacity:1!important;pointer-events:auto!important}
+ html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:0}
+ html[data-main][data-v=home] #app{padding-left:max(24px,calc((100% - 1080px)/2));padding-right:max(24px,calc((100% - 1080px)/2))}
+}
+@media(min-width:960px){html[data-main][data-v=home] #app .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}html[data-main][data-v=home] #app .list>*{margin:0}}
 </style>
 </head>
 <body>
@@ -1252,6 +1272,10 @@ function render(){document.documentElement.dataset.v=cur().v;try{$("app").classL
   $("back").classList.toggle("hide",stack.length<2&&v==="home");$("bar").classList.toggle("root",stack.length<2&&["home","review","arena","progress","settings"].includes(v));
   const root=TAB_OF[stack[0].v]||"home";const inQuiz=v==="quiz"&&S&&!S.done;
   $("tabbar").classList.toggle("hide",inQuiz||v==="onboard"||v==="battle");
+  /* the five main pages need no top bar; data-nav says the menu is showing */
+  const rd=document.documentElement.dataset;
+  if(stack.length<=2&&["home","review","arena","progress","settings"].includes(v))rd.main="1";else delete rd.main;
+  if(inQuiz||v==="onboard"||v==="battle")delete rd.nav;else rd.nav="1";
   $$("#tabbar [data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===root));
   const pr=profile();$("profileBtn").textContent=pr?initials(pr.name):"+";$("profileBtn").classList.toggle("hide",inQuiz||v==="onboard");
   updateDue();
@@ -1260,6 +1284,7 @@ function render(){document.documentElement.dataset.v=cur().v;try{$("app").classL
   navDir="";lastKey=key;$("bar").classList.toggle("hide",v==="onboard")}
 function setTitle(t){$("title").textContent=t;document.title=t===appName()?t:t+" · "+appName()}
 $("back").onclick=back;
+$("app").addEventListener("scroll",()=>$("bar").classList.toggle("scrolled",$("app").scrollTop>12),{passive:true});
 $$("#tabbar [data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $("profileBtn").onclick=()=>{if(cur().v!=="profiles")go("profiles")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("modal").classList.contains("hide"))closeModal()});
