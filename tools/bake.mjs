@@ -10,6 +10,12 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const p = (...a) => path.join(root, ...a);
 
 let html = fs.readFileSync(p("www/index.html"), "utf8");
+// Offline safety: when the phone has no data the questions download can hang, so it gives up after 8 seconds
+// and the app opens with the questions it already saved.
+{ const oldSeed = 'try{const r0=await fetch(st.ext,{cache:"no-cache"});if(!r0.ok)return;raw=await r0.text()}catch(e){return}';
+  const newSeed = 'try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);const r0=await fetch(st.ext,{cache:"no-cache",signal:ac.signal});clearTimeout(tm);if(!r0.ok)return;raw=await r0.text();if(!raw.trim().startsWith("{"))return}catch(e){return}';
+  if (html.includes(oldSeed)) { html = html.replace(oldSeed, newSeed); console.log("Offline fix: questions download now times out after 8 s."); }
+  else if (!html.includes(newSeed)) console.log("WARNING: could not find the questions-download code to add the offline timeout."); }
 const contentFile = p("content/content.json");
 let content = null;
 if (fs.existsSync(contentFile)) {
