@@ -943,6 +943,21 @@ html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .he
  html[data-main][data-v=home] #app{padding-left:max(24px,calc((100% - 1080px)/2));padding-right:max(24px,calc((100% - 1080px)/2))}
 }
 @media(min-width:960px){html[data-main][data-v=home] #app .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}html[data-main][data-v=home] #app .list>*{margin:0}}
+
+/* ===== One colour from the clock down to the page, no line under the clock ===== */
+.bar{border-bottom-color:transparent}
+.bar.scrolled{border-bottom-color:var(--line)}
+/* iPhone draws its own strip and hairline when something is pinned to the top edge, so nothing is pinned there */
+html.ios-app #sbfill{display:none}
+html.ios-app body{position:relative;inset:auto}
+/* the Arena is one navy colour: clock, top bar and menu */
+body.arena .bar,body.arena #tabbar,body.arena #sbfill{--bg:#0b1030;--ink:#fff;--on-ink:#0b1030;--mute:#aab0d6;--line:#ffffff1f}
+html:has(body.arena){background:#0b1030!important}
+body.arena #app{background:linear-gradient(180deg,#0b1030 env(safe-area-inset-top),#0b103000 calc(env(safe-area-inset-top) + 90px)),radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030)}
+/* main pages: a plain strip behind the clock so scrolled text never runs under it */
+html[data-main] .bar{height:env(safe-area-inset-top)!important;background:var(--bg)}
+html[data-main] #app{padding-top:14px}
+body.arena #app{background:linear-gradient(180deg,#0b1030,#0b103000 90px),radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030)}
 </style>
 </head>
 <body>
@@ -1273,6 +1288,7 @@ function render(){document.documentElement.dataset.v=cur().v;try{$("app").classL
   const root=TAB_OF[stack[0].v]||"home";const inQuiz=v==="quiz"&&S&&!S.done;
   $("tabbar").classList.toggle("hide",inQuiz||v==="onboard"||v==="battle");
   /* the five main pages need no top bar; data-nav says the menu is showing */
+  document.body.classList.toggle("arena",["battle","arena","duel"].includes(v));
   const rd=document.documentElement.dataset;
   if(stack.length<=2&&["home","review","arena","progress","settings"].includes(v))rd.main="1";else delete rd.main;
   if(inQuiz||v==="onboard"||v==="battle")delete rd.nav;else rd.nav="1";
