@@ -56,7 +56,7 @@ let contentCh = null;
 if (content) { const h = contentCh = (await import("crypto")).createHash("md5").update(content).digest("hex").slice(0, 16); slim = slim.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + JSON.stringify({ ext: "content.json", h }) + b); console.log("  questions load from site/content.json"); }
 fs.writeFileSync(p("site/index.html"), slim);
 console.log("  site/index.html is now " + (slim.length / 1e6).toFixed(1) + " MB");
-for (const f of ["manifest.webmanifest", "sw.js", "privacy.html", "repair.html"]) fs.copyFileSync(p("pwa", f), p("site", f));
+for (const f of ["manifest.webmanifest", "sw.js", "privacy.html", "repair.html", "line-test.html"]) fs.copyFileSync(p("pwa", f), p("site", f));
 for (const f of fs.readdirSync(p("pwa/icons"))) fs.copyFileSync(p("pwa/icons", f), p("site/icons", f));
 // cache-busting: a new service-worker version every bake, so phones fetch the new app
 const sw = fs.readFileSync(p("site/sw.js"), "utf8").replace(/const VERSION = "[^"]*"/, `const VERSION = "${Date.now()}"`);

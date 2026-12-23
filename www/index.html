@@ -2485,6 +2485,10 @@ function adminProgList(){const q=ADQ.trim().toLowerCase(),qs=p=>p.courses.reduce
 
 /* ---- 07-import.js ---- */
 /* ================= packs, files, spreadsheets ================= */
+/* students pick their university first, so a programme name never needs to repeat it: "BSc Biochemistry (KNUST)" -> "BSc Biochemistry" */
+function progName(name,uni){let n=String(name||"").trim();try{const u=uni&&typeof findU==="function"?findU(uni):null;
+  for(const t of[u?.short,u?.name,uni]){if(!t||String(t).length<2)continue;const e=String(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    const r=n.replace(new RegExp("\\s*(?:[-\u2013\u2014,|]\\s*)?[(\\[]?\\s*\\b"+e+"\\b\\s*[)\\]]?\\s*$","i"),"").trim();if(r.length>2)n=r}}catch(e){}return n}
 /* Import/merge a content pack (plain or locked). Newer course versions replace older ones. */
 async function importPack(txt,opts={}){
   let o;try{o=typeof txt==="string"?JSON.parse(txt):txt}catch(e){return{err:"That file is not a content pack (not valid JSON)."}}
@@ -2493,7 +2497,7 @@ async function importPack(txt,opts={}){
   const log=[];let nq=0,bad=0;
   for(const ip of progs){if(!ip||!ip.name)continue;
     let p=DATA.programs.find(x=>x.id===ip.id)||DATA.programs.find(x=>x.name.toLowerCase()===String(ip.name).toLowerCase()&&(x.uni||"")===(ip.uni||""));
-    if(!p){p={id:ip.id||uid(),name:String(ip.name),courses:[]};DATA.programs.push(p)}else if(ip.name)p.name=String(ip.name);
+    if(!p){p={id:ip.id||uid(),name:String(ip.name),courses:[]};DATA.programs.push(p)}else if(ip.name)p.name=String(ip.name);p.name=progName(p.name,ip.uni||p.uni);
     if(ip.sample)p.sample=true;else delete p.sample;
     if(ip.levels)p.levels=clamp(+ip.levels||4,1,7);if(ip.uni)p.uni=String(ip.uni).slice(0,60);if(ip.degree)p.degree=String(ip.degree).slice(0,40);
     for(const ic of ip.courses||[]){if(!ic||!ic.title)continue;const lv=+ic.level,sm=+ic.semester;if(!LEVELS.includes(lv)||![1,2].includes(sm))continue;
@@ -2922,6 +2926,7 @@ function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||
   if(!PROFILES.length&&PREFS.onboarded){const p={id:uid(),name:"Student",created:today()};PROFILES.push(p);ACTIVE=p.id;saveProfiles()}
   if(ACTIVE)loadUser();else U=blankUser();
   if(!KV.get("pin",null)){const oldPin=(()=>{try{return JSON.parse(localStorage.getItem("exm-pin"))}catch(e){return null}})();if(oldPin)KV.set("pin",oldPin)}
+  try{for(const p of DATA.programs)p.name=progName(p.name,p.uni)}catch(e){}
   applyPrefs();
   window.__launch=(+KV.get("launches",0)||0)+1;KV.set("launches",window.__launch);
   /* iPhone home-screen apps keep the icon, name and top-bar style from the day they were added.
@@ -3973,7 +3978,7 @@ async function cloudSync(manual){if(!cloudReady()||!navigator.onLine||cSyncing)r
     if(!ADMIN&&!isAdminFull()&&Array.isArray(man.unis)&&man.unis.length){const s=settings();s.unis=man.unis}
     /* course shells for everything (names only, no questions) */
     for(const mp of man.programs){let p=findP(mp.id);if(!p){p={id:mp.id,name:mp.name,courses:[]};DATA.programs.push(p)}
-      p.name=mp.name;if(mp.levels)p.levels=mp.levels;if(mp.uni)p.uni=mp.uni;
+      p.name=progName(mp.name,mp.uni||p.uni);if(mp.levels)p.levels=mp.levels;if(mp.uni)p.uni=mp.uni;
       for(const mc of mp.courses){let c=p.courses.find(x=>x.id===mc.id);
         if(!c){c={id:mc.id,code:mc.code,title:mc.title,level:mc.level,semester:mc.semester,units:3,topics:[],questions:[],papers:[],remote:true};p.courses.push(c)}
         c.qn=mc.n}}
