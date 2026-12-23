@@ -960,17 +960,19 @@ html[data-main] .bar{height:env(safe-area-inset-top)!important;background:var(--
 html[data-main] #app{padding-top:14px}
 body.arena #app{background:linear-gradient(180deg,#0b1030,#0b103000 90px),radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030)}
 
-/* phone home page: a solid bar with the app name and profile button stays put; the greeting and everything else scroll under it */
+/* phone main pages (not the Arena): a solid bar with the app name and profile button stays put; the greeting and everything else scroll under it */
 @media(max-width:759.98px){
- html[data-main][data-v=home] .bar{height:calc(env(safe-area-inset-top) + 52px)!important;padding:env(safe-area-inset-top) 18px 0!important;border-bottom:1px solid transparent!important}
- html[data-main][data-v=home] .bar.scrolled{border-bottom-color:var(--line)!important}
- html[data-main][data-v=home] .bar #barLogo{display:block!important}
- html[data-main][data-v=home] .bar #barLogo img{display:block}
- html[data-main][data-v=home] .bar .t{display:block!important;opacity:1;font-size:1.125rem;font-weight:800;padding-left:4px}
- html[data-main][data-v=home] .bar #barLogo:empty+.t{padding-left:0}
- html[data-main][data-v=home] .bar #profileBtn{position:static;box-shadow:none!important}
- html[data-main][data-v=home] #app{padding-top:2px}
+ html[data-main]:not([data-v=arena]) .bar{height:calc(env(safe-area-inset-top) + 52px)!important;padding:env(safe-area-inset-top) 18px 0!important;border-bottom:1px solid transparent!important}
+ html[data-main]:not([data-v=arena]) .bar.scrolled{border-bottom-color:var(--line)!important}
+ html[data-main]:not([data-v=arena]) .bar #barLogo{display:block!important}
+ html[data-main]:not([data-v=arena]) .bar #barLogo img{display:block}
+ html[data-main]:not([data-v=arena]) .bar .t{display:block!important;opacity:1;font-size:1.125rem;font-weight:800;padding-left:4px}
+ html[data-main]:not([data-v=arena]) .bar #barLogo:empty+.t{padding-left:0}
+ html[data-main]:not([data-v=arena]) .bar #profileBtn:not(.hide){display:grid;position:static;box-shadow:none!important}
+ html[data-main]:not([data-v=arena]) #app{padding-top:2px}
  html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:0}
+ /* the bar already says Settings */
+ html[data-main][data-v=settings] #app>h1:first-child{display:none}
 }
 </style>
 </head>
@@ -3220,11 +3222,11 @@ async function verCheck(){if(verAsked||!realVer(APP_VER)||!navigator.onLine)retu
     if(!j.v||j.v===APP_VER||(!webApp()&&KV.get("andVer","")===j.v&&!j.apk))return;try{if(!j.required&&sessionStorage.getItem("qzLater")===j.v)return}catch(e){}
     if((!$("modal").classList.contains("hide")&&!j.required)||document.getElementById("calcB"))return;
     const apk=!webApp()&&j.apk?new URL(j.apk,"https://quizzio.github.io/").href:"";
-    verAsked=true;openModal(`<h3>Quizzio ${verLabel(j.v)} is ready</h3><p class="small mute" style="margin:0">You have version ${verLabel()}. ${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>${newsList(Array.isArray(j.notes)?j.notes:[])}
+    verAsked=true;openModal(`<h3>Quizzio ${verLabel(j.v)} is ready</h3><p class="small mute" style="margin:0">You have version ${verLabel()}. ${webApp()?"Update now to get the newest questions and features.":apk?"Update now to get the newest questions. Then install the new app to get the new features.":"Update now to get the newest questions."}</p>
       ${j.required?`<p class="small" style="margin:0;color:#d92d20"><b>This update is required.</b> The old version no longer works with your account and courses.</p>`:""}<div class="row end">${j.required?"":`<button class="btn ghost" id="vLater">Later</button>`}<button class="btn" id="vNow">Update now</button></div>`);
     if($("vLater"))$("vLater").onclick=()=>{try{sessionStorage.setItem("qzLater",j.v)}catch(e){}verAsked=false;closeModal()};
     $("vNow").onclick=async()=>{closeModal();if(webApp())return appUpdate();try{await checkUpdates(true)}catch(e){}KV.set("andVer",j.v);if(apk)window.open(apk,"_system")}}catch(e){}}
-setTimeout(()=>{if(realVer(APP_VER)){const seen=KV.get("seenVer","");KV.set("seenVer",APP_VER);if(seen&&seen!==APP_VER&&NEWS.length)newsDlg(NEWS,"What's new in Quizzio "+verLabel())}verCheck()},2500);
+setTimeout(()=>{if(realVer(APP_VER))KV.set("seenVer",APP_VER);verCheck()},2500);
 setInterval(()=>{if(!document.hidden)verCheck()},60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)verCheck()});window.addEventListener("online",verCheck);
 
 /* Background song: plays softly while the app is open (not during quizzes or the tour video). Choose it in Settings. */
