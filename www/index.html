@@ -992,6 +992,8 @@ html.ios-below #edge{display:block;position:fixed;top:0;left:0;right:0;height:12
 
 /* the opening screen is the same colour as the app */
 .splash{background:var(--bg);color:var(--ink)}
+/* icons that start below the clock: use the space that is really there, so the bottom menu isn't pushed off the screen */
+html.ios-app.ios-below,html.ios-app.ios-below body{height:100%}
 </style>
 </head>
 <body>
