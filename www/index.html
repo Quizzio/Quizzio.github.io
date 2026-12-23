@@ -929,7 +929,8 @@ html[data-main] .bar{min-height:0!important;height:0!important;padding:0!importa
 html[data-main] .bar #back,html[data-main] .bar #barLogo,html[data-main] .bar .t{display:none!important}
 html[data-main] #app{padding-top:calc(env(safe-area-inset-top) + 14px)}
 html[data-main] .bar #profileBtn{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:18px;transition:opacity .15s}
-html[data-main] .bar.scrolled #profileBtn{opacity:0;pointer-events:none}
+/* stays in place while the page scrolls; the edge keeps it clear of what passes under it */
+html[data-main] .bar.scrolled #profileBtn{box-shadow:0 0 0 4px var(--bg)}
 html[data-main]:not([data-v=home]) .bar #profileBtn{display:none}
 html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:56px}
 @media(min-width:760px){
