@@ -6,7 +6,7 @@ Google's rules and screens change from time to time. If a step looks different, 
 
 1. **Pick your app ID.** Open `android/app/build.gradle` and change `applicationId "com.examiner.app"` to your own, e.g. `com.yourname.examiner`. You can never change it after the first upload.
 2. **Pick the app name.** Change `Examiner` in `android/app/src/main/res/values/strings.xml`. Set the same name in the content editor under **School, branding and grading**.
-3. **Test** the `Examiner-test-apk` from GitHub on a real phone.
+3. **Test** the `quizzio-debug-apk` from GitHub on a real phone.
 
 ## 1. Create your signing key (once, keep it forever)
 
@@ -34,7 +34,7 @@ In your GitHub repository, open **Settings › Secrets and variables › Actions
 | `KEY_ALIAS` | `examiner` (or the alias you chose) |
 | `KEY_PASSWORD` | the key password |
 
-The next build's **Examiner-play-store** download contains a signed `app-release.aab`. The version code goes up automatically with every GitHub build.
+The next build's **quizzio-release** download contains a signed `app-release.aab`. The version code goes up automatically with every GitHub build.
 
 ## 3. Google Play Console
 

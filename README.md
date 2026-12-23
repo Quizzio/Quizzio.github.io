@@ -41,8 +41,8 @@ Your work is saved in that browser, so keep using the same browser on the same c
 2. Upload everything in this folder, including the hidden `.github` folder. Easiest: install GitHub Desktop, choose this folder, and publish.
 3. In the repository, go to **Settings › Pages** and set **Source** to **GitHub Actions**.
 4. Every upload starts a build (open the **Actions** tab; it takes about 6 minutes). When it is green:
-   * **Examiner-test-apk** is an APK you can install on your own phone to test.
-   * **Examiner-play-store** is the `.aab` file you upload to Google Play (signed once you follow `PLAY_STORE.md`).
+   * **quizzio-debug-apk** is an APK you can install on your own phone to test.
+   * **quizzio-release** is the `.aab` file you upload to Google Play (signed once you follow `PLAY_STORE.md`).
    * Your **website** is live at `https://YOUR-NAME.github.io/REPO-NAME/`. iPhone users open it in Safari and choose **Share › Add to Home Screen**. It then works like an app, offline.
    * Your **question-update link** is `https://YOUR-NAME.github.io/REPO-NAME/content.json`.
 
