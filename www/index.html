@@ -807,6 +807,122 @@ body.arena .explain{background:#ffffff14;color:#fff;border-color:#ffffff22}
 
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.acstep{color:var(--ink)!important;font-weight:600}
 .main+.go{margin-left:auto;font-size:30px;line-height:1;opacity:.85;padding-left:10px}
+
+/* ==================================================================
+   Quizzio v3 visual system
+   One accent (gold) on night green. Flat grouped lists, no gradients,
+   no decorative colour. Colour is used only for meaning:
+   gold = primary action/progress, green = correct, red = wrong.
+   ================================================================== */
+html:not([data-v=course]){--r-hero:16px;--r-card:14px;--r-ctl:12px}
+html:not([data-v=course])[data-look=green]{--accent:#e8a400;--hero:#173329;--hero2:#1f4034}
+/* decoration removed */
+html:not([data-v=course]) .kente,html:not([data-v=course]) .hero>svg:first-child,html:not([data-v=course]) .chead>svg{display:none!important}
+html:not([data-v=course]) .hero{background:transparent!important;color:var(--ink)!important;margin-top:4px;border-radius:0;overflow:visible}
+html:not([data-v=course]) .hero-in{padding:8px 0 4px!important}
+html:not([data-v=course]) .hero .hi{color:var(--mute);font-size:.9rem}
+html:not([data-v=course]) .hero h1{font-size:1.9rem;letter-spacing:-.02em}
+html:not([data-v=course]) .hero .streak{background:var(--surface)!important;border-radius:var(--r-card);margin-top:14px}
+/* course header: flat, the course code carries it */
+html:not([data-v=course]) .chead{background:var(--surface)!important;color:var(--ink)!important;border-radius:var(--r-hero);padding:18px 16px}
+html:not([data-v=course]) .chead h1{color:var(--ink)!important;font-size:1.15rem;font-weight:700}
+html:not([data-v=course]) .chead .code{color:var(--gold);font-size:2.2rem}
+html:not([data-v=course]) .chead .meta{color:var(--mute);opacity:1}
+html:not([data-v=course]) .credpill,html:not([data-v=course]) .credpill.need{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:10px;padding:8px 12px;font-weight:600;font-size:.875rem;animation:none!important}
+html:not([data-v=course]) .credpill .cp-n{background:var(--surface2)!important;color:var(--gold)!important}
+html:not([data-v=course]) .credpill .cp-e{color:var(--mute)!important;border-color:var(--line)!important}
+/* course list badges: neutral tiles, code in gold */
+html:not([data-v=course]) .badge-c{color:#fff!important;box-shadow:none!important}
+/* action tiles: neutral, icon tinted by meaning only */
+html:not([data-v=course]) .lx-grid .act,html:not([data-v=course]) .lx-grid .act.c-ai,html:not([data-v=course]) .act{background:var(--surface)!important;box-shadow:none!important}
+html:not([data-v=course]) .lx-grid .act b{font-weight:650}
+html:not([data-v=course]) .lx-grid .c-blue .ico,html:not([data-v=course]) .lx-grid .c-green .ico,html:not([data-v=course]) .lx-grid .c-gold .ico,html:not([data-v=course]) .lx-grid .c-ai .ico,html:not([data-v=course]) .ico{background:var(--surface2)!important;color:var(--ink)!important}
+html:not([data-v=course]) .lx-grid .c-ai .ico{color:var(--gold)!important}
+html:not([data-v=course]) .lx-quiz,html:not([data-v=course]) .act.primary{background:var(--gold)!important;color:#17181c!important}
+html:not([data-v=course]) .lx-quiz small,html:not([data-v=course]) .act.primary small{color:#17181c!important;opacity:.75}
+html:not([data-v=course]) .lx-quiz .ico{background:rgba(0,0,0,.12)!important;color:#17181c!important}
+html:not([data-v=course]) .lx-games{background:var(--surface)!important;color:var(--ink)!important;border-radius:var(--r-card)!important}
+html:not([data-v=course]) .lx-games small{color:var(--mute)}
+html:not([data-v=course]) .lx-gi{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--surface2);color:var(--ink)}
+html:not([data-v=course]) .lx-gi svg{width:20px;height:20px}
+html:not([data-v=course]) .lx-h{color:var(--mute);font-weight:600;text-transform:none;letter-spacing:0}
+/* home shortcuts */
+html:not([data-v=course]) .tgrid button{background:var(--surface)!important;color:var(--ink);font-weight:600;font-size:.8125rem}
+html:not([data-v=course]) .tgrid button span{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--surface2);color:var(--ink)}
+html:not([data-v=course]) .tgrid button span svg{width:20px;height:20px}
+/* settings account row */
+html:not([data-v=course]) .item.lx-acct,html:not([data-v=course]) .lx-acct{background:var(--surface)!important;color:var(--ink)!important}
+html:not([data-v=course]) .lx-acct b{color:var(--ink)!important}html:not([data-v=course]) .lx-acct .meta{color:var(--mute)!important}
+html:not([data-v=course]) .lx-ai{background:var(--surface2)!important;color:var(--gold)!important}
+html:not([data-v=course]) .lx-ai svg{width:20px;height:20px}
+html:not([data-v=course]) .lx-badge{background:var(--surface2)!important;color:var(--ink)!important}
+/* buttons */
+html:not([data-v=course]) .btn{font-weight:650;letter-spacing:0}
+html:not([data-v=course]) .btn.gold,html:not([data-v=course]) .btn:not(.ghost):not(.danger):not(.sm).primary{background:var(--gold);color:#17181c}
+html:not([data-v=course]) .tp-icon{background:var(--surface2)!important;color:var(--gold)!important}
+/* no gradients anywhere in the green look */
+html:not([data-v=course])[data-look=green] [style*="linear-gradient"]{background-image:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html:not([data-v=course]) .credpill.need{outline:0!important}
+html:not([data-v=course]) .credpill.need .cp-n{background:var(--surface2)!important;color:var(--gold)!important}
+html:not([data-v=course]) .list .item,html:not([data-v=course]) #app .item{border-left:0!important;box-shadow:none!important;background-image:none!important}
+html:not([data-v=course]) .ring .tr{stroke:var(--surface2)!important}html:not([data-v=course]) .ring .v{stroke:var(--gold)!important}html:not([data-v=course]) .ring b{color:var(--ink)!important}
+html:not([data-v=course]) .ring{border:0!important;background:none!important}
+html:not([data-v=course]) .item.lx-prof{background:var(--surface)!important;color:var(--ink)!important;border-radius:var(--r-card)}
+html:not([data-v=course]) .item.lx-prof b{color:var(--ink)!important}html:not([data-v=course]) .item.lx-prof .meta{color:var(--mute)!important}
+html:not([data-v=course]) .lx-games,html:not([data-v=course]) .lx-quiz{box-shadow:none!important}
+/* Arena keeps the app's own colours */
+.tabbar .tab-arena .pill{color:inherit!important}
+.tabbar .tab-arena[aria-current="true"] .pill{background:var(--ink)!important;color:var(--on-ink)!important}
+/* welcome + account gate: one mark, one sentence, buttons within thumb reach */
+.wel{min-height:calc(100dvh - 40px);display:flex;flex-direction:column;max-width:420px;margin:0 auto;padding:0 4px calc(12px + env(safe-area-inset-bottom))}
+.wel-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.wel-mid img{width:104px;height:104px;border-radius:24px;object-fit:cover}
+.wel-mark{width:96px;height:96px;border-radius:24px;background:var(--gold);color:#17181c;display:grid;place-items:center}.wel-mark svg{width:50px;height:50px;stroke-width:3}
+.wel-mid h1{font-size:2.3rem;letter-spacing:-.03em;margin:6px 0 0}
+.wel-mid p{margin:0;color:var(--mute);max-width:30ch;font-size:1.05rem;line-height:1.5}
+.wel-act{display:grid;gap:10px;text-align:center}.wel-act small{color:var(--mute);margin-top:6px}
+.agoff{color:var(--mute)!important;font-size:.9rem;display:grid;gap:10px;margin:6px 0 0}
+/* credit hours */
+.credall{display:grid;max-height:46dvh;overflow:auto;margin:6px 0}
+.credall label{display:flex;flex-direction:row;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin:0}.credall label:first-child{border-top:0}
+.credall span{flex:1;min-width:0}.credall small{display:block;color:var(--mute);font-weight:500}
+.credall input{width:76px;flex:none;text-align:center;margin:0}
+.cwa-ask{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:14px;padding:14px;margin:12px 0}.cwa-ask small{display:block;color:var(--mute);margin-top:2px}
+/* quiz bar: tools stay small so the main button keeps one line */
+.qbar .ib{width:52px;min-width:52px;padding:0}.qbar .ib svg{width:20px;height:20px}
+.qbar .in>.btn:not(.ib){font-size:1rem;white-space:nowrap}
+.qbar .in>.btn:not(.ib):disabled{opacity:1;background:var(--surface2);color:var(--mute)}
+@media(max-width:400px){.qbar .in>.btn#next:disabled{font-size:.85rem}}
+.xi svg{width:16px;height:16px;display:block}.acc-list .i svg{width:20px;height:20px;display:block}
+.dlg-ic svg{width:26px;height:26px}
+/* after an answer: three equal quiet actions */
+html:not([data-v=course]) .xrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html:not([data-v=course]) .xrow .xb{grid-column:auto!important;width:auto;min-height:48px;padding:6px;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;border:0;border-radius:12px;font-size:.8125rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+html:not([data-v=course]) .res-ring .tr{stroke:var(--surface2)}
+html:not([data-v=course]) .dgoal small{color:var(--mute)!important}
+.coin{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 .14em #0003;vertical-align:-.08em}
+.ar-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--surface2);color:var(--ink)}.ar-ic svg,.oface svg{width:22px;height:22px}
+html:not([data-v=course]) .hero h1,html:not([data-v=course]) .hero b,html:not([data-v=course]) .hero .big2{color:var(--ink)!important}
+html:not([data-v=course]) .hero .mute,html:not([data-v=course]) .hero .streak .grow span,html:not([data-v=course]) .hero .hi{color:var(--mute)!important}
+
+html:not([data-v=course]):not([data-look=green]) .lx-ai,html:not([data-v=course]):not([data-look=green]) .tp-icon{color:var(--ink)!important}
+html:not([data-v=course]):not([data-look=green]) .res-ring .tr{stroke:#3a3d45}
+/* the Arena's segmented control must not restyle the ones in Settings and quiz setup */
+html:not([data-v=course]) body:not(.arena) .seg{gap:4px;margin:6px 0 0}
+html:not([data-v=course]) body:not(.arena) .seg button{border:0;background:none;color:var(--ink)}
+html:not([data-v=course]) body:not(.arena) .seg button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+
+/* each course keeps one colour everywhere: code tile, ring and its page banner */
+html:not([data-v=course]) .item[data-c] .ring .tr{stroke:var(--hc,var(--gold))!important;stroke-opacity:.4}
+html:not([data-v=course]) .item[data-c] .ring .v{stroke:var(--hc,var(--gold))!important}
+html[data-look=green]:not([data-v=course]) .item[data-c] .ring .tr,html[data-look=green]:not([data-v=course]) .item[data-c] .ring .v{stroke:var(--hl,var(--gold))!important}
+/* round student button; the shared 44px button rule was stretching it */
+.bar #profileBtn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-height:40px;padding:0;flex:none;align-self:center;aspect-ratio:1}
+/* iPhone home-screen app: 100% leaves out the status bar height, which left a gap under the bottom bar */
+html.ios-app,html.ios-app body{height:100vh}
+html.ios-app body{bottom:auto}
+@media (prefers-color-scheme:dark){html:not([data-v=course]) .item[data-c] .ring .tr,html:not([data-v=course]) .item[data-c] .ring .v{stroke:var(--hl,var(--gold))!important}}
 </style>
 </head>
 <body>
@@ -1131,7 +1247,7 @@ function back(){navDir="back";
 function quitQuiz(after){confirmBox("Leave this quiz? Your answers will be lost.","Leave",()=>{stopTick();if(AB&&AB.setSecure)AB.setSecure(false);S=null;after()})}
 window.appBack=back;
 function stopTick(){clearInterval(tick);tick=null}
-function render(){try{$("app").classList.remove("qwide")}catch(e){}const{v,p}=cur();stopTick();clearTimeout(window.__demoT);$("app").onclick=null;$("app").oninput=null;$("app").onchange=null;
+function render(){document.documentElement.dataset.v=cur().v;try{$("app").classList.remove("qwide")}catch(e){}const{v,p}=cur();stopTick();clearTimeout(window.__demoT);$("app").onclick=null;$("app").oninput=null;$("app").onchange=null;
   const key=stack.length+v+(v==="quiz"&&S?S.i:"")+(v==="onboard"?(p.s||0):"");
   $("back").classList.toggle("hide",stack.length<2&&v==="home");$("bar").classList.toggle("root",stack.length<2&&["home","review","arena","progress","settings"].includes(v));
   const root=TAB_OF[stack[0].v]||"home";const inQuiz=v==="quiz"&&S&&!S.done;
@@ -1161,6 +1277,15 @@ function topicStats(c){return c.topics.map(t=>{let r=0,w=0;for(const q of c.ques
 
 /* ---- visual helpers ---- */
 const IC={
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',
+ help:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.7 5.7l3.8 3.8M14.5 14.5l3.8 3.8M18.3 5.7l-3.8 3.8M9.5 14.5l-3.8 3.8"/>',
+ out:'<path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8M10 12h11M17 8l4 4-4 4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ img:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+ mute:'<path d="M9 18V9M9 5l11-2v13M3 3l18 18"/><circle cx="6.5" cy="18" r="2.5"/>',
  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
  play:'<path d="M7 4.5v15l12-7.5z"/>',
  cards:'<rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',
@@ -1184,8 +1309,12 @@ const IC={
  share:'<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'};
 const ic=(n,fill)=>`<svg viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
+/* dialog icons: name -> line icon */
+const dlgIc=x=>IC[x]?ic(x):x;
 const HUES=["#c8102e","#0b7a4b","#1d6fa3","#b5532a","#6b3fa0","#0e8c8c","#a8740a","#7a3e5c","#3d5a2a","#2f4e8f"];
 function hueOf(id){let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return HUES[h%HUES.length]}
+const HUES_L=["#ff6b7f","#35c98a","#5cb0ea","#f0895a","#b08af0","#3fcaca","#e6b03c","#d98bb2","#97c275","#7f9fe8"];
+const hueVars=id=>{const h=hueOf(id);return `--hc:${h};--hl:${HUES_L[HUES.indexOf(h)]}`};
 function codeBadge(c){const code=(c.code||"").trim(),m=code.match(/^([A-Za-z]+)\s*(\d+)/);
   const inner=m?`${esc(m[1].toUpperCase())}<span class="n">${esc(m[2])}</span>`:`<span class="n">${esc(initials(c.title))}</span>`;
   return `<span class="badge-c" style="background:${hueOf(c.id)}" aria-hidden="true">${inner}</span>`}
@@ -1248,7 +1377,7 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
   let body="";
   const chCls=(right,picked)=>!lock?"":right?"right":picked?"wrong":"";
   if(it.type==="mcq")body=`<div class="choices">${it.order.map((ci,k)=>`<button class="ch ${chCls(ci===it.answer,ci===it.pick)}" data-c="${ci}" aria-pressed="${it.pick===ci}" ${dis?"disabled":""}><span class="k">${lock&&ci===it.answer?ic("check"):lock&&ci===it.pick?ic("x"):"ABCDEFGH"[k]}</span><span>${R(it.choices[ci])}</span></button>`).join("")}</div>`;
-  else if(it.type==="multi")body=`<div class="note" style="margin:-8px 0 10px">Select all that apply.</div><div class="choices">${it.order.map((ci,k)=>{const on=(it.pick||[]).includes(ci);
+  else if(it.type==="multi")body=`${/select all/i.test(String(it.q||""))?"":`<div class="note" style="margin:-8px 0 10px">Select all that apply.</div>`}<div class="choices">${it.order.map((ci,k)=>{const on=(it.pick||[]).includes(ci);
     return `<button class="ch sq ${chCls(it.answer.includes(ci),on)}" data-mc="${ci}" aria-pressed="${on}" ${dis?"disabled":""}><span class="k">${on?"✓":"ABCDEFGH"[k]}</span><span>${R(it.choices[ci])}</span></button>`}).join("")}</div>
     `;
   else if(it.type==="tf")body=`<div class="choices">${[true,false].map((v,k)=>`<button class="ch ${chCls(v===it.answer,v===it.pick)}" data-tf="${v}" aria-pressed="${it.pick===v}" ${dis?"disabled":""}><span class="k">${lock&&v===it.answer?ic("check"):lock&&v===it.pick?ic("x"):"TF"[k]}</span><span>${v?"True":"False"}</span></button>`).join("")}</div>`;
@@ -1263,25 +1392,25 @@ VIEWS.quiz=()=>{if(!S)return back();if(S.done)return replace("result",{f:"all"})
     ${shown?`<div class="explain ${it.pick?"":"no"}"><div><b>${it.pick?"Well done":"Not enough yet"}: ${fmtN(it.autoScore??0)} / ${mx}</b><br>${esc(it.markNote||"")}</div></div>
      <div id="aiMk"></div><div class="model"><div class="gl">Model answer</div><div>${R(it.model)}</div></div>`
      :`<button class="btn wide" id="wCheck" ${dis?"disabled":""}>Check my answer</button><p class="small mute" style="margin:6px 0 0">Quizzio marks your answer against the model answer.</p>`}`}
-  else body=`<label class="field">${it.type==="code"?"Your answer (exact output)":"Your answer"} <span class="small mute">· type in small letters</span>
+  else body=`<label class="field">${it.type==="code"?"Your answer (exact output)":"Your answer"} 
     ${it.type==="code"?`<textarea id="txt" class="mono ans ${lock?(ok?"right":"wrong"):""}" rows="3" autocapitalize="off" autocomplete="off" spellcheck="false" ${dis?"disabled":""}>${esc(it.pick??"")}</textarea>`
     :`<input id="txt" class="ans ${lock?(ok?"right":"wrong"):""}" autocomplete="off" autocapitalize="off" value="${esc(it.pick??"")}" ${dis?"disabled":""}>`}</label>
     `;
   const canHint=it.hint&&S.o.hints!==false&&!lock;
   const answeredN=S.items.filter(answered).length,pctDone=Math.round((S.i+1)/n*100);
   const clock=S.o.timeMode==="total"?`<span class="clock" id="clock">${ic("clock")}<span></span></span>`:`<span class="clock ${S.o.timeMode==="q"?"":"elapsed"}" id="clock">${ic("clock")}<span></span></span>`;
-  const primary=practice&&!lock&&!expired?(["mcq","tf","written"].includes(it.type)?`<button class="btn grow" id="next" disabled>${it.type==="written"?"Mark yourself above":"Choose an answer"}</button>`:`<button class="btn grow" id="check">Check answer</button>`)
+  const primary=practice&&!lock&&!expired?(["mcq","tf","written"].includes(it.type)?`<button class="btn grow" id="next" disabled>${it.type==="written"?"Mark yourself above":"Choose"}</button>`:`<button class="btn grow" id="check">Check</button>`)
     :`<button class="btn grow ${S.i===n-1?"acc":""}" id="next">${S.i===n-1?"Finish":"Next"}${S.i===n-1?"":ic("right")}</button>`;
   $("app").innerHTML=`<div class="qtop"><div class="qprog" role="progressbar" aria-valuenow="${S.i+1}" aria-valuemin="1" aria-valuemax="${n}"><i style="width:${pctDone}%"></i></div>
    <div class="qmeta"><span>Question ${S.i+1} of ${n}${it._c&&S.multiCourse?", "+esc(it._c):""}</span>${clock}</div></div>
   ${secHead}<div class="card">
    <div class="timer ${S.o.timeMode==="q"?"":"hide"}" id="tBar"><i id="tFill"></i></div>
-   <div class="row" style="gap:6px"><span class="tag">${esc(it.difficulty)}</span>${it.ai?`<span class="tag tag-ai">${it.src==="web"?"🌐 From the internet":"✨ AI-written"}</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
+   <div class="row" style="gap:6px"><span class="tag">${esc(String(it.difficulty||"").replace(/^./,c=>c.toUpperCase()))}</span>${it.ai?`<span class="tag tag-ai">${it.src==="web"?"From the internet":"AI-written"}</span>`:""}${it.year?`<span class="tag">${it.year} paper</span>`:""}${(it.marks||1)!==1?`<span class="tag">${it.marks} marks</span>`:""}<span class="grow"></span>
     <button class="star" id="star" aria-pressed="${isMarked(it._k)}" aria-label="Star this question">${ic("star")}</button></div>
-   <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px">📝 ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
+   <div class="q">${R(it.q)}</div>${qNotes()[it._k]?`<div class="note" style="margin:-6px 0 10px"><b>Note:</b> ${esc(qNotes()[it._k])}</div>`:""}${qImg(it)}${it.code?`<pre class="mono">${esc(it.code)}</pre>`:""}${body}
    ${canHint?(it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:`<button class="btn ghost sm mt" id="hintBtn">${ic("bolt")}Show hint (half marks)</button>`):""}
    ${lock&&it.hintUsed?`<div class="hint"><b>Hint:</b> ${R(it.hint)}</div>`:""}
-   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="xrow"><button class="xb xai" id="aiEx"><span class="xi">✨</span>Explain more with AI</button><button class="xb xrep" id="repQ"><span class="xi">⚑</span>Report error</button><button class="xb xnote" id="noteQ"><span class="xi">✎</span>${qNotes()[it._k]?"Edit my note":"My note"}</button></div><div id="aiExOut"></div>`:""}
+   ${lock?`<div class="explain ${ok?"":"no"}" role="status"><span class="ei">${ic(ok?"check":"x")}</span><div><b>${it.timedOut&&!answered(it)?"Time ran out.":it.type==="written"?(ok?"Nicely done.":"Added to your review list."):ok?(it.hintUsed?"Correct, with a hint (half marks).":"Correct!"):"Not quite."}</b>${ok||it.type==="written"?"":` The answer is <b>${R(answerText(it))}</b>.`} ${R(it.explain)}</div></div><div class="xrow"><button class="xb xai" id="aiEx"><span class="xi">${ic("bolt")}</span>Explain more</button><button class="xb xrep" id="repQ"><span class="xi">${ic("flag")}</span>Report error</button><button class="xb xnote" id="noteQ"><span class="xi">${ic("notes")}</span>${qNotes()[it._k]?"Edit my note":"My note"}</button></div><div id="aiExOut"></div>`:""}
    ${expired&&!lock?`<div class="explain no"><span class="ei">${ic("clock")}</span><div><b>Time is up for this question.</b></div></div>`:""}
   </div>
   <details class="sheet" ${S.sheetOpen?"open":""} id="sheet"><summary><span>Question map <span class="mute small">${answeredN} of ${n} answered</span></span>${S.o.strict?`<span class="tag acc">Strict exam</span>`:""}</summary>
@@ -1386,7 +1515,7 @@ VIEWS.result=st=>{if(!S||!S.res)return back();setTitle("Results");const r=S.res,
   <div class="score">${kente()}<div class="score-in"><div class="mute small">${esc(S.name)}</div>
    <div class="res-ring">${(()=>{const R0=78,C=2*Math.PI*R0;return `<svg viewBox="0 0 176 176"><circle class="tr" cx="88" cy="88" r="${R0}" fill="none" stroke-width="14"/><circle class="v" cx="88" cy="88" r="${R0}" fill="none" stroke-width="14" stroke-linecap="round" stroke="${r.pass?"#3cc58a":"#ff6b5e"}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${S.animDone?(C*(1-r.pct/100)).toFixed(1):C.toFixed(1)}" data-off="${(C*(1-r.pct/100)).toFixed(1)}"/></svg>`})()}
     <div class="c"><div class="bigpct">${S.animDone?r.pct:0}%</div><div class="small mute">${S.o.mode==="exam"?"Exam":"Practice"}</div></div></div>
-   <span class="grade-chip ${r.pass?"pass":"fail"}">Grade ${esc(r.g.g)} · ${esc(gradeRemark(r.g))}${r.pass?"":" · below the "+S.o.pass+"% pass mark"}</span>
+   <span class="grade-chip ${r.pass?"pass":"fail"}">Grade ${esc(r.g.g)} · ${esc(gradeRemark(r.g))}</span>${r.pass?"":`<div class="small mute" style="margin-top:8px">Pass mark ${S.o.pass}%</div>`}
    <div class="stats"><div>Score<b>${r.score} / ${r.total}</b></div><div>Correct<b>${r.nOk} of ${S.items.length}</b></div><div>Time<b>${fmt(r.secs)}</b></div><div>${neg?"Negative marking":"Hints used"}<b>${neg?"−"+neg+" per wrong":r.hints}</b></div></div>
    ${settings().online.enabled&&!S.retry?`<div class="small mute" style="margin-top:12px">Your score goes to the online leaderboard${U.outbox.length?" when you are connected":""}.</div>`:""}</div></div>
   <div class="res-actions">${r.nOk<S.items.length?`<button class="btn" id="rWrong">${ic("refresh")}Retry the ${plural(S.items.length-r.nOk,"wrong answer")}</button>`:`<button class="btn" disabled id="rWrong">${ic("check")}Everything correct</button>`}
@@ -1437,40 +1566,16 @@ function profileForm(p){const progs=DATA.programs;
   return `<label class="field">Full name<input id="pfName" autocomplete="name" value="${esc(p?.name)}"></label>
   <div class="two-col"><label class="field">Matric / reg. number <span class="note">(optional)</span><input id="pfMat" value="${esc(p?.matric)}" autocapitalize="characters"></label>
   <label class="field">Department <span class="note">(optional)</span><input id="pfDept" value="${esc(p?.dept)}"></label></div>
-  <div class="two-col"><label class="field">Program<select id="pfProg"><option value="">Not set</option>${progs.map(x=>`<option value="${esc(x.id)}" ${p?.program===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <div class="two-col"><label class="field">Programme<select id="pfProg"><option value="">Not set</option>${progs.map(x=>`<option value="${esc(x.id)}" ${p?.program===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
   <label class="field">Level<select id="pfLv">${LEVELS.map(l=>`<option value="${l}" ${p?.level===l?"selected":""}>Level ${l}</option>`).join("")}</select></label></div>`}
 function readProfileForm(){const name=$("pfName").value.trim();if(!name)return null;return{name,matric:$("pfMat").value.trim(),dept:$("pfDept").value.trim(),program:$("pfProg").value,level:+$("pfLv").value}}
 function demoQuestions(){const out=[];for(const{c}of allCourses())for(const q of c.questions)if(q.type==="mcq"&&q.q.length<90&&q.choices.length===4&&q.choices.every(x=>x.length<34))out.push({...q,_c:c});
   const pick=shuffle(out).slice(0,6);if(pick.length)return pick;
   return[{q:"What is the decimal value of binary 1011?",choices:["9","10","11","13"],answer:2,_c:{id:"demo",code:"CSM 151",title:"Information Technology"}}]}
-function welcomeScene(){const sc=settings(),codes=[...new Set(allCourses().map(x=>x.c.code).filter(Boolean))].slice(0,14);
-  const nC=allCourses().length,nQ=allCourses().reduce((a,x)=>a+x.c.questions.length,0);
-  const cl=(codes.length?codes:["CSM 151","MATH 161","ECON 151","ENGL 157"]),rowHtml=arr=>arr.map(cd=>`<span class="w-chip">${esc(cd)}</span>`).join("");
-  const chips=[cl,cl.slice().reverse()].map((arr,i)=>`<div class="w-row ${i?"rev":""}"><div class="w-track">${rowHtml(arr)}${rowHtml(arr)}</div></div>`).join("");
-  $("app").innerHTML=`<div class="welcome">
-   <div class="kente-anim" aria-hidden="true"></div>
-   <div class="w-marq" aria-hidden="true">${chips}</div>
-   <div class="w-in">
-    <div class="w-logo">${sc.logo?`<img src="${esc(sc.logo)}" alt="">`:ic("check")}</div>
-    <h1 class="w-title"><span>Welcome</span> <span>to</span> <span>${esc(appName())}</span></h1>
-    <p class="w-sub">${sc.school?esc(sc.school)+". ":""}Practise every course, topic and past question, even without internet.</p>
-    ${hasTour()?`<button class="w-vid" id="obVid" aria-label="Play the 3-minute tour with sound"><video id="wVid" autoplay muted loop playsinline preload="auto"></video><span class="w-vbadge">${ic("play",1)} Tap to watch the tour</span></button>`:""}<div class="demo ${hasTour()?"hide":""}" id="wDemo" aria-hidden="true"><div class="demo-top"><span class="demo-code" id="dCode"></span><span class="demo-score">${ring(0,34,4,false)}<b id="dScore">0</b></span></div><div id="dBody"></div></div>
-    <div class="w-stats"><div><b id="wC">0</b><span>courses</span></div><div><b id="wQ">0</b><span>questions</span></div><div><b>100%</b><span>offline</span></div></div>
-    <div class="stack"><button class="btn gold" id="obNext">Get started</button>${hasTour()?`<button class="w-play" id="obTour"><span class="w-pi">${ic("play",1)}</span>Watch the 3-minute tour</button>`:""}<button class="btn w-ghost" id="obSkip">Skip the tour</button></div>
-   </div></div>`;
-  countUp($("wC"),nC,1100);countUp($("wQ"),nQ,1500);
-  if(hasTour()){const v=$("wVid");v.addEventListener("tourfail",()=>{const h=document.createElement("div");h.className="tf-host";v.replaceWith(h);if(!framePlayer(h,{loop:true})){$("obVid")&&$("obVid").classList.add("hide");$("wDemo")&&$("wDemo").classList.remove("hide")}});setTourSrc(v)}
-  const qs=demoQuestions();let i=0,score=0,done=0;
-  const step=()=>{if(cur()?.v!=="onboard"||!$("dBody"))return;const q=qs[i%qs.length];i++;
-    $("dCode").textContent=q._c.code||q._c.title;$("dCode").style.background=hueOf(q._c.id);
-    $("dBody").innerHTML=`<div class="demo-q">${R(q.q)}</div><div class="demo-opts">${q.choices.map((c,k)=>`<div class="demo-o" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${R(c)}</span></div>`).join("")}</div>`;
-    const body=$("dBody");body.classList.remove("swap");void body.offsetWidth;body.classList.add("swap");
-    window.__demoT=setTimeout(()=>{const o=body.querySelector(`.demo-o[data-k="${q.answer}"]`);if(!o)return;o.classList.add("tap");
-      window.__demoT=setTimeout(()=>{o.classList.remove("tap");o.classList.add("right");o.querySelector(".k").innerHTML=ic("check");score++;done++;
-        $("dScore").textContent=score;const v=document.querySelector(".demo-score .ring");if(v)v.outerHTML=ring(Math.round(score/done*100),34,4,false);
-        const plus=document.createElement("span");plus.className="plus";plus.textContent="+1";o.appendChild(plus);
-        window.__demoT=setTimeout(step,1700)},650)},1500)};
-  step()}
+function welcomeScene(){const sc=settings();
+  $("app").innerHTML=`<div class="wel"><div class="wel-mid">${sc.logo?`<img src="${esc(sc.logo)}" alt="">`:`<span class="wel-mark">${ic("check")}</span>`}
+    <h1>${esc(appName())}</h1><p>Questions and past papers for your courses. Once they are on your phone, you can practise without data.</p></div>
+   <div class="wel-act"><button class="btn wide" id="obSkip">Get started</button>${hasTour()?`<button class="btn ghost wide" id="obTour">Watch the 3-minute tour</button>`:""}<small>Created by Christian Avaworgbe</small></div></div>`}
 VIEWS.onboard=st=>{const s=st.s||0;setTitle(appName());const sc=settings();
   if(s===0)welcomeScene();
   else if(s===1)$("app").innerHTML=`<div style="padding-top:3vh"><h1 style="margin:0 auto 18px;max-width:520px">Everything you need to pass</h1>
@@ -1482,8 +1587,8 @@ VIEWS.onboard=st=>{const s=st.s||0;setTitle(appName());const sc=settings();
     </div>
     <div class="dots">${[0,1,2].map(i=>`<i class="${i===1?"on":""}"></i>`).join("")}</div>
     <div class="stack" style="max-width:360px;margin:0 auto"><button class="btn" id="obNext">Continue</button><button class="btn ghost" id="obSkip">Skip</button></div></div>`;
-  else $("app").innerHTML=`<h1 class="mt">Set up your profile</h1><p class="mute">Your name goes on your result cards${sc.online.enabled?" and the leaderboard":""}. Choosing your program and level puts your courses on the home screen.</p>
-    <div class="box">${profileForm(null)}<div class="msg err" id="pfMsg"></div><button class="btn" id="obDone">Start practising</button></div><div class="dots">${[0,1,2].map(i=>`<i class="${i===2?"on":""}"></i>`).join("")}</div>`;
+  else $("app").innerHTML=`<h1 class="mt">Your profile</h1><p class="mute">Your programme and level decide which courses you see first.${sc.online.enabled?" Your name shows on the leaderboard.":""}</p>
+    <div class="box">${profileForm(null)}<div class="msg err" id="pfMsg"></div><button class="btn" id="obDone">Start practising</button></div>`;
   $("app").onclick=e=>{const id=e.target.closest("button")?.id;
     if(id==="obNext"){navDir="fwd";replace("onboard",{s:s+1})}
     else if(id==="obSkip"){navDir="fwd";replace("onboard",{s:2})}
@@ -1505,7 +1610,7 @@ VIEWS.profiles=()=>{setTitle("Students on this phone");
 
 /* ---- home (with search, 36) ---- */
 function courseItem(c,extra=""){const b=courseBest(c);
-  const nw=KV.get("newQ",{})[c.id];return `<button class="item" data-c="${esc(c.id)}">${codeBadge(c)}<span class="main"><b>${esc(c.title)}${nw?` <span class="newq">+${nw.n} new</span>`:""}</b><span class="meta">${extra||`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}`}</span></span>${ring(b)}</button>`}
+  const nw=KV.get("newQ",{})[c.id];return `<button class="item" data-c="${esc(c.id)}" style="${hueVars(c.id)}">${codeBadge(c)}<span class="main"><b>${esc(c.title)}${nw?` <span class="newq">+${nw.n} new</span>`:""}</b><span class="meta">${extra||`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}`}</span></span>${ring(b)}</button>`}
 VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||"").trim().toLowerCase();
   const recent=[...new Set(U.hist.flatMap(h=>h.courses||[]))].map(id=>courseById(id)).filter(x=>x[1]).slice(0,3);
   const hour=new Date().getHours(),greet=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
@@ -1625,7 +1730,7 @@ VIEWS.setup=st=>{const sc=st.scope,pool=poolFor(sc);if(!pool)return back();setTi
   const avail=d=>pool.qs.filter(q=>d==="all"||q.difficulty===d).length;
   const cc=sc.c?courseById(sc.c)[1]:null;
   $("app").innerHTML=`<h2>${esc(pool.name)}</h2><p class="mute">${plural(pool.qs.length,"question")} available</p>
-  ${cc?credField(cc):""}<div class="box">
+  <div class="box">
    <div class="field">Mode<div class="seg" id="sMode">${[["practice","Practice"],["exam","Exam"],["flash","Flashcards"]].map(([v,l])=>`<button data-m="${v}" aria-pressed="${pref.mode===v}">${l}</button>`).join("")}</div><span class="note" id="modeNote"></span></div>
    <div class="two-col"><label>Difficulty<select id="sDiff">${["all",...DIFF].map(d=>`<option value="${d}" ${pref.diff===d?"selected":""}>${d==="all"?"All":d[0].toUpperCase()+d.slice(1)} (${avail(d)})</option>`).join("")}</select></label>
    <label>Questions<select id="sCount"></select></label></div>
@@ -1646,22 +1751,22 @@ VIEWS.setup=st=>{const sc=st.scope,pool=poolFor(sc);if(!pool)return back();setTi
     $("wPerQ").classList.toggle("hide",tm!=="q");$("wTotal").classList.toggle("hide",tm!=="total");
     $$("[data-m]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));$$("[data-tm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tm===tm))};
   const counts=()=>{const n=avail($("sDiff").value);$("sCount").innerHTML=[5,10,20,30,40,50,60,100].filter(x=>x<n).map(x=>`<option>${x}</option>`).join("")+`<option value="${n}" selected>All ${n}</option>`;$("sGo").disabled=!n};
-  upd();counts();$("sDiff").onchange=counts;credWire();
+  upd();counts();$("sDiff").onchange=counts;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.m){mode=b.dataset.m;upd()}else if(b.dataset.tm){tm=b.dataset.tm;upd()}
-    else if(b.id==="sGo"){if(cc&&mode!=="flash"&&!credRead(cc))return;const o={mode,timeMode:tm,perQ:+$("sPerQ").value,total:clamp(+$("sTotal").value||30,1,600),pass:clamp(+$("sPass").value||50,1,100),shuf:$("sShuf").checked,diff:$("sDiff").value,neg:+$("sNeg").value,hints:$("sHints").checked,strict:mode==="exam"&&$("sStrict").checked};
+    else if(b.id==="sGo"){const o={mode,timeMode:tm,perQ:+$("sPerQ").value,total:clamp(+$("sTotal").value||30,1,600),pass:clamp(+$("sPass").value||50,1,100),shuf:$("sShuf").checked,diff:$("sDiff").value,neg:+$("sNeg").value,hints:$("sHints").checked,strict:mode==="exam"&&$("sStrict").checked};
       KV.set("setup",{...o,perQ:String(o.perQ),total:String(o.total),neg:String(o.neg)});
       let qs=pool.qs.filter(q=>o.diff==="all"||q.difficulty===o.diff);qs=(o.shuf&&!pool.noShuffle?shuffle(qs):qs).slice(0,+$("sCount").value);
       if(mode==="flash")return startFlash(pool.name,qs);
       startQuiz({name:pool.name,key:pool.key,qs,o})}}};
 function paperSetup(sc,pool){const pp=pool.paper,[,c]=courseById(sc.c),b=buildPaper(c,pp);
   $("app").innerHTML=`<div class="small mute">${esc(cName(c))} · Exam paper</div><h1>${esc(pp.name)}</h1>
-  ${credField(c)}<div class="box mt"><div class="stats" style="margin:0"><div>Questions<b>${b.qs.length}</b></div><div>Time allowed<b>${pp.duration?pp.duration+" min":"No limit"}</b></div><div>Pass mark<b>${pp.pass||50}%</b></div><div>Negative marking<b>${pp.neg?"−"+pp.neg+" per wrong":"None"}</b></div></div>
+  <div class="box mt"><div class="stats" style="margin:0"><div>Questions<b>${b.qs.length}</b></div><div>Time allowed<b>${pp.duration?pp.duration+" min":"No limit"}</b></div><div>Pass mark<b>${pp.pass||50}%</b></div><div>Negative marking<b>${pp.neg?"−"+pp.neg+" per wrong":"None"}</b></div></div>
    ${pp.instructions?`<div class="sec" style="margin:0">${esc(pp.instructions)}</div>`:""}
    ${b.sections.map(s=>`<div><b>${esc(s.name)}</b> <span class="mute small">· ${plural(s.end-s.start,"question")}</span>${s.instructions?`<div class="small mute">${esc(s.instructions)}</div>`:""}</div>`).join("")}
    <label class="chk"><input id="ppStrict" type="checkbox" ${pp.strict?"checked disabled":""}> Strict exam: leaving the app twice submits the paper</label>
    <button class="btn" id="ppGo" ${b.qs.length?"":"disabled"}>Start paper</button></div>`;
-  credWire();$("ppGo").onclick=()=>credRead(c)&&startQuiz({name:pool.name,key:pool.key,paperId:pp.id,qs:b.qs,sections:b.sections,
+  $("ppGo").onclick=()=>startQuiz({name:pool.name,key:pool.key,paperId:pp.id,qs:b.qs,sections:b.sections,
     o:{mode:"exam",timeMode:pp.duration?"total":"none",total:pp.duration||0,pass:pp.pass||50,shuf:true,neg:pp.neg||0,hints:false,strict:pp.strict||$("ppStrict").checked}})}
 
 /* ---- review tab (2, 3, 4, 7) ---- */
@@ -1748,9 +1853,17 @@ function setCred(c,v){U.credits=U.credits||{};if(v>0)U.credits[c.id]=v;else dele
 function credField(c){const v=credOf(c);return `<div class="cred box" style="margin:0 0 12px"><label class="field" style="margin:0">Credit hours for ${esc(cName(c))}<span class="note">Enter the credit hours on your course registration. They weight this course in your CWA.</span>
   <div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:6px"><input id="credIn" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="e.g. 3" value="${v??""}" style="max-width:120px">
   <div class="chips" style="margin:0">${[1,2,3,4].map(n=>`<button type="button" data-cr="${n}" aria-pressed="${v===n}">${n}</button>`).join("")}</div></div></label><div class="tiny bad" id="credMsg"></div></div>`}
-function credRead(c){const v=Math.round(+$("credIn").value);if(!(v>=1&&v<=12)){$("credMsg").textContent="Enter the credit hours (1–12) before you start.";$("credIn").focus();return false}setCred(c,v);return true}
+function credRead(c){const v=Math.round(+$("credIn").value);if(!(v>=1&&v<=12)){$("credMsg").textContent="Enter a number from 1 to 12.";$("credIn").focus();return false}setCred(c,v);return true}
 function credWire(){const box=$("credIn");if(!box)return;document.querySelectorAll("[data-cr]").forEach(b=>b.onclick=e=>{e.stopPropagation();box.value=b.dataset.cr;document.querySelectorAll("[data-cr]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("credMsg").textContent=""});box.oninput=()=>{$("credMsg").textContent="";document.querySelectorAll("[data-cr]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.cr===box.value))}}
 function askCred(c,then){openModal(`<h3>Credit hours</h3>${credField(c)}<div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="credOk">Save</button></div>`);credWire();$("credOk").onclick=()=>{if(credRead(c)){closeModal();then&&then()}}}
+/* one form for every practised course that still needs credit hours; blank rows are skipped */
+function askCredAll(cs,then){openModal(`<h3>Credit hours</h3><p class="dlg-sub" style="text-align:left">Use the numbers on your course registration.</p>
+  <div class="credall">${cs.map((c,i)=>`<label for="ca${i}"><span><b>${esc(cName(c))}</b><small>${esc(c.title)}</small></span><input id="ca${i}" type="number" min="1" max="12" step="1" inputmode="numeric" value="${credOf(c)??""}"></label>`).join("")}</div>
+  <div class="msg err" id="caMsg"></div><div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="caOk">Save</button></div>`);
+  $("caOk").onclick=()=>{const vs=cs.map((c,i)=>$("ca"+i).value.trim());
+    const bad=vs.findIndex(v=>v!==""&&!(/^\d+$/.test(v)&&+v>=1&&+v<=12));if(bad>=0){$("caMsg").textContent="Enter a number from 1 to 12.";$("ca"+bad).focus();return}
+    if(!vs.some(Boolean)){$("caMsg").textContent="Enter the credit hours for at least one course.";$("ca0").focus();return}
+    cs.forEach((c,i)=>{if(vs[i])setCred(c,+vs[i])});closeModal();then&&then()}}
 function courseBest(c){let b=null;for(const[k,v]of Object.entries(U.best))if((k.startsWith("c:"+c.id)||k.startsWith("p:"+c.id+":")||k.startsWith("y:"+c.id+":"))&&v.best!=null)b=Math.max(b??0,v.best);return b}
 function courseMastered(c){const ts=c.topics.filter(t=>c.questions.some(q=>q.topic===t.id));return ts.length>0&&ts.every(t=>(best("t:"+c.id+":"+t.id)??0)>=80)}
 function badgeList(){const L=[
@@ -1795,9 +1908,9 @@ VIEWS.progress=st=>{setTitle("Progress");const pr=profile(),h=U.hist,acc=U.answe
    <div class="row" style="flex-wrap:nowrap"><select id="gLv" aria-label="Level">${LEVELS.map(l=>`<option value="${l}" ${l===sec.lv?"selected":""}>Level ${l}</option>`).join("")}</select><select id="gSm" aria-label="Semester"><option value="1">Sem 1</option><option value="2" ${sec.sm===2?"selected":""}>Sem 2</option></select></div></div>
   ${rows.length?`<div class="scroll mt"><table><thead><tr><th>Course</th><th class="n">Credit hours</th><th class="n">Best</th><th class="n">Grade</th><th class="n">${useCwa?"Weighted":"Points"}</th></tr></thead><tbody>
    ${rows.map(r=>`<tr><td>${esc(cName(r.c))}<div class="tiny mute">${esc(r.c.title)}</div></td><td class="n">${r.u?`<button class="linkish" data-setcr="${esc(r.c.id)}">${r.u}</button>`:`<button class="btn ghost sm" data-setcr="${esc(r.c.id)}">Set</button>`}</td><td class="n">${r.b!=null?r.b+"%":"–"}</td><td class="n"><b>${r.g?esc(r.g.g):"–"}</b></td><td class="n">${r.g&&r.u?(useCwa?r.b*r.u:r.g.pt*r.u):"–"}</td></tr>`).join("")}</tbody></table></div>
-   ${noCred?`<div class="sec small" style="margin:8px 0">Credit hours are missing for ${plural(noCred,"course")} you have practised, so ${noCred>1?"they are":"it is"} left out of the estimate. Tap <b>Set</b> to add them.</div>`:""}
-   ${useCwa?`<div class="hero"><div class="hero-in row" style="flex-wrap:nowrap;gap:16px;padding:20px"><div class="big2">${cwa!=null?cwa.toFixed(2):"–"}</div><div class="grow"><b>Estimated CWA${cwa!=null?" · "+cls(cwa):""}</b><div class="small mute">${cwa!=null?`Weighted by credit hours over ${plural(att.length,"course")} you have practised.`:"Take a mixed quiz or paper in these courses to see an estimate."}</div></div></div></div>`
-   :`<div class="hero"><div class="hero-in row" style="flex-wrap:nowrap;gap:16px;padding:20px"><div class="big2">${gpa!=null?gpa.toFixed(2):"–"}</div><div class="grow"><b>Estimated GPA</b><div class="small mute">${gpa!=null?`From ${plural(att.length,"course")} you have practised, on a ${maxPt}-point scale.`:"Take a mixed quiz or paper in these courses to see an estimate."}</div></div></div></div>`}`
+   ${noCred?`<div class="cwa-ask"><div class="grow"><b>${cwa!=null?`${plural(noCred,"course")} not counted yet`:`Work out your ${useCwa?"CWA":"GPA"}`}</b><small>Add credit hours for ${noCred>1?`the ${noCred} courses`:"the course"} you have practised.</small></div><button class="btn sm" id="credAll">Add</button></div>`:""}
+   ${useCwa?`<div class="hero"><div class="hero-in row" style="flex-wrap:nowrap;gap:16px;padding:20px"><div class="big2">${cwa!=null?cwa.toFixed(2):"–"}</div><div class="grow"><b>Estimated CWA${cwa!=null?" · "+cls(cwa):""}</b><div class="small mute">${cwa!=null?`Weighted by credit hours over ${plural(att.length,"course")} you have practised.`:(noCred?"Add credit hours to see your estimate.":"Take a mixed quiz or paper in these courses to see an estimate.")}</div></div></div></div>`
+   :`<div class="hero"><div class="hero-in row" style="flex-wrap:nowrap;gap:16px;padding:20px"><div class="big2">${gpa!=null?gpa.toFixed(2):"–"}</div><div class="grow"><b>Estimated GPA</b><div class="small mute">${gpa!=null?`From ${plural(att.length,"course")} you have practised, on a ${maxPt}-point scale.`:(noCred?"Add credit hours to see your estimate.":"Take a mixed quiz or paper in these courses to see an estimate.")}</div></div></div></div>`}`
    :`<div class="empty mt">No courses for this semester.</div>`}
   ${courseRows.length?`<h3 class="mt2" style="margin-bottom:8px">Best score by course</h3>${courseRows.slice(0,12).map(x=>`<div class="hbar ${x.b<50?"weak":""}"><div><div class="small">${esc(cName(x.c))} · grade ${esc(grade(x.b).g)}</div><div class="tr"><i style="width:${x.b}%"></i></div></div><b class="small" style="text-align:right">${x.b}%</b></div>`).join("")}`:""}
   ${weak.length?`<div class="two-col mt2"><div><h3>Weakest topics</h3>${weak.slice(0,4).map(w=>`<div class="hbar weak"><div><div class="small">${esc(w.t.name)} <span class="mute">· ${esc(cName(w.c))}</span></div><div class="tr"><i style="width:${w.acc}%"></i></div></div><b class="small" style="text-align:right">${w.acc}%</b></div>`).join("")}</div>
@@ -1809,6 +1922,7 @@ VIEWS.progress=st=>{setTitle("Progress");const pr=profile(),h=U.hist,acc=U.answe
   const sel=()=>{st.sec={p:$("gProg").value,lv:+$("gLv").value,sm:+$("gSm").value};render()};["gProg","gLv","gSm"].forEach(i=>$(i)&&($(i).onchange=sel));
   $("app").onclick=e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.setcr){const[,cc]=courseById(t.dataset.setcr);if(cc)askCred(cc,render);return}
+    if(t.id==="credAll"){askCredAll(rows.filter(r=>r.g&&!r.u).map(r=>r.c),render);return}
     if(t.id==="hAll"){st.all=true;render()}
     else if(t.dataset.h){const r=U.hist.find(x=>x.id===t.dataset.h);openModal(`<h3>${esc(r.name)}</h3><div class="stats" style="margin:0"><div>Score<b>${r.score} / ${r.total}</b></div><div>Grade<b>${esc(r.grade||grade(r.pct).g)} · ${r.pct}%</b></div><div>Correct<b>${r.ok} / ${r.n}</b></div><div>Time<b>${fmt(r.secs)}</b></div></div>
       <div class="row end"><button class="btn ghost" data-close>Close</button><button class="btn" id="hCard">Share result card</button></div>`);$("hCard").onclick=()=>{closeModal();resultCard(r,r.name)}}}};
@@ -2690,18 +2804,18 @@ VIEWS.settings=()=>{setTitle("Settings");const pr=profile(),s=settings();
   <div class="list"><button class="item" id="sProf"><span class="main"><b>${pr?esc(pr.name):"No profile"}</b><span class="meta">${PROFILES.length>1?`${PROFILES.length} students on this phone · switch or add`:"Edit your details, or add another student"}</span></span><span aria-hidden="true">›</span></button></div>
   <h3 class="mt">Appearance</h3>
   <div class="field">Background<div class="seg">${[["green","Night green"],["sand","Warm sand"],["blue","Calm blue"],["white","White"]].map(([v,l])=>`<button data-look="${v}" aria-pressed="${(PREFS.look||"green")===v}">${l}</button>`).join("")}</div></div>
-  <p class="small mute" style="margin:6px 0 0">Light or dark follows your phone's settings. Night green is always dark.</p>
+  <p class="small mute" style="margin:6px 0 0">The other backgrounds follow your phone's light or dark setting.</p>
   <div class="field mt">Text size<div class="seg">${[[.9,"Small"],[1,"Normal"],[1.15,"Large"],[1.3,"Larger"]].map(([v,l])=>`<button data-sz="${v}" aria-pressed="${(PREFS.scale||1)===v}" style="font-size:${v}rem">${l}</button>`).join("")}</div></div>
   <div class="stack mt"><label class="chk"><input type="checkbox" id="sCon" ${PREFS.contrast?"checked":""}> High contrast</label>
-   <label class="chk"><input type="checkbox" id="sSnd" ${PREFS.sound?"checked":""}> Sounds for right and wrong answers</label>
+   <label class="chk"><input type="checkbox" id="sSnd" ${PREFS.sound?"checked":""}> Answer sounds</label>
    <label class="chk"><input type="checkbox" id="sVib" ${PREFS.vibrate?"checked":""}> Vibrate on wrong answers</label>
-   <label class="chk"><input type="checkbox" id="sAuto" ${PREFS.autoNext?"checked":""}> Move to the next question automatically after answering or when time runs out</label></div>
+   <label class="chk"><input type="checkbox" id="sAuto" ${PREFS.autoNext?"checked":""}> Go to the next question automatically</label></div>
   <h3 class="mt2">Your data</h3>
   ${hasTour()?`<div class="list" style="margin-bottom:14px"><button class="item" id="sTour"><span class="main"><b>Watch the 3-minute tour</b><span class="meta">See what Quizzio can do</span></span></button></div>`:""}
   <div class="list">
-   <button class="item" id="sBack"><span class="main"><b>Back up progress</b><span class="meta">Save scores and history to a file before changing phones</span></span></button>
-   <button class="item" id="sRest"><span class="main"><b>Restore from backup</b><span class="meta">Bring your progress back from a backup file</span></span></button>
-   ${true?`<button class="item" id="sUpd"><span class="main"><b>Check for new questions</b><span class="meta">${KV.get("lastCheck")?"Last checked "+esc(KV.get("lastCheck")):"Downloads new and updated courses"}</span></span></button>`:""}
+   <button class="item" id="sBack"><span class="main"><b>Back up progress</b><span class="meta">Save your scores and history to a file</span></span></button>
+   <button class="item" id="sRest"><span class="main"><b>Restore from backup</b><span class="meta">Open a backup file</span></span></button>
+   ${true?`<button class="item" id="sUpd"><span class="main"><b>Check for new questions</b><span class="meta">${KV.get("lastCheck")?"Last checked "+esc(KV.get("lastCheck")):"Get new and updated courses"}</span></span></button>`:""}
    <button class="item" id="sClr"><span class="main"><b>Reset my progress</b><span class="meta">Delete ${pr?esc(pr.name)+"'s":"your"} scores, history and review queue</span></span></button>
   </div>
   ${ADMIN?`<h3 class="mt2">Developer</h3><div class="list"><button class="item strong" id="sAdm"><span class="main"><b>Content editor</b><span class="meta">Programs, courses, questions, exports</span></span><span aria-hidden="true">›</span></button></div>`:""}
@@ -2757,6 +2871,7 @@ function migrateV1(){try{const old=JSON.parse(localStorage.getItem("exm-data")||
   renameMigrate();setTimeout(()=>{__step("syncing online");syncOnline();checkUpdates(false)},1500);
 })();
 
+if(navigator.standalone===true)document.documentElement.classList.add("ios-app");
 ;(function(){const b=document.getElementById("bar");if(!b)return;const set=()=>document.documentElement.style.setProperty("--barh",(b.classList.contains("hide")?0:b.offsetHeight)+"px");
 try{new ResizeObserver(set).observe(b);new MutationObserver(set).observe(b,{attributes:true,attributeFilter:["class"]})}catch(e){}addEventListener("resize",set);set()})();
 
@@ -3026,7 +3141,7 @@ function qmTick(){const c=QM.ctx;if(!QM.on)return;const mid=m=>440*Math.pow(2,(m
     for(const m of [...ch,ch[0]-12])qmNote(mid(m),t,BAR+0.5,0.05,"sine",0.8,false);
     const arp=[ch[0]+12,ch[1]+12,ch[2]+12,ch[1]+12];for(let j=0;j<8;j++)qmNote(mid(arp[j%4]),t+j*0.5,1.2,0.06,"triangle",0.01,true);
     QM.t+=BAR;QM.bar++}}
-function qmIcon(){return `<span style="font-size:20px;line-height:1">${qmWanted()?"♪":"♪̸"}</span><span class="ibl">${qmWanted()?"Music":"Music off"}</span>`}
+function qmIcon(){return `${ic(qmWanted()?"music":"mute")}<span class="ibl">${qmWanted()?"Music":"Music off"}</span>`}
 setInterval(()=>{const inQuiz=!!document.getElementById("calcB");
   const mb=document.getElementById("musB");if(inQuiz&&mb&&!mb.dataset.on){mb.dataset.on="1";mb.innerHTML=qmIcon();
     mb.onclick=e=>{e.stopPropagation();KV.set("music",qmWanted()?"0":"1");mb.innerHTML=qmIcon();qmWanted()?qmStart():qmStop();toast(qmWanted()?"Music on":"Music off")}}
@@ -3072,7 +3187,7 @@ document.addEventListener("pointerdown",()=>{if(!BG.armed){BG.armed=true;bgSync(
 document.addEventListener("visibilitychange",bgSync);setInterval(bgSync,800);
 const _vSet2=VIEWS.settings;VIEWS.settings=st=>{_vSet2(st);const anchor=$("app").querySelector('[data-xf="fb"]');if(!anchor)return;const k=bgKey();
   anchor.insertAdjacentHTML("afterend",`<label class="item" style="display:block"><span class="main"><b>Background song</b><span class="meta">Plays softly while the app is open</span></span>
-   <select id="bgSel" style="margin-top:8px;width:100%">${Object.entries(SONGS).map(([id,[n]])=>`<option value="${id}"${id===k?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`);
+   <select id="bgSel" style="margin-top:8px;width:100%">${Object.entries(SONGS).map(([id,[n]])=>`<option value="${id}"${id===(KV.get("musicOK","")==="yes"?k:"off")?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`);
   $("bgSel").onchange=e=>{KV.set("bgSong",e.target.value);if(BG.el){BG.el.pause();BG.el.removeAttribute("src");BG.el=null}BG.i=0;BG.armed=true;bgSync();toast(e.target.value==="off"?"Background song off":e.target.value==="mix"?"Songs will change by themselves":"Playing "+SONGS[e.target.value][0])}};
 
 /* Anonymous user count: once a day the app sends a random id (no name, no answers) to your Quizzio server */
@@ -3215,10 +3330,10 @@ const _vSetL=VIEWS.settings;VIEWS.settings=st=>{_vSetL(st);const app=$("app");if
   const tour=byId("sTour");if(tour){const b=tour.querySelector("b");if(b)b.textContent="Watch the tour"}
   group("App",[upd,byXf("news"),tour]);
   const song=app.querySelector("#bgSel")?.closest("label");
-  const size=app.querySelector(".field .seg")?.closest(".field");const checks=[...app.querySelectorAll("label.chk")];
+  const size=app.querySelector(".field .seg")?.closest(".field");const size2=app.querySelector("[data-sz]")?.closest(".field");if(size2){size2.classList.remove("mt");size2.classList.add("lx-size")}const checks=[...app.querySelectorAll("label.chk")];
   checks.forEach(l=>l.classList.add("lx-sw"));
   const sizeRow=size?(()=>{size.classList.remove("mt");size.classList.add("lx-size");return size})():null;
-  group("Sound and look",[song,sizeRow,...checks]);
+  group("Sound and look",[sizeRow,size2,song,...checks]);
   group("Your data",[byId("sBack"),byId("sRest"),byId("sUpd"),byId("sClr")]);
   const adm=byId("sAdm");group("Help",[byXf("fb"),adm]);
   if(byId("sClr"))byId("sClr").classList.add("lx-danger");
@@ -3343,8 +3458,8 @@ window.addEventListener("online",()=>{if(acc())accPull()});
 /* Settings: account row at the very top */
 const _vSetA=VIEWS.settings;VIEWS.settings=st=>{_vSetA(st);const box=$("app").querySelector(".lx-set");if(!box)return;const a=acc();
   const b=document.createElement("button");b.className="item lx-acct";b.id="sAcct";
-  b.innerHTML=a?`<span class="lx-ai">☁</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap for sync, password, recovery code and sign out</span></span><span class="go" aria-hidden="true">›</span>`
-    :`<span class="lx-ai">☁</span><span class="main"><b>Sign in or create an account</b><span class="meta">Use the same progress on all your devices</span></span><span class="lx-badge" style="background:#2f7cf6;color:#fff">New</span>`;
+  b.innerHTML=a?`<span class="lx-ai">${ic("user")}</span><span class="main"><b>Signed in as ${esc(a.user)}</b><span class="meta">Synced ${accAgo(a.synced)} · Tap for sync, password, recovery code and sign out</span></span><span class="go" aria-hidden="true">›</span>`
+    :`<span class="lx-ai">${ic("user")}</span><span class="main"><b>Sign in</b><span class="meta">Keep your progress on all your devices</span></span><span class="go" aria-hidden="true">›</span>`;
   b.onclick=accDialog;box.prepend(b)};
 
 function accShowCode(code,title){openModal(`<h3>${esc(title)}</h3><p style="margin:0">This is your <b>recovery code</b>. If you forget your password, you can use it to set a new one.</p>
@@ -3378,7 +3493,7 @@ function accGate(){const need=!acc()&&!!settings().aiProxy&&!gateSkip;let g=docu
   if(!need){if(g)g.remove();return}
   if(g)return;g=document.createElement("div");g.id="accGate";g.className="acc-gate";
   g.innerHTML=`<div class="ag-card">${settings().logo?`<img class="ag-logo" src="${esc(settings().logo)}" alt="">`:""}<h1>Welcome to Quizzio</h1>
-    <p class="mute">Create your free account to start. Your progress is saved to it, so you can sign in on any phone or laptop and carry on where you stopped.</p>
+    <p class="mute">Create a free account to save your progress and use it on any phone or laptop.</p>
     <button class="btn" id="agNew" type="button">Create account</button><button class="btn ghost" id="agIn" type="button">I already have an account</button>
     <p class="msg err" id="agMsg" style="margin-top:10px"></p><p class="tiny mute" style="margin-top:14px">Created by Christian Avaworgbe</p></div>`;
   document.body.appendChild(g);
@@ -3386,7 +3501,7 @@ function accGate(){const need=!acc()&&!!settings().aiProxy&&!gateSkip;let g=docu
   $("agNew").onclick=async()=>{if(await check())accSignUp()};$("agIn").onclick=async()=>{if(await check())accSignIn(KV.get("lastUser")||"")};
   /* if the server can't be reached at all, don't lock students out: let them in for now and ask again next time */
   if(navigator.onLine)http("GET",settings().aiProxy,{},null,15000).then(r=>{if(r.status===0||r.status>=500)throw 0}).catch(()=>{const m=$("agMsg");if(!m)return;
-    m.innerHTML=`The account server isn't answering right now. <a href="#" id="agLater">Continue for now</a> and we'll ask again next time.`;$("agLater").onclick=e=>{e.preventDefault();gateSkip=true;accGate()}})}
+    m.className="agoff";m.innerHTML=`Can't reach Quizzio's server right now. You can create your account later.<button class="btn ghost" id="agLater" type="button">Continue without an account</button>`;$("agLater").onclick=e=>{e.preventDefault();gateSkip=true;accGate()}})}
 setInterval(accGate,800);setTimeout(accGate,50);
 
 /* ---- 15-fixes.js ---- */
@@ -3448,7 +3563,7 @@ aiExplain=async function(it){const o=$("aiExOut");if(!o)return;if(!navigator.onL
   catch(e){o.innerHTML=`<div class="explain no"><div>Couldn't reach the AI: ${esc(e.message)}</div></div>`}};
 function aiPaint(it){const o=$("aiExOut");if(!o||!it._aiHTML)return;
   const thread=(it._chat||[]).slice(3).map(m=>m.role==="user"?`<div class="ai-q">${esc(m.content)}</div>`:`<div class="ai-a">${aiReply(m.content)}</div>`).join("");
-  o.innerHTML=`<div class="ai-box"><div class="ai-title">✨ AI explanation</div>${it._aiHTML}${thread}
+  o.innerHTML=`<div class="ai-box"><div class="ai-title">AI explanation</div>${it._aiHTML}${thread}
     <div class="ai-ask"><input id="aiAskIn" placeholder="Ask AI a question about this…" maxlength="400" autocomplete="off"><button class="btn" id="aiAskGo" type="button">Ask</button></div></div>`;
   const send=async()=>{const v=$("aiAskIn").value.trim();if(!v)return;if(!navigator.onLine)return toast("Connect to the internet to ask AI.");
     it._chat.push({role:"user",content:v+"\n\n"+FOLLOW_RULES+(it.image?"\n(The student can see a figure for this question that you cannot see. If their question depends on it, reason from what they describe, and say what you would need to know.)":"")});it._chat[it._chat.length-1].show=v;
@@ -3466,28 +3581,28 @@ function aiShow(el){if(!el)return;requestAnimationFrame(()=>{const bar=document.
   window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-top),behavior:"smooth"})})}
 
 /* ---------- permissions: ask before music and before the camera ---------- */
-function permAsk({icon,title,text,allow,key}){return new Promise(res=>{openModal(`<div style="text-align:center"><div style="font-size:44px">${icon}</div><h3 style="margin:6px 0">${esc(title)}</h3><p class="mute" style="margin:0 0 6px">${esc(text)}</p></div>
+function permAsk({icon,title,text,allow,key}){return new Promise(res=>{openModal(`<div style="text-align:center"><div class="dlg-ic">${dlgIc(icon)}</div><h3 style="margin:6px 0">${esc(title)}</h3><p class="mute" style="margin:0 0 6px">${esc(text)}</p></div>
   <div class="row end"><button class="btn ghost" id="pmNo">Not now</button><button class="btn" id="pmYes">${esc(allow)}</button></div>`);
   $("pmYes").onclick=()=>{KV.set(key,"yes");closeModal();res(true)};$("pmNo").onclick=()=>{KV.set(key,"no");closeModal();res(false)}})}
 let musicAsked=false;
-function musicPermission(){if(KV.get("musicOK","")||musicAsked||document.getElementById("pmBar"))return;if(!PREFS.onboarded||cur()?.v!=="home")return;musicAsked=true;
+function musicPermission(){return;if(KV.get("musicOK","")||musicAsked||document.getElementById("pmBar"))return;if(!PREFS.onboarded||cur()?.v!=="home")return;musicAsked=true;
   const bar=document.createElement("div");bar.id="pmBar";bar.className="pm-bar";bar.setAttribute("role","dialog");bar.setAttribute("aria-label","Allow music");
   bar.innerHTML=`<span class="pm-ic">🎵</span><span class="pm-tx"><b>Allow Quizzio to play music?</b><small>Soft songs in the app and calm music in quizzes. Change it any time in Settings.</small></span><span class="pm-bt"><button class="btn ghost sm" id="pmBNo" type="button">Not now</button><button class="btn sm" id="pmBYes" type="button">Allow</button></span>`;
   document.body.appendChild(bar);const done=ok=>{KV.set("musicOK",ok?"yes":"no");bar.remove();if(ok){BG.armed=true;bgSync()}};
   $("pmBYes").onclick=()=>done(true);$("pmBNo").onclick=()=>done(false)}
 setInterval(musicPermission,1500);
 document.addEventListener("click",e=>{const b=e.target.closest("#musB");if(b&&KV.get("musicOK","")!=="yes"){e.stopImmediatePropagation();e.preventDefault();
-  permAsk({icon:"🎵",title:"Allow Quizzio to play music?",text:"Quiz music and background songs need your permission first.",allow:"Allow music",key:"musicOK"}).then(ok=>{if(ok){KV.set("music","1");b.innerHTML=qmIcon();toast("Music on")}})}},true);
+  permAsk({icon:"music",title:"Allow Quizzio to play music?",text:"Quiz music and background songs need your permission first.",allow:"Allow music",key:"musicOK"}).then(ok=>{if(ok){KV.set("music","1");b.innerHTML=qmIcon();toast("Music on")}})}},true);
 document.addEventListener("change",e=>{if(e.target.id==="bgSel"&&e.target.value!=="off")KV.set("musicOK","yes")},true);
 
 /* ---------- in-app camera (no switching apps) ---------- */
 function camStop(){const v=$("camV");v?.srcObject?.getTracks().forEach(t=>t.stop())}
 async function cameraOpen(onShot){if(!navigator.mediaDevices?.getUserMedia)return false;
-  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"📷",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
+  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"cam",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1600},height:{ideal:1200}},audio:false})}
   catch(e){KV.set("camOK","");openModal(`<h3>Camera blocked</h3><p style="margin:0">Quizzio couldn't open the camera. Allow camera access for this app in your phone's settings (or the browser's site settings), then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
   openModal(`<h3>Photograph the question</h3><div class="cam"><video id="camV" playsinline autoplay muted></video></div><p class="small mute" style="margin:6px 0 0">Hold the phone steady and fit one question in the frame.</p>
-    <div class="row end"><button class="btn ghost" id="camX">Cancel</button><button class="btn" id="camShot">📸 Take photo</button></div>`);
+    <div class="row end"><button class="btn ghost" id="camX">Cancel</button><button class="btn" id="camShot">Take photo</button></div>`);
   const v=$("camV");v.srcObject=stream;await v.play().catch(()=>{});
   $("camX").onclick=()=>{camStop();closeModal()};
   $("camShot").onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
@@ -3502,10 +3617,10 @@ photoQ=function(c){if(!navigator.onLine)return toast("Connect to the internet to
     const msgs=[{role:"system",content:EXPLAIN_SYS},{role:"user",content:[{type:"text",text:`This photo shows an exam question from the course ${c?cName(c):""}. Read it, then answer it using the section headings.`},{type:"image_url",image_url:{url:img}}]}];
     let t="";try{if(settings().aiProxy)t=await proxyAI(msgs,false)}catch(e){}
     if(!t){for(const u of["https://text.pollinations.ai/openai"]){try{const r=await http("POST",u,{"Content-Type":"application/json"},JSON.stringify({model:"openai",messages:msgs}),120000);if(r.status===200){t=JSON.parse(r.text).choices?.[0]?.message?.content||"";if(t)break}}catch(x){}}}
-    const o=$("phO");if(!o)return;o.innerHTML=t?`<div class="ai-box"><div class="ai-title">✨ AI answer</div>${aiFormat(t)}</div>`:`<div class="explain no"><div>The AI couldn't read the photo right now. Check your internet and try again with a clearer photo.</div></div>`};
+    const o=$("phO");if(!o)return;o.innerHTML=t?`<div class="ai-box"><div class="ai-title">AI answer</div>${aiFormat(t)}</div>`:`<div class="explain no"><div>The AI couldn't read the photo right now. Check your internet and try again with a clearer photo.</div></div>`};
   openModal(`<h3>Photo a question</h3><p class="small mute" style="margin:0">Photograph one printed or handwritten question. AI reads it and explains the answer.</p>
-    <button class="btn mt" id="phCam" type="button" style="width:100%">📷 Open camera</button>
-    <label class="btn ghost mt" for="phF" style="cursor:pointer;text-align:center;display:block">🖼 Choose from gallery</label><input id="phF" type="file" accept="image/*" class="hide">
+    <button class="btn mt" id="phCam" type="button" style="width:100%">Open camera</button>
+    <label class="btn ghost mt" for="phF" style="cursor:pointer;text-align:center;display:block">Choose from gallery</label><input id="phF" type="file" accept="image/*" class="hide">
     <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
   $("phCam").onclick=async()=>{const ok=await cameraOpen(solve);if(!ok)$("phF").click()};
   $("phF").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{solve(await shrinkImage(f))}catch(x){toast("Couldn't open that picture.")}}};
@@ -3561,7 +3676,7 @@ function pickTopics(c,p){const ts=c.topics.map(t=>[t,c.questions.filter(q=>q.top
 function aiBank(c,p){const all=c.questions.filter(q=>q.ai),web=all.filter(q=>q.src==="web").length,ai=all.length-web;
   if(!all.length)return openModal(`<h3>AI question bank</h3><p style="margin:0">No AI questions for this course yet. Tap <b>New AI questions</b> when you're online. Every question you make is saved here and works offline.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);
   openModal(`<h3>AI question bank</h3><p class="small mute" style="margin:0">${plural(all.length,"question")} saved on this device. They work offline.</p>
-    <div class="ab-list"><button class="ab-row" data-ab="ai" ${ai?"":"disabled"}><span class="tag tag-ai">✨ AI-written</span><b>${ai}</b></button><button class="ab-row" data-ab="web" ${web?"":"disabled"}><span class="tag tag-web">🌐 From the internet</span><b>${web}</b></button><button class="ab-row" data-ab="all"><span class="tag">All AI questions</span><b>${all.length}</b></button></div>
+    <div class="ab-list"><button class="ab-row" data-ab="ai" ${ai?"":"disabled"}><span class="tag tag-ai">AI-written</span><b>${ai}</b></button><button class="ab-row" data-ab="web" ${web?"":"disabled"}><span class="tag tag-web">From the internet</span><b>${web}</b></button><button class="ab-row" data-ab="all"><span class="tag">All AI questions</span><b>${all.length}</b></button></div>
     <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
   document.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{closeModal();go("setup",{scope:{type:"aibank",p:p.id,c:c.id,src:b.dataset.ab}})})}
 const _vCourseF=VIEWS.course;VIEWS.course=st=>{_vCourseF(st);const[p,c]=courseById(st.c);if(!c)return;const app=$("app");
@@ -3867,13 +3982,13 @@ function chooseLevelDialog(){const me=meInfo()||{},uniId=me.uni||"knust",u=findU
 let lvAsked=false;
 setInterval(()=>{const me=meInfo(),need=acc()&&me&&!me.basic&&!me.prog&&me.uni!=="other"&&!ADMIN&&cur()?.v!=="onboard";let bar=document.getElementById("lvBar");
   if(!need){if(bar)bar.remove();return}if(bar)return;bar=document.createElement("button");bar.id="lvBar";bar.className="lv-bar";bar.type="button";
-  bar.innerHTML="📚 <b>Choose your programme and level</b><span>to keep your courses offline</span>";bar.onclick=()=>{bar.remove();chooseLevelDialog()};document.body.appendChild(bar)},3000);
+  bar.innerHTML="<b>Choose your programme and level</b><span>to keep your courses offline</span>";bar.onclick=()=>{bar.remove();chooseLevelDialog()};document.body.appendChild(bar)},3000);
 
 /* ---- opening a course that isn't stored on this phone ---- */
 const _vCourse18=VIEWS.course;
 VIEWS.course=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote)return _vCourse18(st);
   const me=meInfo(),why=me&&me.basic?"Your Basic account uses every course online.":me&&p.id===me.prog?`You didn't select Level ${c.level}. You can practise it online only. To keep it offline, change your level in Settings › My level.`:"This programme isn't yours, so it's online only and can't be downloaded.";
-  if(c.questions.length){_vCourse18(st);$("app").insertAdjacentHTML("afterbegin",`<div class="issue" style="margin-bottom:10px">🌐 Online only. ${esc(why)}</div>`);return}
+  if(c.questions.length){_vCourse18(st);$("app").insertAdjacentHTML("afterbegin",`<div class="issue" style="margin-bottom:10px">Online only. ${esc(why)}</div>`);return}
   setTitle(cName(c));
   if(!navigator.onLine){$("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Connect to the internet to use this course.<br><span class="small">${esc(why)}</span></div>`;return}
   $("app").innerHTML=`<h1>${esc(cName(c))}</h1><div class="empty">Loading questions online…</div>`;
@@ -3940,27 +4055,27 @@ adminGate=async function(resend){if(ADMIN)return go("admin");const a=acc();if(!a
 
 /* ===== professional dialogs: confirm sheet, account page, sign-out and delete account ===== */
 function sheetConfirm({icon="",tone="",title,text,ok="OK",cls="",cancel="Cancel"},fn){
-  openModal(`${icon?`<div class="dlg-ic ${tone}">${icon}</div>`:""}<h3>${esc(title)}</h3>${text?`<p class="dlg-sub">${esc(text)}</p>`:""}<div class="msg err" id="mMsg"></div><div class="row end"><button class="btn ghost" data-close>${esc(cancel)}</button><button class="btn ${cls}" id="mYes">${esc(ok)}</button></div>`);
+  openModal(`${icon?`<div class="dlg-ic ${tone}">${dlgIc(icon)}</div>`:""}<h3>${esc(title)}</h3>${text?`<p class="dlg-sub">${esc(text)}</p>`:""}<div class="msg err" id="mMsg"></div><div class="row end"><button class="btn ghost" data-close>${esc(cancel)}</button><button class="btn ${cls}" id="mYes">${esc(ok)}</button></div>`);
   $("mYes").onclick=()=>{closeModal();fn()}}
-confirmBox=function(text,ok,fn,cls="acc"){const red=/delete|remove|wipe/i.test(ok);sheetConfirm({icon:red?"🗑️":"",tone:red?"red":"",title:text,ok,cls:red?"danger":cls},fn)};
+confirmBox=function(text,ok,fn,cls="acc"){const red=/delete|remove|wipe/i.test(ok);sheetConfirm({icon:red?"trash":"",tone:red?"red":"",title:text,ok,cls:red?"danger":cls},fn)};
 accDialog=function(){const a=acc();if(!a)return accSignIn();const me=meInfo(),p=me&&findP(me.prog),u=me&&findU(me.uni||"");
   openModal(`<h3>Your account</h3>
    <div class="acc-card"><div class="acc-av">${esc((a.user[0]||"?").toUpperCase())}</div><div style="min-width:0"><b>${esc(a.user)}</b><span>${me?.basic?"Basic account · online only":p?esc((u?.short&&!p.name.includes(u.short)?u.short+" · ":"")+p.name+" · Level "+me.level):"Student account"}</span><br><span>Synced ${esc(accAgo(a.synced))}</span></div></div>
    <div class="acc-list">
-    <button id="acSync"><span class="i">🔄</span>Sync now<span class="go">›</span></button>
-    <button id="acPw"><span class="i">🔑</span>Change password<span class="go">›</span></button>
-    <button id="acCode"><span class="i">🛟</span>New recovery code<span class="go">›</span></button>
+    <button id="acSync"><span class="i">${ic("refresh")}</span>Sync now<span class="go">›</span></button>
+    <button id="acPw"><span class="i">${ic("key")}</span>Change password<span class="go">›</span></button>
+    <button id="acCode"><span class="i">${ic("help")}</span>New recovery code<span class="go">›</span></button>
    </div>
-   <div class="acc-list"><button id="acOut"><span class="i">↪️</span>Sign out<span class="go">›</span></button><button id="acDel" class="red"><span class="i">🗑️</span>Delete account<span class="go">›</span></button></div>
+   <div class="acc-list"><button id="acOut"><span class="i">${ic("out")}</span>Sign out<span class="go">›</span></button><button id="acDel" class="red"><span class="i">${ic("trash")}</span>Delete account<span class="go">›</span></button></div>
    <div class="row end"><button class="btn ghost" data-close>Close</button></div>`);
   $("acPw").onclick=accChangePw;
   $("acCode").onclick=async()=>{try{const j=await accReq("POST","/acct/newcode",null,a.token);accShowCode(j.code,"Your new recovery code")}catch(e){toast(e.message)}};
-  $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced ✓");render()};
-  $("acOut").onclick=()=>sheetConfirm({icon:"↪️",tone:"blue",title:"Sign out of Quizzio?",text:"Your progress is saved to your account. You'll need to sign in again to use the app on this phone.",ok:"Sign out"},async()=>{
+  $("acSync").onclick=async()=>{toast("Syncing…");await accPull();await accPush(true);closeModal();toast("Synced");render()};
+  $("acOut").onclick=()=>sheetConfirm({icon:"out",tone:"blue",title:"Sign out of Quizzio?",text:"Your progress is saved to your account. You'll need to sign in again to use the app on this phone.",ok:"Sign out"},async()=>{
     accFlush(a.token,true);KV.set("acct",null);KV.set("me",null);render();toast("Signed out.")});
   $("acDel").onclick=accDeleteDialog};
 function accDeleteDialog(){const a=acc();if(!a)return;
-  openModal(`<div class="dlg-ic red">🗑️</div><h3>Delete your account?</h3>
+  openModal(`<div class="dlg-ic red">${ic("trash")}</div><h3>Delete your account?</h3>
    <p class="dlg-sub">This can't be undone. We will permanently delete:</p>
    <ul class="del-list"><li>Your email, password and recovery code</li><li>All your progress, scores, history, notes and settings</li><li>Your offline questions on this phone</li></ul>
    <p class="dlg-sub small">You can create a new account later, even with the same email, but it starts empty. To keep things fair, your level stays the same if you sign up again.</p>
@@ -3970,7 +4085,7 @@ function accDeleteDialog(){const a=acc();if(!a)return;
   const chk=()=>$("mYes").disabled=!($("dlT").value.trim().toUpperCase()==="DELETE"&&$("dlP").value.length>0);$("dlT").oninput=chk;$("dlP").oninput=chk;
   $("mYes").onclick=async()=>{$("mYes").disabled=true;$("mMsg").textContent="Deleting…";
     try{await accReq("POST","/acct/delete",{pass:$("dlP").value,confirm:"DELETE"},a.token)}catch(e){$("mMsg").textContent=e.message;chk();return}
-    accWipeLocal();closeModal();openModal(`<div class="dlg-ic">✅</div><h3>Your account was deleted</h3><p class="dlg-sub">Everything has been removed. Thank you for using Quizzio.</p><div class="row end"><button class="btn" id="dlOk">OK</button></div>`);
+    accWipeLocal();closeModal();openModal(`<div class="dlg-ic">${ic("check")}</div><h3>Your account was deleted</h3><p class="dlg-sub">Everything has been removed. Thank you for using Quizzio.</p><div class="row end"><button class="btn" id="dlOk">OK</button></div>`);
     $("dlOk").onclick=()=>location.reload()}}
 function accWipeLocal(){/* remove every trace on this phone: progress, profiles, account, offline questions */
   for(const k of Object.keys(KV.cache||{}))if(k!=="data"&&k!=="uid"&&k!=="launches"&&k!=="shellVer")KV.del(k);
@@ -3995,16 +4110,16 @@ VIEWS.aCourse=st=>{const p=findP(st.p),c=p&&findC(p,st.c);if(!c||!c.remote||c.qu
 
 /* ===== camera: opens as a live sheet with a round shutter (like a modern camera) ===== */
 cameraOpen=async function(onShot){if(!navigator.mediaDevices?.getUserMedia)return false;
-  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"📷",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
+  if(KV.get("camOK","")!=="yes"){const ok=await permAsk({icon:"cam",title:"Allow camera?",text:"Quizzio uses your camera only to photograph a question so AI can explain it. Photos aren't saved.",allow:"Allow camera",key:"camOK"});if(!ok)return true}
   let facing="environment",stream=null;
   const start=async()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1600},height:{ideal:1200}},audio:false});v.srcObject=stream;await v.play().catch(()=>{})};
   const dim=document.createElement("div");dim.className="cam-dim";const sh=document.createElement("div");sh.className="cam-sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-label","Camera");
   sh.innerHTML=`<video playsinline autoplay muted></video><div class="cam-grab"></div><button class="cam-btn cam-x" aria-label="Close camera">✕</button><button class="cam-btn cam-more" aria-label="More options">•••</button><div class="cam-tip">Fit one question in the frame</div><button class="cam-shot" aria-label="Take photo"></button><input type="file" accept="image/*" class="hide">`;
   document.body.append(dim,sh);const v=sh.querySelector("video"),file=sh.querySelector("input");
   const close=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());dim.remove();sh.remove()};
-  try{await start()}catch(e){close();KV.set("camOK","");openModal(`<div class="dlg-ic">📷</div><h3>Camera blocked</h3><p class="dlg-sub">Allow camera access for Quizzio in your phone's settings, then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
+  try{await start()}catch(e){close();KV.set("camOK","");openModal(`<div class="dlg-ic">${ic("cam")}</div><h3>Camera blocked</h3><p class="dlg-sub">Allow camera access for Quizzio in your phone's settings, then try again. You can also choose a photo from your gallery.</p><div class="row end"><button class="btn" data-close>OK</button></div>`);return true}
   dim.onclick=close;sh.querySelector(".cam-x").onclick=close;
-  sh.querySelector(".cam-more").onclick=()=>{const m=sh.querySelector(".cam-menu");if(m)return m.remove();sh.insertAdjacentHTML("beforeend",`<div class="cam-menu"><button data-c="flip">🔄 Switch camera</button><button data-c="gal">🖼️ Choose from gallery</button></div>`);
+  sh.querySelector(".cam-more").onclick=()=>{const m=sh.querySelector(".cam-menu");if(m)return m.remove();sh.insertAdjacentHTML("beforeend",`<div class="cam-menu"><button data-c="flip">Switch camera</button><button data-c="gal">Choose from gallery</button></div>`);
     sh.querySelector(".cam-menu").onclick=async e=>{const c=e.target.closest("button")?.dataset.c;sh.querySelector(".cam-menu")?.remove();if(c==="flip"){facing=facing==="environment"?"user":"environment";try{await start()}catch(er){toast("Couldn't switch camera.")}}else if(c==="gal")file.click()}};
   file.onchange=async()=>{const f=file.files[0];if(!f)return;const url=await shrinkImage(f);close();onShot(url)};
   sh.querySelector(".cam-shot").onclick=()=>{const w=v.videoWidth,h=v.videoHeight;if(!w)return;const k=Math.min(1,1280/Math.max(w,h)),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
@@ -4017,7 +4132,7 @@ appUpdate=async function(){verAsked=false;if(!navigator.onLine)return toast("Con
   const web=/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;if(!web)return _appUpdate();
   toast("Checking for updates…");await noCache("version.json");let latest=null;try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await fetch(new URL("version.json",location.href).href+"?t="+Date.now(),{cache:"no-store",signal:ac.signal});if(r.ok)latest=(await r.json()).v}catch(e){}
   try{clearTimeout(ttm);$("toast").classList.add("hide")}catch(e){}
-  if(latest&&latest===APP_VER){setTimeout(()=>{try{cloudSync(false)}catch(e){}},50);return openModal(`<div class="dlg-ic">✅</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait about 2 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
+  if(latest&&latest===APP_VER){setTimeout(()=>{try{cloudSync(false)}catch(e){}},50);return openModal(`<div class="dlg-ic">${ic("check")}</div><h3>You're up to date</h3><p class="dlg-sub">Quizzio ${esc(verLabel())} is the newest version.${ADMIN?" (Admin: if you just uploaded a new version on GitHub, wait about 2 minutes, then try again.)":""}</p><div class="row end"><button class="btn" data-close>OK</button></div>`)}
   const ov=document.createElement("div");ov.className="upd-ov";ov.innerHTML=`<div class="upd-card"><div class="upd-spin"></div><b>Downloading the update…</b><span>This can take up to a minute on slow internet. Keep the app open.</span></div>`;document.body.appendChild(ov);
   /* download the new app file straight from the network (skipping every cache), check it really is the new version,
      then put it where the phone opens the app from, so the very next start is the new version */
@@ -4044,7 +4159,7 @@ const pkErr=e=>e&&e.name==="NotAllowedError"?"Cancelled, or the face / fingerpri
 async function pkSetup(){const a=acc();if(!a)return;
   if(bioNative()){try{const j=await accReq("POST","/acct/bio/enable",{},a.token);const r=await bioCall("bioSave",j.secret);
       if(!r.ok){accReq("POST","/acct/bio/remove",{id:j.id},a.token).catch(()=>{});return r.text==="cancel"?null:toast(r.text||"Couldn't turn it on.")}
-      KV.set("pk",{native:true,id:j.id,user:a.user});return openModal(`<div class="dlg-ic">🔐</div><h3>Fingerprint sign-in is on</h3><p class="dlg-sub">Next time, just touch the sensor (or look at your phone, if it has secure face unlock). Your fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
+      KV.set("pk",{native:true,id:j.id,user:a.user});return openModal(`<div class="dlg-ic">${ic("lock")}</div><h3>Fingerprint sign-in is on</h3><p class="dlg-sub">Next time, just touch the sensor (or look at your phone, if it has secure face unlock). Your fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
     catch(e){return toast(pkErr(e))}}
   if(!pkSupported())return toast("Face ID / fingerprint sign-in works in the Quizzio web app on your phone.");
   try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast("This phone has no Face ID or fingerprint set up. Turn it on in your phone's settings first.")}catch(e){}
@@ -4052,7 +4167,7 @@ async function pkSetup(){const a=acc();if(!a)return;
     const cred=await navigator.credentials.create({publicKey:{challenge:pkUnb64(j.challenge),rp:{name:"Quizzio",id:j.rpId},user:{id:pkUnb64(j.userId),name:j.name,displayName:j.name},
       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},attestation:"none",timeout:60000}});
     const r=await accReq("POST","/acct/pk/regfinish",{rpId:j.rpId,clientDataJSON:pkB64(cred.response.clientDataJSON),attestationObject:pkB64(cred.response.attestationObject),label:pkLabel()},a.token);
-    KV.set("pk",{id:r.id,user:a.user});openModal(`<div class="dlg-ic">🔐</div><h3>${esc(pkShort())} sign-in is on</h3><p class="dlg-sub">Next time, sign in with ${esc(pkName())} instead of typing your password. Your face or fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
+    KV.set("pk",{id:r.id,user:a.user});openModal(`<div class="dlg-ic">${ic("lock")}</div><h3>${esc(pkShort())} sign-in is on</h3><p class="dlg-sub">Next time, sign in with ${esc(pkName())} instead of typing your password. Your face or fingerprint never leaves this phone.</p><div class="row end"><button class="btn" data-close>Great</button></div>`)}
   catch(e){toast(pkErr(e))}}
 let pkPre=null;
 function pkPrefetch(kind){const a=acc();const p=kind==="reg"?(a?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):null):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname});
@@ -4060,40 +4175,40 @@ function pkPrefetch(kind){const a=acc();const p=kind==="reg"?(a?accReq("POST","/
 async function pkChallenge(kind){if(pkPre&&pkPre.kind===kind&&Date.now()-pkPre.t<150000){const j=await pkPre.p;pkPre=null;if(j)return j}
   const a=acc();return kind==="reg"?accReq("POST","/acct/pk/regstart",{rpId:location.hostname},a.token):accReq("POST","/acct/pk/loginstart",{rpId:location.hostname})}
 async function pkSignIn(){const pk=KV.get("pk",null);
-  if(pk&&pk.native){if(!bioNative())return toast("Fingerprint isn't available on this phone right now.");const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Touch the sensor…"}
-    const r=await bioCall("bioLoad");if(btn){btn.disabled=false;btn.textContent="🔐 Sign in with "+pkShort()}
+  if(pk&&pk.native){if(!bioNative())return toast("Fingerprint isn't available on this phone right now.");const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="Touch the sensor…"}
+    const r=await bioCall("bioLoad");if(btn){btn.disabled=false;btn.textContent="Sign in with "+pkShort()}
     if(!r.ok){if(r.text!=="cancel"){const m=$("acMsg");if(m)m.textContent=r.text;else toast(r.text);if(/isn't set up|changed/.test(r.text))KV.del("pk")}return}
     try{const j=await accReq("POST","/acct/bio/login",{id:pk.id,secret:r.text});closeModal();document.getElementById("accGate")?.remove();stack=[{v:"home",p:{}}];render();accDone(j)}
     catch(e){const m=$("acMsg");if(m)m.textContent=e.message;else toast(e.message);if(/isn't set up/.test(e.message)){KV.del("pk");try{AndroidBridge.bioClear()}catch(x){}}}return}
-  if(!pkSupported())return;const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="🔐 Waiting for "+pkShort()+"…"}
+  if(!pkSupported())return;const btn=$("acBio");if(btn){btn.disabled=true;btn.textContent="Waiting for "+pkShort()+"…"}
   try{const j=await pkChallenge("login");
     const as=await navigator.credentials.get({publicKey:{challenge:pkUnb64(j.challenge),rpId:j.rpId,userVerification:"required",timeout:60000,allowCredentials:pk?[{type:"public-key",id:pkUnb64(pk.id)}]:[]}});
     const r=await accReq("POST","/acct/pk/loginfinish",{rpId:j.rpId,id:pkB64(as.rawId),clientDataJSON:pkB64(as.response.clientDataJSON),authenticatorData:pkB64(as.response.authenticatorData),signature:pkB64(as.response.signature)});
     KV.set("pk",{id:pkB64(as.rawId),user:r.user});closeModal();document.getElementById("accGate")?.remove();
     stack=[{v:"home",p:{}}];render();accDone(r);setTimeout(()=>{document.getElementById("accGate")?.remove();if(cur()?.v!=="home"){stack=[{v:"home",p:{}}];render()}},1500)}
   catch(e){const m=$("acMsg");if(m)m.textContent=pkErr(e);else toast(pkErr(e));if(/isn't set up/.test(e.message||""))KV.del("pk");
-    const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="🔐 Sign in with "+pkShort()}pkPrefetch("login")}}
+    const bt=$("acBio");if(bt){bt.disabled=false;bt.textContent="Sign in with "+pkShort()}pkPrefetch("login")}}
 /* sign-in screen: a big Face ID / fingerprint button when this phone is set up */
 const _accSignIn=accSignIn;
 accSignIn=function(pre){_accSignIn(pre);const pk=KV.get("pk",null);
-  if(KV.get("needPass",false)){const h=document.querySelector("#modal h3");if(h)h.insertAdjacentHTML("afterend",`<p class="small" style="margin:0;font-weight:600">🔑 It's been 5 days. Please type your password this time so you remember it. Face ID and fingerprint work again after this.</p>`);return}
+  if(KV.get("needPass",false)){const h=document.querySelector("#modal h3");if(h)h.insertAdjacentHTML("afterend",`<p class="small" style="margin:0;font-weight:600">It's been 5 days. Please type your password this time so you remember it. Face ID and fingerprint work again after this.</p>`);return}
   if(!pk||!(pk.native?bioNative():pkSupported()))return;
   const h=document.querySelector("#modal h3");if(!h)return;
-  h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">🔐 Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
+  h.insertAdjacentHTML("afterend",`<button class="btn" id="acBio" type="button" style="width:100%">Sign in with ${esc(pkShort())}</button><p class="tiny mute" style="margin:-4px 0 0;text-align:center">${esc(pk.user)} · or use your password below</p>`);
   $("acBio").onclick=pkSignIn;if(!pre)$("acU").value=pk.user;if(!pk.native)pkPrefetch("login")};
 /* account page: turn it on / off */
 const _accDialogPk=accDialog;
 accDialog=function(){_accDialogPk();const a=acc();if(!a||!canBio())return;const list=document.querySelector("#modal .acc-list");if(!list)return;
   const on=KV.get("pk",null)?.user===a.user;if(!on&&!bioNative())pkPrefetch("reg");
-  list.insertAdjacentHTML("beforeend",`<button id="acBioT"><span class="i">🔐</span>${esc(pkShort())} sign-in<span class="go">${on?"On":"Off"} ›</span></button>`);
-  $("acBioT").onclick=()=>{if(!on)return pkSetup();sheetConfirm({icon:"🔐",title:"Turn off "+pkShort()+" sign-in?",text:"You'll sign in with your password on this phone.",ok:"Turn off",cls:"danger"},async()=>{
+  list.insertAdjacentHTML("beforeend",`<button id="acBioT"><span class="i">${ic("lock")}</span>${esc(pkShort())} sign-in<span class="go">${on?"On":"Off"} ›</span></button>`);
+  $("acBioT").onclick=()=>{if(!on)return pkSetup();sheetConfirm({icon:"lock",title:"Turn off "+pkShort()+" sign-in?",text:"You'll sign in with your password on this phone.",ok:"Turn off",cls:"danger"},async()=>{
     const pk=KV.get("pk");try{await accReq("POST",pk.native?"/acct/bio/remove":"/acct/pk/remove",{id:pk.id},a.token)}catch(e){}if(pk.native){try{AndroidBridge.bioClear()}catch(e){}}KV.del("pk");toast("Turned off.")})}};
 /* after a password sign-in, offer it once */
 const _accDonePk=accDone;
 accDone=function(j,isNew){_accDonePk(j,isNew);if(!canBio()||KV.get("pk",null)?.user===j.user||KV.get("pkAsked","")===j.user)return;
   setTimeout(async()=>{if(!bioNative()){try{if(PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}}
     if(!$("modal").classList.contains("hide"))return;KV.set("pkAsked",j.user);if(!bioNative())pkPrefetch("reg");
-    sheetConfirm({icon:"🔐",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
+    sheetConfirm({icon:"lock",tone:"blue",title:"Sign in faster next time?",text:"Use "+pkName()+" instead of typing your password. Your face or fingerprint never leaves this phone.",ok:"Turn on",cancel:"Not now"},pkSetup)},3500)};
 
 /* phones: free memory used by courses an admin downloaded "for everything" (keeps unpublished edits) */
 setTimeout(()=>{try{if(bigScreen())return;const own=ownedIds(),hs=KV.get("cH",{});let n=0;
@@ -4118,8 +4233,8 @@ const _vHome19=VIEWS.home;VIEWS.home=st=>{_vHome19(st);if((st.q||"").trim())retu
   const card=`<div class="dash19">
    <div class="dcard"><div class="drow"><b class="grow">Today's goal</b><button class="dgoal" data-xf="goal"><b>${d}/${g}</b><small>questions</small></button></div>
     <div class="dbar"><i style="width:${Math.min(100,d/g*100)}%"></i></div>
-    ${ex.length?ex.slice(0,2).map(x=>`<button class="dexam" data-xf="plan" data-c="${esc(x.c.id)}">📅 <b>${esc(x.c.code||x.c.title)}</b> exam ${x.n===0?"today":x.n===1?"tomorrow":"in "+x.n+" days"}<span>Plan ›</span></button>`).join(""):""}</div>
-   <div class="tgrid">${[["plan","📅","Study plan"],["flash","🃏","Flashcards"],["notes","✨","Quiz from notes"]].map(([k,e,l])=>`<button data-p19="${k}"><span>${e}</span>${l}</button>`).join("")}</div></div>`;
+    ${ex.length?ex.slice(0,2).map(x=>`<button class="dexam" data-xf="plan" data-c="${esc(x.c.id)}"><b>${esc(x.c.code||x.c.title)}</b> exam ${x.n===0?"today":x.n===1?"tomorrow":"in "+x.n+" days"}<span>Plan ›</span></button>`).join(""):""}</div>
+   <div class="tgrid">${[["plan","cal","Study plan"],["flash","cards","Flashcards"],["notes","notes","Quiz from notes"]].map(([k,e,l])=>`<button data-p19="${k}"><span>${ic(e)}</span>${l}</button>`).join("")}</div></div>`;
   if(old)old.remove();const h=app.querySelector(".hero");if(h)h.insertAdjacentHTML("afterend",card);else app.insertAdjacentHTML("afterbegin",card)};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-p19]");if(!b)return;e.stopPropagation();
   ({plan:planDlg,focus:focusDlg,flash:flashMine,notes:notesDlg,code:codeDlg,bot:botDlg})[b.dataset.p19]()},true);
@@ -4234,7 +4349,7 @@ const _vRes19b=VIEWS.result;VIEWS.result=st=>{_vRes19b(st);if(!S||!S.bot||!S.res
    <button class="btn sm mt" id="bAgain">Play again</button></div>`);
   if(me>ai)feedback(true);$("bAgain").onclick=e=>{e.stopPropagation();botDlg()}};
 /* first login: offer the tour in a pop-up instead of a home card */
-function tourOffer(){if(!hasTour()||KV.get("tourAsked",false)||cur()?.v!=="home"||!profile()||document.getElementById("accGate")||!$("modal").classList.contains("hide"))return;KV.set("tourAsked",true);
+function tourOffer(){return;if(!hasTour()||KV.get("tourAsked",false)||cur()?.v!=="home"||!profile()||document.getElementById("accGate")||!$("modal").classList.contains("hide"))return;KV.set("tourAsked",true);
   openModal(`<div class="tourpop"><div class="tp-icon">${ic("play",1)}</div><h3>Welcome to Quizzio, ${esc(meName())}!</h3>
    <p>Would you like a quick 3-minute tour? It shows how to practise, sit mock exams, battle in the Arena and track your CWA.</p>
    <button class="btn wide" id="tpYes">Watch the tour</button><button class="btn ghost wide" id="tpNo">Maybe later</button>
@@ -4243,7 +4358,7 @@ function tourOffer(){if(!hasTour()||KV.get("tourAsked",false)||cur()?.v!=="home"
 const _vHomeT=VIEWS.home;VIEWS.home=st=>{_vHomeT(st);setTimeout(tourOffer,900)};
 
 /* ---- 20-battle.js ---- */
-/* ---- 20: Battle Arena — NSMQ-style battles vs AI + friend challenges ---- */
+/* ---- 20: BATTLE<br>ARENA — NSMQ-style battles vs AI + friend challenges ---- */
 const BLV={easy:{n:"Bronze",bot:"Kojo Bot",face:"🙂",tag:"Free entry",acc:.55,buzz:[26,40],fee:0,win:30,xpNeed:0},
   medium:{n:"Silver",bot:"Ama Bot",face:"😎",tag:"Sharp and steady",acc:.72,buzz:[20,34],fee:40,win:100,xpNeed:100},
   hard:{n:"Gold",bot:"Professor Bot",face:"🧠",tag:"Knows the syllabus",acc:.88,buzz:[15,28],fee:120,win:300,xpNeed:300},
@@ -4254,8 +4369,8 @@ const BLV={easy:{n:"Bronze",bot:"Kojo Bot",face:"🙂",tag:"Free entry",acc:.55,
 const LIFE_COST=25;
 function coins(){const a=bStats();if(a.coins==null){a.coins=100;KV.set("arena",a)}return a.coins}
 function addCoins(n){const a=bStats();a.coins=(a.coins??100)+n;KV.set("arena",a);return a.coins}
-function dailyCoins(){const a=bStats();if(a.cday!==today()){a.cday=today();a.coins=(a.coins??100)+20;KV.set("arena",a);setTimeout(()=>toast("Daily bonus: +20 🪙"),600)}}
-const coinChip=()=>`<span class="coinchip">🪙 ${coins()}</span>`;
+function dailyCoins(){const a=bStats();if(a.cday!==today()){a.cday=today();a.coins=(a.coins??100)+20;KV.set("arena",a);setTimeout(()=>toast("Daily bonus: +20 coins"),600)}}
+const coinChip=()=>`<span class="coinchip"><i class="coin" aria-label="coins"></i> ${coins()}</span>`;
 const RANKS=[[0,"Rookie","🌱"],[100,"Scholar","📘"],[300,"Contender","⚔️"],[700,"Champion","🏅"],[1100,"Elite","💠"],[1500,"Quiz Master","👑"],[3000,"Legend","🌟"]];
 const bStats=()=>KV.get("arena",{xp:0,w:0,l:0,d:0,ws:0,best:0,hist:[],fr:[]});
 const rankOf=xp=>{let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++)if(xp>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}return{name:r[1],icon:r[2],at:r[0],next:nx}};
@@ -4269,7 +4384,7 @@ setInterval(()=>{const a=["battle","arena","duel"].includes(cur()?.v);if(documen
 
 /* ---------- lobby ---------- */
 function botDlg(){go("arena")}
-VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
+VIEWS.arena=()=>{setTitle("BATTLE<br>ARENA");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
   const sel=KV.get("arenaC",cs[0]?.id),pct=rk.next?Math.round((a.xp-rk.at)/(rk.next[0]-rk.at)*100):100;
   $("app").innerHTML=`<div class="arena-wrap">
    <div class="ahero"><div class="aglow"></div><div class="atitle">BATTLE<br>ARENA</div><p>Win coins, climb the leagues and beat the Grandmaster.</p>${coinChip()}</div>
@@ -4277,23 +4392,23 @@ VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankO
     <small>${a.xp} XP${rk.next?` · ${rk.next[0]-a.xp} XP to ${rk.next[1]}`:" · Top rank!"}</small></div></div>
    <div class="astats"><div><b>${a.w}</b><small>Wins</small></div><div><b>${a.l}</b><small>Losses</small></div><div><b>${a.ws}</b><small>Win streak</small></div><div><b>${a.best}</b><small>Best score</small></div></div>
    ${cs.length?`<label class="afield">Battle course<select id="aC">${cs.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?"selected":""}>${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
-   <div class="seg modeseg">${[["off","📴 Offline bots"],["on","🌐 Online AI"]].map(([k,l])=>`<button data-md="${k}" class="${KV.get("arenaMode","off")===k?"on":""}">${l}</button>`).join("")}</div>
+   <div class="seg modeseg">${[["off","Offline"],["on","Online"]].map(([k,l])=>`<button data-md="${k}" class="${KV.get("arenaMode","off")===k?"on":""}">${l}</button>`).join("")}</div>
    <small class="mute2">${KV.get("arenaMode","off")==="on"?"Online AI really reads and answers each question. Needs internet.":"Offline bots play anywhere, no internet needed."}</small>
    <h3 class="ah">Choose your league</h3><div class="opps">${Object.entries(BLV).map(([k,v])=>{const lockR=a.xp<v.xpNeed,lockC=!lockR&&coins()<v.fee;
-     return `<button class="opp opp-${k} ${lockR||lockC?"locked":""}" data-op="${k}"><span class="lg">${v.n} league</span><span class="oface">${lockR?"🔒":v.face}</span><b>${v.bot}</b>
-      <small>${lockR?`Reach ${rankOf(v.xpNeed).name} to unlock`:v.fee?`Entry ${v.fee} 🪙 · Win ${v.win} 🪙`:`Free · Win ${v.win} 🪙`}</small><span class="ofight">${lockR?"LOCKED":lockC?"NEED COINS":"FIGHT"}</span></button>`}).join("")}</div>`
+     return `<button class="opp opp-${k} ${lockR||lockC?"locked":""}" data-op="${k}"><span class="lg">${v.n} league</span><span class="oface">${lockR?ic("lock"):v.face}</span><b>${v.bot}</b>
+      <small>${lockR?`Reach ${rankOf(v.xpNeed).name} to unlock`:v.fee?`Entry ${v.fee} <i class="coin" aria-label="coins"></i> · Win ${v.win} <i class="coin" aria-label="coins"></i>`:`Free · Win ${v.win} <i class="coin" aria-label="coins"></i>`}</small><span class="ofight">${lockR?"LOCKED":lockC?"NEED COINS":"FIGHT"}</span></button>`}).join("")}</div>`
    :`<div class="acard">Choose your programme and level in Settings to unlock battles.</div>`}
-   <button class="acard afriend" id="aFr"><span style="font-size:1.8rem">🤝</span><span class="grow"><b>Challenge a friend</b><small>Send a code. Same questions, beat their score.</small></span><span>›</span></button>
-   ${a.hist.length?`<h3 class="ah">Recent battles</h3><div class="ahist">${a.hist.slice(0,6).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"🏆 Won":h.r==="d"?"🤝 Draw":"Lost"}</span><span>${esc(h.c)} vs ${esc(h.o)}</span><b>${h.me}–${h.ai}</b></div>`).join("")}</div>`:""}
+   <button class="acard afriend" id="aFr"><span class="ar-ic">${ic("user")}</span><span class="grow"><b>Challenge a friend</b><small>Send a code. Same questions, beat their score.</small></span><span>›</span></button>
+   ${a.hist.length?`<h3 class="ah">Recent battles</h3><div class="ahist">${a.hist.slice(0,6).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"Won":h.r==="d"?"Draw":"Lost"}</span><span>${esc(h.c)} vs ${esc(h.o)}</span><b>${h.me}–${h.ai}</b></div>`).join("")}</div>`:""}
    <h3 class="ah">How it works</h3><div class="arules">${[1,2,3,4].map(r=>`<div><b>${RNAME[r]}</b><small>${RHELP[r]}</small></div>`).join("")}
     <div><b>Coins and leagues</b><small>Pay the entry fee and win the prize. Earn coins from battles, duels, practice quizzes (1 coin per right answer) and a daily bonus. Higher leagues also need a higher rank.</small></div>
-    <div><b>Lifelines</b><small>One free 50:50 and one free +15 seconds per battle. Buy another for ${LIFE_COST} 🪙. 3 right answers in a row gives a +1 combo bonus.</small></div></div>
-   <button class="btn ghost sm mt" id="aMute">${KV.get("arenaMute",false)?"🔇 Sound off":"🔊 Sound on"}</button></div>`;
+    <div><b>Lifelines</b><small>One free 50:50 and one free +15 seconds per battle. Buy another for ${LIFE_COST} <i class="coin" aria-label="coins"></i>. 3 right answers in a row gives a +1 combo bonus.</small></div></div>
+   <button class="btn ghost sm mt" id="aMute">${KV.get("arenaMute",false)?"Sound off":"Sound on"}</button></div>`;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.op){const v=BLV[b.dataset.op];if(a.xp<v.xpNeed)return toast(`Win more battles to reach ${rankOf(v.xpNeed).name} and unlock the ${v.n} league.`);
-      if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 to enter. Win Bronze battles or practise to earn coins.`);
+      if(coins()<v.fee)return toast(`You need ${v.fee} coins to enter. Win Bronze battles or practise to earn coins.`);
       const[,c]=courseById($("aC").value);KV.set("arenaC",c.id);
-      if(v.fee)confirmBox(`Enter the ${v.n} league for ${v.fee} 🪙? Beat ${v.bot} to win ${v.win} 🪙.`,"Enter",()=>{addCoins(-v.fee);battleStart(c,b.dataset.op)});else battleStart(c,b.dataset.op)}
+      if(v.fee)confirmBox(`Enter the ${v.n} league for ${v.fee} coins? Beat ${v.bot} to win ${v.win} coins.`,"Enter",()=>{addCoins(-v.fee);battleStart(c,b.dataset.op)});else battleStart(c,b.dataset.op)}
     else if(b.dataset.md){if(b.dataset.md==="on"&&!navigator.onLine)return toast("Connect to the internet for Online AI battles.");KV.set("arenaMode",b.dataset.md);render()}
     else if(b.id==="aFr")go("duel");else if(b.id==="aMute"){KV.set("arenaMute",!KV.get("arenaMute",false));render()}}};
 
@@ -4356,7 +4471,7 @@ function bReveal(s){const p=s.kind==="final"?5:2,neg=s.kind==="final"?0:1,m=s.my
   bDone(s,`You: ${none?"no answer":m?"right":"wrong"} · ${BT.lv.bot}: ${a?"right":"wrong"}`)}
 function bDone(s,msg){s.done=true;s.msg=msg;clearInterval(BT.t);bRender();const k=BT.k,wait=450;BT.auto=Date.now()+wait;setTimeout(()=>{if(BT&&!BT.over&&BT.k===k&&cur()?.v==="battle")bNext()},wait)}
 function bLife(k){const s=BT.steps[BT.k];if(!s||s.done||s.turn==="ai")return;
-  if(!BT.ll[k]){if(coins()<LIFE_COST)return toast(`You need ${LIFE_COST} 🪙 to buy this lifeline.`);addCoins(-LIFE_COST);toast(`Bought for ${LIFE_COST} 🪙`)}else BT.ll[k]=0;
+  if(!BT.ll[k]){if(coins()<LIFE_COST)return toast(`You need ${LIFE_COST} coins to buy this lifeline.`);addCoins(-LIFE_COST);toast(`Bought for ${LIFE_COST} coins`)}else BT.ll[k]=0;
   if(k==="fifty"){const wr=shuffle(s.q.ch.map((_,i)=>i).filter(i=>i!==s.q.ans));s.hide=wr.slice(0,Math.max(0,s.q.ch.length-2));if(!s.hide.length)s.hide=[];toast("50:50 used")}
   else{BT.left+=15;BT.lim+=15;if(BT.aiAt!=null)BT.aiAt+=0;toast("+15 seconds")}snd("combo");bRender()}
 function bEnd(){clearInterval(BT.t);BT.over=true;const r=BT.me>BT.ai?"w":BT.me===BT.ai?"d":"l",a=bStats();
@@ -4377,12 +4492,12 @@ function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pop
   if(BT.over){const r=BT.res,acc=BT.asked?Math.round(BT.right/BT.asked*100):0;
     body=`<div class="bend"><div class="bigicon">${r==="w"?"🏆":r==="d"?"🤝":BT.lv.face}</div><h2>${r==="w"?"VICTORY!":r==="d"?"IT'S A DRAW":"DEFEAT"}</h2>
      <p>${r==="w"?`You beat ${esc(BT.lv.bot)} ${BT.me}–${BT.ai}!`:r==="d"?`${BT.me}–${BT.ai}. So close!`:`${esc(BT.lv.bot)} won ${BT.ai}–${BT.me}. Rematch?`}</p>
-     <div><span class="xpgain">+${BT.xp} XP</span> <span class="xpgain coin">+${BT.coins} 🪙</span></div><small>You now have ${coins()} 🪙</small>${BT.rankUp?`<div class="rankup">${BT.rankUp.icon} New rank: ${BT.rankUp.name}!</div>`:""}
+     <div><span class="xpgain">+${BT.xp} XP</span> <span class="xpgain coin">+${BT.coins} <i class="coin" aria-label="coins"></i></span></div><small>You now have ${coins()} <i class="coin" aria-label="coins"></i></small>${BT.rankUp?`<div class="rankup">${BT.rankUp.icon} New rank: ${BT.rankUp.name}!</div>`:""}
      <div class="astats"><div><b>${acc}%</b><small>Accuracy</small></div><div><b>${BT.bestCombo}</b><small>Best combo</small></div><div><b>${BT.fast!=null?BT.fast.toFixed(1)+"s":"–"}</b><small>Fastest</small></div></div>
-     <button class="btn ghost wide" id="bRev" style="margin-top:14px">${BT.showRev?"Hide review":`📋 Review all ${BT.steps.length} questions`}</button>
+     <button class="btn ghost wide" id="bRev" style="margin-top:14px">${BT.showRev?"Hide review":`Review all ${BT.steps.length} questions`}</button>
      <div id="bRevBox" class="${BT.showRev?"":"hide"}">${BT.steps.map((st,i)=>{const q=st.q,me=st.my,ai=st.ai,ok=me===q.ans,aok=ai===q.ans,txt=j=>j==null||j<0?"No answer":R(q.ch[j]);
        return `<div class="brev ${me==null||me<0?"":ok?"ok":"no"}"><div class="small mute">${RNAME[st.r]} · Q${i+1}</div><div class="brq">${q.raw?q.t:R(q.t)}</div>${q.img?`<img class="qimg" src="${esc(q.img)}" alt="">`:""}
-        <div class="small">✅ Correct: <b>${R(q.ch[q.ans])}</b></div><div class="small">${me==null||me<0?"⚪":ok?"🟢":"🔴"} You: ${txt(me)}</div><div class="small">${ai==null?"⚪":aok?"🟢":"🔴"} ${esc(BT.lv.bot)}: ${txt(ai)}</div>${q.ex?`<div class="small mute" style="margin-top:4px">${R(q.ex)}</div>`:""}</div>`}).join("")}</div>
+        <div class="small">Correct: <b>${R(q.ch[q.ans])}</b></div><div class="small">${me==null||me<0?"⚪":ok?"🟢":"🔴"} You: ${txt(me)}</div><div class="small">${ai==null?"⚪":aok?"🟢":"🔴"} ${esc(BT.lv.bot)}: ${txt(ai)}</div>${q.ex?`<div class="small mute" style="margin-top:4px">${R(q.ex)}</div>`:""}</div>`}).join("")}</div>
      <div class="stack"><button class="btn gold" id="bRe">Rematch</button><button class="btn ghost" id="bShare">Share result</button><button class="btn ghost" id="bOut">Back to arena</button></div></div>`}
   else if(BT.cd!=null)body=`<div class="bintro"><div class="vsbig"><span>${esc(meName())}</span><em>VS</em><span>${esc(BT.lv.bot)}</span></div><div class="cdn">${BT.cd||"GO!"}</div></div>`;
   else if(BT.intro)body=`<div class="bintro"><div class="rlabel">ROUND ${BT.intro}</div><h2>${RNAME[BT.intro].split("· ")[1]}</h2><p>${RHELP[BT.intro]}</p></div>`;
@@ -4394,12 +4509,12 @@ function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pop
      <div class="choices bch">${q.ch.map((c,i)=>{const cls=s.done?(i===q.ans?"right":i===s.my?"wrong":""):i===s.my?"picked":"";const hid=s.hide.includes(i)&&!s.done;
        return `<button class="ch ${cls} ${hid?"gone":""}" data-bc="${i}" ${s.done||s.turn==="ai"||s.my!=null||hid?"disabled":""}><span class="k">${"ABCDEF"[i]}</span><span>${R(c)}</span>${showAI&&s.ai===i?`<span class="aitag">${BT.lv.face} AI</span>`:""}</button>`}).join("")}</div>
      <div class="bmsg">${s.turn==="ai"&&!s.done&&s.ai==null?`<span class="think">${BT.lv.face} thinking<span class="dots19"></span></span> `:""}${esc(s.msg)}</div>
-     ${!s.done&&s.turn!=="ai"?`<div class="lifes"><button class="life ${BT.ll.fifty?"":"buy"}" data-ll="fifty" ${q.ch.length>2&&!s.hide.length?"":"disabled"}>50:50${BT.ll.fifty?"":` · ${LIFE_COST}🪙`}</button><button class="life ${BT.ll.time?"":"buy"}" data-ll="time">+15s${BT.ll.time?"":` · ${LIFE_COST}🪙`}</button></div>`:""}
+     ${!s.done&&s.turn!=="ai"?`<div class="lifes"><button class="life ${BT.ll.fifty?"":"buy"}" data-ll="fifty" ${q.ch.length>2&&!s.hide.length?"":"disabled"}>50:50${BT.ll.fifty?"":` · ${LIFE_COST}<i class="coin" aria-label="coins"></i>`}</button><button class="life ${BT.ll.time?"":"buy"}" data-ll="time">+15s${BT.ll.time?"":` · ${LIFE_COST}<i class="coin" aria-label="coins"></i>`}</button></div>`:""}
      ${s.done?`<button class="btn gold wide mt bnx" id="bNx">${BT.k===BT.steps.length-1?"See the result":"Next"} <span class="autobar"></span></button>`:""}`}
-  $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league${BT.online?" · 🌐 Online AI":""} ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
+  $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league${BT.online?" · Online":""} ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.bc!=null)bMe(+b.dataset.bc);else if(b.dataset.ll)bLife(b.dataset.ll);else if(b.id==="bNx")bNext();
-    else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} 🪙 for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the Battle Arena: https://quizzio.github.io`);
+    else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} coins for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the BATTLE<br>ARENA: https://quizzio.github.io`);
     else if(b.id==="bRev"){BT.showRev=!BT.showRev;const y=$("app").scrollTop;bRender();$("app").scrollTop=y}
     else if(b.id==="bOut"){BT=null;replace("arena")}
     else if(b.id==="bQuit")confirmBox("Leave the battle? It counts as a loss.","Leave",()=>{clearInterval(BT.t);const a=bStats();a.l++;a.ws=0;KV.set("arena",a);BT=null;replace("arena")})}}
@@ -4407,14 +4522,14 @@ function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pop
 /* ---------- friend duels ---------- */
 function codeDlg(){go("duel")}
 VIEWS.duel=st=>{setTitle("Challenge a friend");const cs=myCourses().filter(c=>c.questions.length>=5),a=bStats();
-  $("app").innerHTML=`<div class="arena-wrap"><div class="ahero duelhero"><div class="aglow"></div><div class="atitle">FRIEND<br>DUEL</div><p>Same questions, same clock. Win a duel for 40 🪙.</p>${coinChip()}</div>
+  $("app").innerHTML=`<div class="arena-wrap"><div class="ahero duelhero"><div class="aglow"></div><div class="atitle">FRIEND<br>DUEL</div><p>Same questions, same clock. Win a duel for 40 <i class="coin" aria-label="coins"></i>.</p>${coinChip()}</div>
    <div class="acard"><b>Got a code from a friend?</b><div class="row" style="gap:8px;margin-top:10px"><input id="cd19" class="ainput" placeholder="EE151-48213-10-15-T7" autocapitalize="characters"><button class="btn gold" id="cj19">Accept</button></div></div>
    ${cs.length?`<div class="acard"><b>Start a new duel</b>
     <label class="afield">Course<select id="cc19">${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.code||"")} ${esc(c.title)}</option>`).join("")}</select></label>
     <div class="seg" id="cn19">${[10,15,20].map(n=>`<button data-v="${n}" class="${n===10?"on":""}">${n} questions</button>`).join("")}</div>
     <div class="seg" id="cm19">${[5,10,15].map(n=>`<button data-v="${n}" class="${n===10?"on":""}">${n} min</button>`).join("")}</div>
     <button class="btn gold wide mt" id="cg19">Play first, then send the code</button><small class="mute2">You play first. Your score goes into the code so your friend knows what to beat.</small></div>`:`<div class="acard">Choose your programme and level in Settings to start duels.</div>`}
-   ${a.fr.length?`<h3 class="ah">Your duels</h3><div class="ahist">${a.fr.slice(0,8).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"🏆 Won":h.r==="d"?"🤝 Draw":h.r==="l"?"Lost":"📤 Sent"}</span><span>${esc(h.code)}</span><b>${h.me}${h.t!=null?" vs "+h.t:""}</b></div>`).join("")}</div>`:""}</div>`;
+   ${a.fr.length?`<h3 class="ah">Your duels</h3><div class="ahist">${a.fr.slice(0,8).map(h=>`<div class="hrow ${h.r}"><span>${h.r==="w"?"Won":h.r==="d"?"Draw":h.r==="l"?"Lost":"Sent"}</span><span>${esc(h.code)}</span><b>${h.me}${h.t!=null?" vs "+h.t:""}</b></div>`).join("")}</div>`:""}</div>`;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b)return;const sg=b.closest(".seg");
     if(sg){sg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));return}
     if(b.id==="cj19")joinCode($("cd19").value);
@@ -4437,13 +4552,13 @@ const _vResD=VIEWS.result;VIEWS.result=st=>{_vResD(st);if(!S||!S.res||!S.code)re
    <h2>${r==="w"?"You won the duel!":r==="d"?"It's a draw!":r==="l"?"Your friend wins this one":"Now send it!"}</h2>
    ${t!=null?`<div class="vsbig"><span>You ${me}/${n}</span><em>VS</em><span>Friend ${t}/${n}</span></div>`:`<p>You scored ${me}/${n}. Send this code. Your friend must beat ${me}.</p>`}
    <div class="codebig">${full}</div>
-   <div class="row" style="gap:8px;justify-content:center"><a class="btn gold" id="dWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`⚔️ Quizzio duel! I scored ${me}/${n} in ${S.name.split(" · ")[0]}. Can you beat me? Open https://quizzio.github.io → Battle Arena → Challenge a friend, and enter code ${full}`)}">Send on WhatsApp</a>
+   <div class="row" style="gap:8px;justify-content:center"><a class="btn gold" id="dWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`⚔️ Quizzio duel! I scored ${me}/${n} in ${S.name.split(" · ")[0]}. Can you beat me? Open https://quizzio.github.io → BATTLE<br>ARENA → Challenge a friend, and enter code ${full}`)}">Send on WhatsApp</a>
    <button class="btn ghost" id="dCp">Copy code</button></div></div>`);
   $("dCp").onclick=e=>{e.stopPropagation();copyText(`Quizzio duel code: ${full} (beat ${me}/${n}) https://quizzio.github.io`)}};
 
 /* coins for practice quizzes */
 const _finish20=finish;finish=function(note){const live=S&&!S.done;_finish20(note);if(!live||!S.res)return;const a=bStats(),d=today();
-  if(a.pday!==d){a.pday=d;a.pcoins=0}const n=Math.min(S.res.nOk,Math.max(0,60-(a.pcoins||0)));if(n>0){a.pcoins=(a.pcoins||0)+n;a.coins=(a.coins??100)+n;KV.set("arena",a);setTimeout(()=>toast(`+${n} 🪙 for your right answers`),900)}};
+  if(a.pday!==d){a.pday=d;a.pcoins=0}const n=Math.min(S.res.nOk,Math.max(0,60-(a.pcoins||0)));if(n>0){a.pcoins=(a.pcoins||0)+n;a.coins=(a.coins??100)+n;KV.set("arena",a);setTimeout(()=>toast(`+${n} coins`),900)}};
 /* safety net: warn the developer if any screen ever draws too many elements (iPhone memory) */
 setInterval(()=>{try{const n=document.getElementsByTagName("*").length;if(n>2500){const v=cur()?.v;localStorage.setItem("quizzio:big",v+":"+n);if(localStorage.getItem("quizzio:dev")==="1"&&!window.__bigWarned){window.__bigWarned=1;toast(`Developer: the "${v}" screen has ${n} elements. Ask Claude to shorten it.`)}}}catch(e){}},5000);
 
