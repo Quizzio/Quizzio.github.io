@@ -959,6 +959,19 @@ body.arena #app{background:linear-gradient(180deg,#0b1030 env(safe-area-inset-to
 html[data-main] .bar{height:env(safe-area-inset-top)!important;background:var(--bg)}
 html[data-main] #app{padding-top:14px}
 body.arena #app{background:linear-gradient(180deg,#0b1030,#0b103000 90px),radial-gradient(1200px 600px at 10% -10%,#3b1d8f55,transparent 60%),radial-gradient(900px 500px at 110% 10%,#c8102e44,transparent 60%),linear-gradient(180deg,#0b1030,#140a2e 60%,#0b1030)}
+
+/* phone home page: a solid bar with the app name and profile button stays put; the greeting and everything else scroll under it */
+@media(max-width:759.98px){
+ html[data-main][data-v=home] .bar{height:calc(env(safe-area-inset-top) + 52px)!important;padding:env(safe-area-inset-top) 18px 0!important;border-bottom:1px solid transparent!important}
+ html[data-main][data-v=home] .bar.scrolled{border-bottom-color:var(--line)!important}
+ html[data-main][data-v=home] .bar #barLogo{display:block!important}
+ html[data-main][data-v=home] .bar #barLogo img{display:block}
+ html[data-main][data-v=home] .bar .t{display:block!important;opacity:1;font-size:1.125rem;font-weight:800;padding-left:4px}
+ html[data-main][data-v=home] .bar #barLogo:empty+.t{padding-left:0}
+ html[data-main][data-v=home] .bar #profileBtn{position:static;box-shadow:none!important}
+ html[data-main][data-v=home] #app{padding-top:2px}
+ html[data-main][data-v=home] #app .hero h1,html[data-main][data-v=home] #app .hero .hi{padding-right:0}
+}
 </style>
 </head>
 <body>
@@ -1297,7 +1310,7 @@ function render(){document.documentElement.dataset.v=cur().v;try{$("app").classL
   const pr=profile();$("profileBtn").textContent=pr?initials(pr.name):"+";$("profileBtn").classList.toggle("hide",inQuiz||v==="onboard");
   updateDue();
   try{VIEWS[v](p)}catch(e){console.error(e);$("app").innerHTML=`<div class="empty">Something went wrong on this screen: ${esc(e.message)}</div>`}
-  if(key!==lastKey){$("app").scrollTop=0;scrollTo(0,0);const dir=navDir||(v==="quiz"&&lastKey.startsWith(stack.length+"quiz")?"fwd":"fade");const app=$("app");app.classList.remove("in-fwd","in-back","in-fade");void app.offsetWidth;app.classList.add("in-"+dir)}
+  if(key!==lastKey){$("app").scrollTop=0;scrollTo(0,0);$("bar").classList.remove("scrolled");const dir=navDir||(v==="quiz"&&lastKey.startsWith(stack.length+"quiz")?"fwd":"fade");const app=$("app");app.classList.remove("in-fwd","in-back","in-fade");void app.offsetWidth;app.classList.add("in-"+dir)}
   navDir="";lastKey=key;$("bar").classList.toggle("hide",v==="onboard")}
 function setTitle(t){$("title").textContent=t;document.title=t===appName()?t:t+" · "+appName()}
 $("back").onclick=back;
@@ -1690,7 +1703,7 @@ VIEWS.home=st=>{setTitle(appName());const pr=profile(),sc=settings(),q=(st.q||""
 
 VIEWS.program=st=>{const p=findP(st.p);if(!p)return back();setTitle(p.name);
   const list=p.courses.filter(c=>c.level===st.lv&&c.semester===st.sm).sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title));
-  $("app").innerHTML=`<h1>${esc(p.name)}</h1>
+  $("app").innerHTML=`
   <div class="chips" role="group" aria-label="Level">${levelsFor(p).map(l=>`<button data-lv="${l}" aria-pressed="${l===st.lv}">Level ${l}</button>`).join("")}</div>
   <div class="tabs two" role="group" aria-label="Semester">${[1,2].map(s=>`<button data-sm="${s}" aria-pressed="${s===st.sm}">Semester ${s}</button>`).join("")}</div>
   ${list.length?`<div class="list">${list.map(c=>courseItem(c,`${plural(c.topics.length,"topic")}, ${plural(c.questions.length,"question")}${credOf(c)?`, ${plural(credOf(c),"credit hour")}`:""}`)).join("")}</div>
@@ -4400,7 +4413,7 @@ function tourOffer(){return;if(!hasTour()||KV.get("tourAsked",false)||cur()?.v!=
 const _vHomeT=VIEWS.home;VIEWS.home=st=>{_vHomeT(st);setTimeout(tourOffer,900)};
 
 /* ---- 20-battle.js ---- */
-/* ---- 20: BATTLE<br>ARENA — NSMQ-style battles vs AI + friend challenges ---- */
+/* ---- 20: Battle Arena — NSMQ-style battles vs AI + friend challenges ---- */
 const BLV={easy:{n:"Bronze",bot:"Kojo Bot",face:"🙂",tag:"Free entry",acc:.55,buzz:[26,40],fee:0,win:30,xpNeed:0},
   medium:{n:"Silver",bot:"Ama Bot",face:"😎",tag:"Sharp and steady",acc:.72,buzz:[20,34],fee:40,win:100,xpNeed:100},
   hard:{n:"Gold",bot:"Professor Bot",face:"🧠",tag:"Knows the syllabus",acc:.88,buzz:[15,28],fee:120,win:300,xpNeed:300},
@@ -4426,7 +4439,7 @@ setInterval(()=>{const a=["battle","arena","duel"].includes(cur()?.v);if(documen
 
 /* ---------- lobby ---------- */
 function botDlg(){go("arena")}
-VIEWS.arena=()=>{setTitle("BATTLE<br>ARENA");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
+VIEWS.arena=()=>{setTitle("Battle Arena");dailyCoins();const a=bStats(),rk=rankOf(a.xp),cs=myCourses().filter(c=>c.questions.filter(q=>q.type==="mcq"||q.type==="tf").length>=12);
   const sel=KV.get("arenaC",cs[0]?.id),pct=rk.next?Math.round((a.xp-rk.at)/(rk.next[0]-rk.at)*100):100;
   $("app").innerHTML=`<div class="arena-wrap">
    <div class="ahero"><div class="aglow"></div><div class="atitle">BATTLE<br>ARENA</div><p>Win coins, climb the leagues and beat the Grandmaster.</p>${coinChip()}</div>
@@ -4556,7 +4569,7 @@ function bRender(){if(!BT||cur()?.v!=="battle")return;const s=BT.steps[BT.k],pop
   $("app").innerHTML=`<div class="battle"><div class="blg">${BT.lv.n} league${BT.online?" · Online":""} ${coinChip()}</div>${board}${body}${!BT.over?`<button class="bquit" id="bQuit">Leave battle</button>`:""}</div>`;
   $("app").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
     if(b.dataset.bc!=null)bMe(+b.dataset.bc);else if(b.dataset.ll)bLife(b.dataset.ll);else if(b.id==="bNx")bNext();
-    else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} coins for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the BATTLE<br>ARENA: https://quizzio.github.io`);
+    else if(b.id==="bRe"){const v=BT.lv;if(coins()<v.fee)return toast(`You need ${v.fee} coins for a rematch.`);if(v.fee)addCoins(-v.fee);battleStart(BT.c,BT.lvk)}else if(b.id==="bShare")copyText(`⚔️ I ${BT.res==="w"?"beat":BT.res==="d"?"drew with":"battled"} ${BT.lv.bot} ${BT.me}–${BT.ai} in ${BT.c.code||BT.c.title} on Quizzio! Try the Battle Arena: https://quizzio.github.io`);
     else if(b.id==="bRev"){BT.showRev=!BT.showRev;const y=$("app").scrollTop;bRender();$("app").scrollTop=y}
     else if(b.id==="bOut"){BT=null;replace("arena")}
     else if(b.id==="bQuit")confirmBox("Leave the battle? It counts as a loss.","Leave",()=>{clearInterval(BT.t);const a=bStats();a.l++;a.ws=0;KV.set("arena",a);BT=null;replace("arena")})}}
@@ -4594,7 +4607,7 @@ const _vResD=VIEWS.result;VIEWS.result=st=>{_vResD(st);if(!S||!S.res||!S.code)re
    <h2>${r==="w"?"You won the duel!":r==="d"?"It's a draw!":r==="l"?"Your friend wins this one":"Now send it!"}</h2>
    ${t!=null?`<div class="vsbig"><span>You ${me}/${n}</span><em>VS</em><span>Friend ${t}/${n}</span></div>`:`<p>You scored ${me}/${n}. Send this code. Your friend must beat ${me}.</p>`}
    <div class="codebig">${full}</div>
-   <div class="row" style="gap:8px;justify-content:center"><a class="btn gold" id="dWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`⚔️ Quizzio duel! I scored ${me}/${n} in ${S.name.split(" · ")[0]}. Can you beat me? Open https://quizzio.github.io → BATTLE<br>ARENA → Challenge a friend, and enter code ${full}`)}">Send on WhatsApp</a>
+   <div class="row" style="gap:8px;justify-content:center"><a class="btn gold" id="dWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`⚔️ Quizzio duel! I scored ${me}/${n} in ${S.name.split(" · ")[0]}. Can you beat me? Open https://quizzio.github.io → Battle Arena → Challenge a friend, and enter code ${full}`)}">Send on WhatsApp</a>
    <button class="btn ghost" id="dCp">Copy code</button></div></div>`);
   $("dCp").onclick=e=>{e.stopPropagation();copyText(`Quizzio duel code: ${full} (beat ${me}/${n}) https://quizzio.github.io`)}};
 
